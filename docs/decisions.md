@@ -123,4 +123,6 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 - **deadPi** — see DeadPi. `enableHome = false`.
 - **deadServer** — no Home Manager.
 
+Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.
+
 Pre-commit `check-added-large-files` is `--maxkb=20000` so wallpapers (including the 13MB video loop) can be committed without `--no-verify`.

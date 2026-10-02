@@ -7,13 +7,11 @@
   ...
 }: let
   lib = inputs.nixpkgs.lib;
+  hostArgs = import ../lib/host-args.nix {inherit inputs vars systems projectOutputs;};
   mkHost = _hostName: hostConfig:
     lib.nixosSystem {
       system = hostConfig.system;
-      specialArgs = {
-        inherit inputs vars systems;
-        outputs = projectOutputs;
-      };
+      specialArgs = hostArgs hostConfig;
       modules =
         (lib.optionals (hostConfig.useSdImageInstaller or false) [
           "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64-installer.nix"

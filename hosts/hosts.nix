@@ -1,6 +1,18 @@
 {
   deadConvertible = {
     system = "x86_64-linux";
+    inputs = [
+      "hardware"
+      "neovim-config"
+      "firefox-addons"
+      "stylix"
+      "nix-index-database"
+      "hyprsplit"
+      "noctalia"
+      "nixsecauditor"
+      "llm-agents"
+      "nix-jetbrains-plugins"
+    ];
     nixosModules = [
       ./deadConvertible/config.nix
     ];
@@ -10,6 +22,21 @@
 
   deadPc = {
     system = "x86_64-linux";
+    inputs = [
+      "hardware"
+      "neovim-config"
+      "chiplang-nix"
+      "gitluxe"
+      "firefox-addons"
+      "stylix"
+      "nix-index-database"
+      "hyprsplit"
+      "noctalia"
+      "nix-mineral"
+      "nixsecauditor"
+      "llm-agents"
+      "solaar"
+    ];
     nixosModules = [
       ./deadPc/config.nix
     ];
@@ -19,6 +46,11 @@
 
   deadWsl = {
     system = "x86_64-linux";
+    inputs = [
+      "nixos-wsl"
+      "nix-index-database"
+      "llm-agents"
+    ];
     nixosModules = [
       ./deadWsl/config.nix
     ];
@@ -28,6 +60,9 @@
 
   deadPi = {
     system = "aarch64-linux";
+    inputs = [
+      "hardware"
+    ];
     nixosModules = [
       ./deadPi
     ];
@@ -42,6 +77,10 @@
 
   deadServer = {
     system = "x86_64-linux";
+    inputs = [
+      "hardware"
+      "nixsecauditor"
+    ];
     nixosModules = [
       ./deadServer/config.nix
     ];

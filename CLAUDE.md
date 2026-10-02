@@ -22,9 +22,9 @@ Checks and formatting:
 
 Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/` via `flake/lib/registry.nix` (`foo.nix` → attr; dir with `default.nix` → one module; dir without → nested registry). Hosts import modules by name; there is no profile layer and no custom `mkOption`. Inside any module, `outputs` is this repo's registry.
 
-**Add a module:** create the `.nix` under the right domain, then add `outputs.nixosModules.<domain>.<name>` (or home-manager equivalent) to **each host** that should get it. Untracked files are invisible to flake evaluation.
+**Add a module:** create the `.nix` under the right domain, then add `outputs.nixosModules.<domain>.<name>` (or home-manager equivalent) to **each host** that should get it. If it reads `inputs.<flake>`, add that input to those hosts' `inputs` list in `hosts/hosts.nix`. Untracked files are invisible to flake evaluation.
 
-**Add a host:** entry in `hosts/hosts.nix` plus `hosts/<name>/`.
+**Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`.
 
 Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `additions`. Shared Stylix base: `flake/lib/theme.nix`.
 
