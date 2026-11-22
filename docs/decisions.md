@@ -38,6 +38,8 @@ Do not import Noctalia's NixOS module for `recommendedServices`. It would define
 
 Lockscreen widgets must be a fixed point of Noctalia's `normalizeSnapshot` or `~/.local/state/noctalia/settings.toml` shadows this config on every start: a `login_box` for every output, explicit `placement_width`/`height`, `login_box.box_height = 70` (compact). Never open the lockscreen widgets editor. Do not put `button` widgets on the lock screen — they receive pointer events while locked. `idle.behavior.<name>` tables replace the builtin entry; always set `action` explicitly. Do not set `behavior_order` in the module (lists concatenate with the host).
 
+Idle `screen-off` is disabled. Noctalia runs `hl.dsp.dpms({action="off"})`; on deadPc (NVIDIA proprietary, three monitors, session locked) Hyprland 0.57 died 1–3s later on 2026-10-31, 11-01 and 11-06, taking the portal, pipewire, mpvpaper and librewolf with it. Lock still runs at 900s; monitors handle their own power-save.
+
 RSS feeds: use `https://tldr.tech/api/rss/dev`, not `/webdev` (308, and noctalia.http does not follow redirects).
 
 Wallpaper `default.path` is required when automation is off, or there is no wallpaper at startup. Picker choice in state still wins. Transitions: `["fade"]` only — random honeycomb/stripes fight the monitor zoom-out.
@@ -67,7 +69,7 @@ File: `modules/nixos/core/nix-mineral.nix`. Host: `deadPc`.
 - `debugfs = true` — bcc/perf need it
 - `panic-reboot = false` — default panic=-1 plus quiet boot is a silent reboot loop
 - `coredump = true` — default PAM hard `core 0` makes `ulimit -c` useless
-- `kicksecure-gitconfig = false` — would flatten symlinks on `git clone`
+- `harden-gitconfig = false` (formerly `kicksecure-gitconfig`) — would flatten symlinks on `git clone`
 - `binfmt-misc = true` — `boot.binfmt.emulatedSystems` is dead without it
 - `cpu-mitigations = "smt-on"` — smt-off halves this box to 12 threads
 - `slab-debug = false` — allocator tax on every build
@@ -109,11 +111,33 @@ Files: `pkgs/helium/default.nix`, `pkgs/helium/{update,check}.sh`, `flake/module
 
 Not in nixpkgs. Prebuilt AppImage via `appimageTools.wrapType2` (FHS sandbox, not patchelf). Bump `version` + hashes from imputnet/helium-linux releases (`helium-update`, which must run against the git worktree). `check.sh` is cached, 2s-timeout, always exits 0 — nix-direnv re-evals the hook on every `cd`. extraPkgs: libva, pipewire, vulkan-loader. Desktop `Exec=` is rewritten to the wrapper.
 
+## Librewolf
+
+Files: `modules/home-manager/browser/librewolf.nix`
+
+LibreWolf's `mozilla.cfg` sets some prefs with `pref()` (e.g. `devtools.debugger.remote-enabled`), which beats profile `user.js` and HM's `programs.librewolf.settings` (emits `defaultPref`). Those go in `librewolf.overrides.cfg` via `home.file` with `pref()`.
+
+Tabs stay horizontal; vertical tabs and Sidebery were tried and dropped. uBlock filter lists are set via `policies."3rdparty"` `toOverwrite.filterLists` (IDs from uBO `assets/assets.json`); it replaces the whole list, so toggling lists in the uBO UI does not survive — add them in Nix. Cookie-notice lists replace Consent-O-Matic, `adguard-spyware-url` replaces Skip Redirect. Heavy overlapping lists (AdGuard Ads, Dan Pollock, uBO Experimental, AdGuard annoyances) are left out on purpose. Admin `userSettings` are `[name, "string"]` pairs and only accept keys in uBO's `userSettingsDefault`. `userChrome`/`userContent` colours come from `config.lib.stylix.colors` (Stylix's librewolf target only sets font prefs). Websites are forced to the Stylix monospace font (`browser.display.use_document_fonts = 0`); `layout.css.font-visibility.resistFingerprinting = 3` is needed or RFP hides the user-installed font from pages. Icon fonts on some sites break as a result. Generic `sans-serif`/`serif` are `mkForce`d to the monospace too, overriding Stylix, since most sites fall back to those. Letterboxing is off.
+
+`privacy.clearOnShutdown_v2.cookiesAndStorage = true` (LibreWolf's default). With it off, ~100 persisted service-worker registrations accumulated and librewolf 159 segfaulted repeatedly in `ServiceWorkerManager::StartControllingClient`. Logins do not survive a restart; add cookie exceptions for sites that must stay signed in.
+
 ## Ai-usagebar
 
 File: `pkgs/ai-usagebar/default.nix`
 
 Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not in stdenv). Exists because the Noctalia plugin execs `ai-usagebar usage --json` by name. Tarball unpacks into CWD (`sourceRoot = "."`).
+
+## Claude-code
+
+File: `modules/nixos/desktop/ai.nix`
+
+The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
+
+## Ebook2audiobook
+
+Files: `pkgs/ebook2audiobook/default.nix`, `hosts/deadPc/config.nix`
+
+Not in nixpkgs; the torch + Coqui stack is not worth packaging for occasional use. The wrapper runs the upstream CUDA image one-shot (`podman run --rm --headless`) on deadPc, writing to `$PWD` and caching models in `~/.cache/ebook2audiobook`. GPU access needs `hardware.nvidia-container-toolkit` (CDI `nvidia.com/gpu=all`). Bump the pinned image tag from Docker Hub `athomasson2/ebook2audiobook` (`vX-cu130`). Trailing args override the defaults (argparse: last wins), e.g. `--language deu`.
 
 ## Hosts
 

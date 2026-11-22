@@ -13,7 +13,6 @@
     git
     btop
     wl-clipboard
-    superfile
   ];
 
   programs.nix-ld.enable = true;

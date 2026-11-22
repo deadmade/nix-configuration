@@ -13,7 +13,7 @@ with lib; {
   home.packages = with pkgs; [
     hyprpicker
 
-    mpvpaper
+    unstable.mpvpaper
     mpv
     socat
 
@@ -22,6 +22,8 @@ with lib; {
     sqlite
 
     ai-usagebar
+
+    playerctl
   ];
 
   services.network-manager-applet.enable = false;

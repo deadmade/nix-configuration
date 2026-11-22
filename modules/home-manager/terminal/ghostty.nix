@@ -13,6 +13,7 @@
       term = "xterm-256color";
 
       theme = lib.mkForce "noctalia";
+      background-opacity = lib.mkForce 1.0;
 
       window-padding-x = 12;
       window-padding-y = 8;

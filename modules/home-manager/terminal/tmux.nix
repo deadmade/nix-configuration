@@ -6,6 +6,7 @@
     baseIndex = 0;
     keyMode = "vi";
     mouse = true;
+    focusEvents = true;
     terminal = "tmux-256color";
     plugins = with pkgs; [
       {
@@ -28,6 +29,7 @@
 
     extraConfig = ''
       set -g status-position top
+      set -as terminal-features ",*:hyperlinks"
       source-file -q "$HOME/.config/tmux/themes/noctalia.conf"
     '';
   };

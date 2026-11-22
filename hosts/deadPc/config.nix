@@ -18,7 +18,6 @@
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.network
     outputs.nixosModules.core.nix-mineral
-    outputs.nixosModules.core.nixsecauditor
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.packages
     outputs.nixosModules.core.security
@@ -27,17 +26,12 @@
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.desktop.base
     outputs.nixosModules.desktop.bluetooth
-    outputs.nixosModules.desktop.jetbrains
     outputs.nixosModules.desktop.logitech
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix
-    outputs.nixosModules.desktop.tailscale
     outputs.nixosModules.desktop.vpn
-    outputs.nixosModules.desktop.wayvnc
 
     outputs.nixosModules.virtualization.podman
-    outputs.nixosModules.virtualization.vm
-    outputs.nixosModules.virtualization.vmware
   ];
 
   boot.binfmt.emulatedSystems = [
@@ -51,7 +45,7 @@
 
   services.xserver.enable = true;
 
-  boot.kernelPackages = pkgs.linuxPackages_7_2;
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
 
   services.displayManager.sddm.enable = false;
   services.desktopManager.plasma6.enable = false;
@@ -98,6 +92,7 @@
     inputs.gitluxe.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.unstable.vlc
     pkgs.unstable.telegram-desktop
+    pkgs.unstable.cinny-desktop
   ];
 
   services.greetd = {
@@ -117,6 +112,7 @@
     graphics.enable = true;
 
     graphics.enable32Bit = true;
+    nvidia-container-toolkit.enable = true;
     nvidia = {
       open = false;
       powerManagement.enable = true;

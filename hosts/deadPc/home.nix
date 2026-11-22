@@ -20,7 +20,6 @@
 
     outputs.homeManagerModules.terminal.fastfetch
     outputs.homeManagerModules.terminal.ghostty
-    outputs.homeManagerModules.terminal.kitty
     outputs.homeManagerModules.terminal.nix-index
     outputs.homeManagerModules.terminal.starship
     outputs.homeManagerModules.terminal.tmux
@@ -28,7 +27,6 @@
     outputs.homeManagerModules.terminal.zsh
 
     outputs.homeManagerModules.coding.direnv
-    outputs.homeManagerModules.coding.vscodium
     outputs.homeManagerModules.coding.zed
   ];
 

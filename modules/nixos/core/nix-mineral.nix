@@ -16,7 +16,7 @@
       };
 
       etc = {
-        kicksecure-gitconfig = false;
+        harden-gitconfig = false;
       };
 
       kernel = {

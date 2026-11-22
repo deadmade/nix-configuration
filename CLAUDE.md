@@ -38,5 +38,6 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - nix-mineral → `#nix-mineral`
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
+- librewolf prefs that won't stick → `#librewolf`
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts → `#deadpi`

@@ -218,7 +218,7 @@ in {
           background_opacity = 0.4;
 
           capsule = true;
-          capsule_fill = "surface_variant";
+          capsule_fill = "surface_container";
           capsule_opacity = 0.55;
           capsule_padding = 8;
           capsule_thickness = 0.78;
@@ -534,7 +534,7 @@ in {
           };
           screen-off = {
             action = "screen_off";
-            enabled = true;
+            enabled = false;
             timeout = 1200.0;
           };
 

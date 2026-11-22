@@ -129,17 +129,17 @@
       repo = "chiplang-nix";
     };
 
-    gitluxe.url = "git+file:///home/deadmade/gitluxe";
+    gitluxe.url = "git+file:///home/deadmade/projects/gitluxe";
 
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixsecauditor = {
-      url = "github:unnamed-systems/nixsecauditor";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    #nixsecauditor = {
+    #  url = "github:unnamed-systems/nixsecauditor";
+    #  inputs.nixpkgs.follows = "nixpkgs";
+    #};
 
     nix-mineral = {
       type = "github";

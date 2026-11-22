@@ -15,7 +15,7 @@
   flags ? [],
 }: let
   pname = "helium";
-  version = "0.16.6.1";
+  version = "0.22.2.1";
 
   suffix =
     {
@@ -28,8 +28,8 @@
     or (throw "helium: unsupported system ${stdenv.hostPlatform.system}");
 
   hashes = {
-    x86_64-linux = "sha256-T29e5QpXsFYADvSsNcti2LXqLaCUjB5mLYEnHtpxO/Q=";
-    aarch64-linux = "sha256-CRVOuJhFIWZosPP+WkfCp/WbhjeWzKOA1hr9nVVmIqs=";
+    x86_64-linux = "sha256-8JDIESU/1ovH64lLmCoL4iHRcB937UtT9hRkma+LrgQ=";
+    aarch64-linux = "sha256-CyyCP1JJcbEdfbPKrKFWfQGJblWzSF5y7a3fNHINeIk=";
   };
 
   src = fetchurl {
