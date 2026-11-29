@@ -75,6 +75,17 @@
     ];
   };
 
+  deadT3 = {
+    system = "x86_64-linux";
+    inputs = [
+      "llm-agents"
+    ];
+    nixosModules = [
+      ./deadT3/config.nix
+    ];
+    enableHome = false;
+  };
+
   deadServer = {
     system = "x86_64-linux";
     inputs = [
