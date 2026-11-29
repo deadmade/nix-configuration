@@ -98,6 +98,7 @@ in {
       btop
       nodejs
       python3
+      uv
       gnumake
       gcc
       pkg-config
@@ -105,6 +106,36 @@ in {
       mold
       sccache
     ]);
+
+  environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
+    extraKnownMarketplaces = {
+      dead-claude-skills = {
+        source = {
+          source = "github";
+          repo = "deadmade/dead-agent-skills";
+          ref = "release";
+        };
+        autoUpdate = true;
+      };
+      claude-plugins-official = {
+        source = {
+          source = "github";
+          repo = "anthropics/claude-plugins-official";
+        };
+      };
+    };
+    enabledPlugins = {
+      "dead-skills@dead-claude-skills" = true;
+      "flows@dead-claude-skills" = true;
+      "web-mcp@dead-claude-skills" = true;
+      "rust-skills@dead-claude-skills" = true;
+      "headroom-trim@dead-claude-skills" = true;
+      "agent-review@dead-claude-skills" = true;
+      "serena@dead-claude-skills" = true;
+      "skill-creator@claude-plugins-official" = true;
+      "claude-md-management@claude-plugins-official" = true;
+    };
+  };
 
   environment.variables = {
     RUSTC_WRAPPER = "sccache";
