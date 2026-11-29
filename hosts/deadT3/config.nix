@@ -30,7 +30,7 @@ in {
     qemuConf = {
       name = "deadT3";
       cores = 16;
-      memory = 32768;
+      memory = 65536;
       net0 = "virtio=BC:24:11:D3:A7:13,bridge=vmbr0,tag=30,firewall=1";
     };
     qemuExtraConf.cpu = "host";
