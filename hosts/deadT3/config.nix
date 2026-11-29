@@ -71,6 +71,11 @@ in {
 
   programs.nix-ld.enable = true;
 
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+  };
+
   nix = {
     settings.trusted-users = ["root"];
     gc = {
