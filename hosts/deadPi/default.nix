@@ -3,6 +3,7 @@
   lib,
   inputs,
   outputs,
+  vars,
   ...
 }: {
   imports = [
@@ -100,7 +101,7 @@
 
     restic.server = {
       enable = true;
-      listenAddress = "10.10.10.137:8000";
+      listenAddress = "${vars.deadPi.ip}:8000";
       dataDir = "/storage";
       extraFlags = ["--no-auth"];
     };
@@ -132,7 +133,7 @@
     isNormalUser = true;
     extraGroups = ["wheel"];
     openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBHA2a226b67E3wsCDfY7kgrZCCXju7E+4HNrfykglZ3 manuel.schuelein@proton.me"
+      vars.deadPi.ownerKey
     ];
     hashedPassword = "$y$j9T$PLtMO97QQTuR0XDRy3SAz.$Wg2UvrJsJ4t0DcSTa1ATQgDI4G0PrYiWT3XFmUYtC1.";
   };

@@ -1,6 +1,7 @@
 {
   inputs,
   hostDefinitions,
+  vars,
   config,
   ...
 }: let
@@ -12,6 +13,7 @@
 
   mkNode = name: hostConfig:
     lib.recursiveUpdate (import (deployFileFor name)) {
+      hostname = vars.${name}.ip;
       profiles.system.path =
         inputs.deploy-rs.lib.${hostConfig.system}.activate.nixos
         config.flake.nixosConfigurations.${name};

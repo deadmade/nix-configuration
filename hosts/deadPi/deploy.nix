@@ -1,5 +1,4 @@
 {
-  hostname = "10.10.10.137";
   sshUser = "admin";
   user = "root";
 

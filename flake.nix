@@ -99,6 +99,8 @@
 
     gitluxe.url = "git+ssh://git@github.com/deadmade/gitluxe";
 
+    nix-private.url = "git+ssh://git@github.com/deadmade/nix-private";
+
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";

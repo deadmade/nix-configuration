@@ -6,11 +6,11 @@ Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadT3`, a
 
 `flake.nix` only lists inputs and imports `flake/modules/`. Those modules:
 
-- `constants.nix` — `vars` (username, git identity, browser, terminal, keyboard layout) and `hostDefinitions` from `hosts/hosts.nix`. Injected as `_module.args`.
+- `constants.nix` — `vars` (username, git identity, browser, terminal, keyboard layout, plus the private settings and `sopsFiles` merged in from the private input `nix-private`) and `hostDefinitions` from `hosts/hosts.nix`. Injected as `_module.args`.
 - `exports.nix` — builds the registries and exposes them both as flake outputs (`nixosModules`, `homeManagerModules`, `overlays`) and as `projectOutputs` for internal use.
 - `hosts.nix` / `home.nix` — iterate `hostDefinitions` to build `nixosConfigurations` and `homeConfigurations`. Both pass `{ inputs, vars, outputs }` from `flake/lib/host-args.nix`: `inputs` is filtered to the host's `inputs` allowlist in `hosts/hosts.nix` plus `self`, `nixpkgs`, `nixpkgs-unstable`, `home-manager`; `outputs` is `projectOutputs` with `overlays` rebuilt from those filtered inputs, so `pkgs.inputs.*` is scoped the same way. Inside any module, **`outputs` is this repo's registry**, not a flake-utils `outputs`.
 - `per-system.nix` — formatter, dev shell, git hooks. Also exposes `packages.helium` and `packages.claude-science` (unfree, so it uses a locally-configured nixpkgs rather than the shared `pkgs`).
-- `deploy.nix` — deploy-rs nodes for hosts that have `hosts/<name>/deploy.nix`. That file is a plain attrset, not a NixOS module.
+- `deploy.nix` — deploy-rs nodes for hosts that have `hosts/<name>/deploy.nix`. That file is a plain attrset, not a NixOS module. Each node's `hostname` comes from `vars.<host>.ip` (nix-private), so a deploy host needs that entry there.
 
 ## Module → host layering
 

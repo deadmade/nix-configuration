@@ -10,7 +10,7 @@ Rebuild uses `nh`, aliased in `modules/home-manager/core/aliases.nix`:
 - `nhs` → `nh home switch .`
 - `nosf` / `nhsf` — same with `--update`
 
-Lower-level: `sudo nixos-rebuild switch --flake .#<host>` and `home-manager switch --flake .#deadmade@<host>`. On nix-mineral hosts (`deadPc`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable.
+Lower-level: `sudo nixos-rebuild switch --flake .#<host>` (needs the GitHub SSH key for `nix-private`; see `#private-repo`) and `home-manager switch --flake .#deadmade@<host>`. On nix-mineral hosts (`deadPc`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable.
 
 Checks and formatting:
 
@@ -29,6 +29,8 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `additions`. Shared Stylix base: `flake/lib/theme.nix`.
 
+Private values come from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
+
 ## Comments
 
 Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep shebangs and the numbered `-- N. Title` headings in Hyprland `extraConfig` (the cheatsheet plugin parses them).
@@ -42,3 +44,4 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - librewolf prefs that won't stick → `#librewolf`
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts → `#deadpi`
+- sops / nix-private / deadPi password → `#private-repo`

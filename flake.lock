@@ -627,6 +627,21 @@
         "type": "github"
       }
     },
+    "nix-private": {
+      "locked": {
+        "lastModified": 1796147684,
+        "narHash": "sha256-D09VAxbWURihYc5tEhL8eb3EQlfOEL23AUpAlc2tXC4=",
+        "ref": "refs/heads/main",
+        "rev": "f2ee85de5b0f2717b59f3c61d5fd6500ba13d059",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/deadmade/nix-private"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/deadmade/nix-private"
+      }
+    },
     "nixCats": {
       "locked": {
         "lastModified": 1787720571,
@@ -905,6 +920,7 @@
         "neovim-config": "neovim-config",
         "nix-index-database": "nix-index-database",
         "nix-mineral": "nix-mineral",
+        "nix-private": "nix-private",
         "nixpkgs": "nixpkgs_7",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nixsecauditor": "nixsecauditor",

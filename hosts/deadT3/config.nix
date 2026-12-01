@@ -2,6 +2,7 @@
   pkgs,
   inputs,
   outputs,
+  vars,
   modulesPath,
   ...
 }: let
@@ -24,7 +25,7 @@ in {
       name = "deadT3";
       cores = 16;
       memory = 65536;
-      net0 = "virtio=BC:24:11:D3:A7:13,bridge=vmbr0,tag=30,firewall=1";
+      net0 = vars.deadT3.net0;
     };
     qemuExtraConf.cpu = "host";
     cloudInit.enable = false;

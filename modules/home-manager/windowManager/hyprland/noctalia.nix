@@ -546,7 +546,7 @@ in {
       };
 
       location = {
-        address = "Augsburg";
+        address = vars.weatherLocation;
       };
 
       wallpaper = {

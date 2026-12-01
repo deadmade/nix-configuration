@@ -156,3 +156,19 @@ Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, appl
 Pre-commit `check-added-large-files` is `--maxkb=20000` so wallpapers (including the 13MB video loop) can be committed without `--no-verify`.
 
 The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC root that path disappears at the next `nix-collect-garbage`, and every commit then fails with `prek: not found` (that happened before 2026-12). `.envrc` (`use flake`) gives the dev shell a nix-direnv GC root, which keeps prek and the hook config alive, and reinstalls the hooks whenever the shell changes. `nh clean` deletes direnv GC roots older than its `--keep-since` unless given `--keep-one`, so `desktop/packages.nix` passes it. statix is not a hook: its `repeated_keys` rule flags most host files for style alone.
+
+## Private repo
+
+Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private` input). Runbook: nix-private's `README.md`.
+
+Private values live in the private GitHub repo `deadmade/nix-private` (clone at `~/projects/nix-private`), read here as the `git+ssh` flake input `nix-private`, so they stay out of this public repo. Two kinds:
+
+- **Private setting**: not secret, only not public (deploy IPs, email, Forgejo host, weather city, deadT3's `net0`). Plain Nix in nix-private's `settings.nix`; it ends up readable in the Nix store.
+- **Secret**: must never be readable outside its host. sops/age-encrypted in nix-private's `secrets/`; only ciphertext reaches the store.
+
+`flake/modules/constants.nix` is the only reader: it merges `settings` and `sopsFiles` flat into `vars`, so modules and hosts read `vars.<name>` and never the input. This bypasses the per-host input allowlist on purpose (see Hosts): every host receives every private setting through `vars`. The repo is required: no public stub, so this repo alone no longer evaluates any host.
+
+- Every machine that evaluates (including deadConvertible) needs the GitHub SSH key loaded. `nh` evaluates as the user and keeps the agent; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK` and fail to fetch.
+- After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, `nix flake lock --override-input nix-private git+file:///home/deadmade/projects/nix-private` tests the local commit.
+- A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
+- The owner's SSH public key body stays public in `hosts/deadT3/ssh-keys.nix`; only the copy carrying the email comment (deadPi's `authorizedKeys`) became private.

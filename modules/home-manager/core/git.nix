@@ -17,5 +17,5 @@
   programs.gh.enable = true;
 
   home.packages = [pkgs.forgejo-cli];
-  home.sessionVariables.FJ_FALLBACK_HOST = "https://git.deadmade.de";
+  home.sessionVariables.FJ_FALLBACK_HOST = vars.forgejoUrl;
 }
