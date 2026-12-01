@@ -1,8 +1,4 @@
-{
-  inputs,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   boot.loader = lib.mkDefault {
     efi.canTouchEfiVariables = true;
 

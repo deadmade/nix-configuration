@@ -3,9 +3,6 @@
   home.homeDirectory = "/home/deadmade";
   home.stateVersion = "24.11";
 
-  home.packages = with pkgs; [
-  ];
-
   home.sessionVariables.NIXOS_OZONE_WL = "1";
 
   programs.home-manager.enable = true;

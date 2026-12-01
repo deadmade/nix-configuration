@@ -1,12 +1,4 @@
-{
-  pkgs,
-  inputs,
-  ...
-}: {
-  imports = [
-    inputs.home-manager.nixosModules.home-manager
-  ];
-
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     pkgs.unstable.protonmail-desktop
     pkgs.unstable.kdePackages.okular

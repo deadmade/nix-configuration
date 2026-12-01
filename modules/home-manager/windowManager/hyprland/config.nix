@@ -1,8 +1,4 @@
-{
-  vars,
-  pkgs,
-  ...
-}: {
+{vars, ...}: {
   wayland.windowManager.hyprland = {
     settings = {
       mainMod._var = "SUPER";

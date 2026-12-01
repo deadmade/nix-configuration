@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{
   hardware.bluetooth.enable = true;
   hardware.bluetooth = {
     settings = {
@@ -9,9 +9,6 @@
     };
     powerOnBoot = true;
   };
-
-  environment.systemPackages = with pkgs; [
-  ];
 
   services.blueman.enable = true;
 }
