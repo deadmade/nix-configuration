@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Personal NixOS + Home Manager flake (`deadPc`, `deadConvertible`, `deadServer`, `deadWsl`, `deadPi`). Built on flake-parts. Full write-up: [`docs/architecture.md`](docs/architecture.md). Decisions and traps: [`docs/decisions.md`](docs/decisions.md). Index: [`docs/README.md`](docs/README.md).
+Personal NixOS + Home Manager flake (`deadPc`, `deadConvertible`, `deadT3`, `deadPi`). Built on flake-parts. Full write-up: [`docs/architecture.md`](docs/architecture.md). Decisions and traps: [`docs/decisions.md`](docs/decisions.md). Index: [`docs/README.md`](docs/README.md).
 
 ## Commands
 

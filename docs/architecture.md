@@ -1,6 +1,6 @@
 # Architecture
 
-Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadServer`, `deadWsl`, and `deadPi`. Built on flake-parts. `deadRetro` is a NixOS 14.12 KDE 4 VM exposed as an app (`nix run .#deadRetro`), not a `nixosConfiguration`.
+Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadT3`, and `deadPi`. Built on flake-parts.
 
 ## Flake wiring
 
@@ -9,7 +9,7 @@ Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadServer
 - `constants.nix` — `vars` (username, git identity, browser, terminal, keyboard layout) and `hostDefinitions` from `hosts/hosts.nix`. Injected as `_module.args`.
 - `exports.nix` — builds the registries and exposes them both as flake outputs (`nixosModules`, `homeManagerModules`, `overlays`) and as `projectOutputs` for internal use.
 - `hosts.nix` / `home.nix` — iterate `hostDefinitions` to build `nixosConfigurations` and `homeConfigurations`. Both pass `{ inputs, vars, systems, outputs }` from `flake/lib/host-args.nix`: `inputs` is filtered to the host's `inputs` allowlist in `hosts/hosts.nix` plus `self`, `nixpkgs`, `nixpkgs-unstable`, `home-manager`; `outputs` is `projectOutputs` with `overlays` rebuilt from those filtered inputs, so `pkgs.inputs.*` is scoped the same way. Inside any module, **`outputs` is this repo's registry**, not a flake-utils `outputs`.
-- `per-system.nix` — formatter, dev shell, git hooks. Also exposes `packages.helium`, `packages.claude-science` (unfree, so it uses a locally-configured nixpkgs rather than the shared `pkgs`), and `apps.deadRetro`.
+- `per-system.nix` — formatter, dev shell, git hooks. Also exposes `packages.helium` and `packages.claude-science` (unfree, so it uses a locally-configured nixpkgs rather than the shared `pkgs`).
 - `deploy.nix` — deploy-rs nodes for hosts that have `hosts/<name>/deploy.nix`. That file is a plain attrset, not a NixOS module.
 
 ## Module → host layering

@@ -12,7 +12,7 @@ Stylix `image` is **not** the wallpaper. mpvpaper draws a video. The image is st
 
 `base16Scheme` is Catppuccin Mocha, for the handful of apps Noctalia cannot template. Wallpaper-derived base16 was tried: Stylix assigns dominant colours without regard to slot meaning, so git diff +/- and error/success text collapse. Fonts and cursor stay Stylix's job. Both NixOS and Home Manager stylix modules import `flake/lib/theme.nix` so they cannot drift. Do not wrap the NixOS stylix attrset in a blanket `lib.mkDefault` — a host setting `stylix.<anything>` would then replace the whole set.
 
-Stylix gtk/qt/bat/tmux/zed/fzf/starship targets are off. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
+Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
 
 Enabled Noctalia builtin templates: hyprland, gtk3, gtk4, qt, ghostty, btop. Community: zed, tmux, fzf, bat, discord. Not neovim (external nvim flake never loads the generated file), not vscode (extension not installed). Discord needs the "noctalia" theme ticked once in Vesktop.
 
@@ -133,19 +133,23 @@ File: `modules/nixos/desktop/ai.nix`
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
+T3 Code does not use that wrapper: its package puts the unwrapped `llm-agents` `claude-code` on its own PATH, and the native-installed `~/.local/bin/claude` (self-updating) is found first anyway. So `nodejs` is added to `t3code`'s `providerPackages` instead, which reaches every agent T3 Code spawns regardless of which `claude` binary runs, without a global node.
+
 ## Ebook2audiobook
 
 Files: `pkgs/ebook2audiobook/default.nix`, `hosts/deadPc/config.nix`
 
 Not in nixpkgs; the torch + Coqui stack is not worth packaging for occasional use. The wrapper runs the upstream CUDA image one-shot (`podman run --rm --headless`) on deadPc, writing to `$PWD` and caching models in `~/.cache/ebook2audiobook`. GPU access needs `hardware.nvidia-container-toolkit` (CDI `nvidia.com/gpu=all`). Bump the pinned image tag from Docker Hub `athomasson2/ebook2audiobook` (`vX-cu130`). Trailing args override the defaults (argparse: last wins), e.g. `--language deu`.
 
+## NixSecAuditor
+
+File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvertible. Eval-time audit: findings print as warnings and never block a build. One trap: a port listed in `networking.firewall.allowedTCPPorts`/`allowedUDPPorts` that a service's `openFirewall` already opens fails evaluation with `matches must have unique id … "allowedTCPPorts_22"`. Do not list ports that `openFirewall` already opens.
+
 ## Hosts
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine.
 - **deadConvertible** — overrides idle `lock-and-suspend` on; do not set `behavior_order` in the shared module.
-- **deadRetro** — `nix run .#deadRetro`, not a nixosConfiguration. Wired in `per-system.nix` because it is NixOS 14.12. The runner requires `/dev/kvm` (config passes `-accel kvm -cpu host` with no fallback), unsets `LOCALE_ARCHIVE` (`LC_ALL=C`) because the host locale archive is newer than the 14.12 glibc, and `mkdir`s `~/.local/share/deadRetro` for the disk image.
 - **deadPi** — see DeadPi. `enableHome = false`.
-- **deadServer** — no Home Manager.
 
 Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.
 

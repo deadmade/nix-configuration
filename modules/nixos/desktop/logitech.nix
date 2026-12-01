@@ -1,22 +1,12 @@
-{
-  pkgs,
-  inputs,
-  ...
-}: {
-  imports = [
-    inputs.solaar.nixosModules.default
-  ];
-
+{pkgs, ...}: {
   environment.systemPackages = with pkgs; [
     logiops
   ];
 
-  services.solaar = {
+  programs.solaar = {
     enable = true;
     package = pkgs.unstable.solaar;
-    window = "hide";
-    batteryIcons = "regular";
-    extraArgs = "";
+    userService.enable = true;
   };
 
   systemd.services.logiops = {

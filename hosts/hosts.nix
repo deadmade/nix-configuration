@@ -9,8 +9,8 @@
       "nix-index-database"
       "hyprsplit"
       "noctalia"
-      "nixsecauditor"
       "llm-agents"
+      "nixsecauditor"
       "nix-jetbrains-plugins"
     ];
     nixosModules = [
@@ -33,28 +33,13 @@
       "hyprsplit"
       "noctalia"
       "nix-mineral"
-      "nixsecauditor"
       "llm-agents"
-      "solaar"
+      "nixsecauditor"
     ];
     nixosModules = [
       ./deadPc/config.nix
     ];
     homeModule = ./deadPc/home.nix;
-    enableHome = true;
-  };
-
-  deadWsl = {
-    system = "x86_64-linux";
-    inputs = [
-      "nixos-wsl"
-      "nix-index-database"
-      "llm-agents"
-    ];
-    nixosModules = [
-      ./deadWsl/config.nix
-    ];
-    homeModule = ./deadWsl/home.nix;
     enableHome = true;
   };
 
@@ -82,18 +67,6 @@
     ];
     nixosModules = [
       ./deadT3/config.nix
-    ];
-    enableHome = false;
-  };
-
-  deadServer = {
-    system = "x86_64-linux";
-    inputs = [
-      "hardware"
-      "nixsecauditor"
-    ];
-    nixosModules = [
-      ./deadServer/config.nix
     ];
     enableHome = false;
   };

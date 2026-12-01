@@ -12,13 +12,16 @@
       wrapProgram $out/bin/claude --suffix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]}
     '';
   };
+  t3code-desktop =
+    (agents.t3code.override {
+      providerPackages = agents.t3code.providerPackages ++ [pkgs.nodejs];
+    }).desktop;
 in {
   environment.systemPackages =
-    [claude-code]
+    [claude-code t3code-desktop]
     ++ (with agents; [
       ccstatusline
       codex
       opencode2
-      t3code-desktop
     ]);
 }

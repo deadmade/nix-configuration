@@ -51,10 +51,5 @@
         helium-update
       ];
     };
-
-    apps.deadRetro = {
-      type = "app";
-      program = "${import ../../hosts/deadRetro {inherit inputs system pkgs;}}";
-    };
   };
 }

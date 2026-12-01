@@ -28,6 +28,7 @@
         zed.enable = false;
 
         fzf.enable = false;
+        noctalia.enable = false;
       };
     };
 }

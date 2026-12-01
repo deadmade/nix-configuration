@@ -25,7 +25,7 @@
       type = "github";
       owner = "nixos";
       repo = "nixpkgs";
-      ref = "nixos-26.05";
+      ref = "nixos-26.11";
     };
 
     nixpkgs-unstable = {
@@ -42,18 +42,11 @@
       ref = "latest";
     };
 
-    nixos-wsl = {
-      type = "github";
-      owner = "nix-community";
-      repo = "NixOS-WSL";
-      ref = "release-26.05";
-    };
-
     home-manager = {
       type = "github";
       owner = "nix-community";
       repo = "home-manager";
-      ref = "release-26.05";
+      ref = "release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -72,7 +65,7 @@
       type = "github";
       owner = "nix-community";
       repo = "stylix";
-      ref = "release-26.05";
+      ref = "master";
     };
 
     neovim-config = {
@@ -81,22 +74,10 @@
       repo = "neovim-configuration";
     };
 
-    #neovim-config = {
-    #  url = "git+file:/home/deadmade/neovim-configuration";
-    #};
-
     nix-jetbrains-plugins = {
       type = "github";
       owner = "theCapypara";
       repo = "nix-jetbrains-plugins";
-    };
-
-    solaar = {
-      type = "github";
-      owner = "Svenum";
-      repo = "Solaar-Flake";
-      ref = "main";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     git-hooks = {
@@ -136,10 +117,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    #nixsecauditor = {
-    #  url = "github:unnamed-systems/nixsecauditor";
-    #  inputs.nixpkgs.follows = "nixpkgs";
-    #};
+    nixsecauditor = {
+      url = "github:unnamed-systems/nixsecauditor";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nix-mineral = {
       type = "github";
@@ -153,12 +134,6 @@
       owner = "serokell";
       repo = "deploy-rs";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    multiverse = {
-      type = "github";
-      owner = "fzakaria";
-      repo = "nixpkgs-multiverse";
     };
   };
 

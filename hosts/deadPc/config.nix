@@ -17,6 +17,7 @@
     outputs.nixosModules.core.grub2-bootloader
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.network
+    outputs.nixosModules.core.nixsecauditor
     outputs.nixosModules.core.nix-mineral
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.packages
@@ -92,7 +93,7 @@
     inputs.gitluxe.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.unstable.vlc
     pkgs.unstable.telegram-desktop
-    pkgs.unstable.cinny-desktop
+    pkgs.element-desktop
   ];
 
   services.greetd = {
