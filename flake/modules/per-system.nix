@@ -9,7 +9,6 @@
       hooks = {
         alejandra.enable = true;
         deadnix.enable = true;
-        flake-checker.enable = false;
         check-merge-conflicts.enable = true;
         convco.enable = true;
         check-added-large-files = {

@@ -15,8 +15,9 @@ Lower-level: `sudo nixos-rebuild switch --flake .#<host>` and `home-manager swit
 Checks and formatting:
 
 - `nix flake check` — custom outputs (`nixosModules`, `homeManagerModules`, …) emit informational warnings; expected
-- `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after a one-time `direnv allow`, or run `nix develop`. Commit messages must be Conventional Commits
+- `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after `direnv allow`, which each checkout and worktree needs once (without it, commits there fail on the missing `.pre-commit-config.yaml`), or run `nix develop`. Commit messages must be Conventional Commits
 - `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`
+- Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` (and `homeConfigurations."deadmade@<host>".activationPackage.drvPath`) must be unchanged; `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
 
 ## Architecture (short)
 
@@ -30,7 +31,7 @@ Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `addition
 
 ## Comments
 
-Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep shebangs, the local `neovim-config` flake-input toggle, and the numbered `-- N. Title` headings in Hyprland `extraConfig` (the cheatsheet plugin parses them).
+Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep shebangs and the numbered `-- N. Title` headings in Hyprland `extraConfig` (the cheatsheet plugin parses them).
 
 ## Read before editing
 

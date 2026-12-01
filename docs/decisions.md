@@ -83,7 +83,7 @@ Prefer `nixos-rebuild boot` + reboot on this host so the prior generation stays 
 
 File: `hosts/deadPc/config.nix`
 
-Pin NVIDIA 595.99.02. nixpkgs 26.05 still ships 595.71.05, whose `strncpy()` was removed from the kernel API in Linux 7.2. Drop the pin once nixpkgs catches up. `graphics.enable32Bit` is for Wine, not Steam.
+Pin NVIDIA 595.99.02. It was added when nixpkgs 26.05 shipped 595.71.05, whose `strncpy()` was removed from the kernel API in Linux 7.2. nixpkgs 26.11 ships 620.73.04, so the pin is now older than the default: drop it after a test boot on the current kernel. `graphics.enable32Bit` is for Wine, not Steam.
 
 ## DeadPi
 
@@ -155,4 +155,4 @@ Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, appl
 
 Pre-commit `check-added-large-files` is `--maxkb=20000` so wallpapers (including the 13MB video loop) can be committed without `--no-verify`.
 
-The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC root that path disappears at the next `nix-collect-garbage`, and every commit then fails with `prek: not found` (that happened before 2026-12). `.envrc` (`use flake`) gives the dev shell a nix-direnv GC root, which keeps prek and the hook config alive, and reinstalls the hooks whenever the shell changes. statix is not a hook: its `repeated_keys` rule flags most host files for style alone.
+The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC root that path disappears at the next `nix-collect-garbage`, and every commit then fails with `prek: not found` (that happened before 2026-12). `.envrc` (`use flake`) gives the dev shell a nix-direnv GC root, which keeps prek and the hook config alive, and reinstalls the hooks whenever the shell changes. `nh clean` deletes direnv GC roots older than its `--keep-since` unless given `--keep-one`, so `desktop/packages.nix` passes it. statix is not a hook: its `repeated_keys` rule flags most host files for style alone.

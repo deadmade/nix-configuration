@@ -5,7 +5,7 @@ Personal NixOS + Home Manager flake configuration for multiple hosts.
 ## Repository layout
 
 - `hosts/`: host-specific NixOS and Home Manager entrypoints (`deadPc`, `deadConvertible`, `deadT3`, `deadPi`)
-- `modules/nixos/`: reusable NixOS modules grouped by domain (`core`, `desktop`, `virtualization`, `arion`)
+- `modules/nixos/`: reusable NixOS modules grouped by domain (`core`, `desktop`, `virtualization`)
 - `modules/home-manager/`: reusable Home Manager modules
 - `flake/modules/`: flake-parts wiring for outputs, host builders, and per-system tooling
 - `docs/`: living notes for humans and agents (`architecture.md`, `decisions.md`)

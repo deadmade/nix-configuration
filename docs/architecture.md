@@ -38,7 +38,7 @@ Home configurations are standalone (`flake.homeConfigurations`), so Stylix `home
 - `modifications` — patches (currently logiops)
 - `unstable-packages` — `pkgs.unstable.*` from the `nixpkgs-unstable` input
 
-Wired in `modules/nixos/core/defaults.nix` and `modules/home-manager/core/nixConfig.nix`. nixpkgs 26.05 is the default; pull individuals from unstable via `pkgs.unstable`.
+Wired in `modules/nixos/core/defaults.nix` and `modules/home-manager/core/nixConfig.nix`. nixpkgs stable is the default; pull individuals from unstable via `pkgs.unstable`.
 
 ## Custom packages
 
