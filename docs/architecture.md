@@ -25,7 +25,7 @@ Everything composes through plain NixOS / Home Manager modules. There are no cus
 
 **To add a module:** create the `.nix` file under the right domain directory (auto-discovered). Then add it to the `imports` of **each host** that should get it — nothing picks modules up automatically. If the module reads `inputs.<flake>`, add that input to the `inputs` list of each such host in `hosts/hosts.nix`, or evaluation fails with "attribute missing". It goes live on the next rebuild once it is `git add`ed. Untracked files are invisible to flake evaluation; keep WIP outside `modules/`.
 
-**To add a host:** add an entry to `hosts/hosts.nix` (including its `inputs` allowlist) and create `hosts/<name>/`.
+**To add a host:** add an entry to `hosts/hosts.nix` (including its `inputs` allowlist) and create `hosts/<name>/`. A host with `hosts/<name>/deploy.nix` also needs `<name>.ip` in nix-private (see `docs/decisions.md` `#private-repo`), then `nix flake update nix-private`.
 
 Home configurations are standalone (`flake.homeConfigurations`), so Stylix `homeManagerIntegration.followSystem` never applies. Shared Stylix values live in `flake/lib/theme.nix` and are imported by both the NixOS and Home Manager stylix modules.
 

@@ -25,7 +25,7 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 **Add a module:** create the `.nix` under the right domain, then add `outputs.nixosModules.<domain>.<name>` (or home-manager equivalent) to **each host** that should get it. If it reads `inputs.<flake>`, add that input to those hosts' `inputs` list in `hosts/hosts.nix`. Untracked files are invisible to flake evaluation.
 
-**Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`.
+**Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`. A deploy host also needs `<name>.ip` in nix-private (`#private-repo`).
 
 Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `additions`. Shared Stylix base: `flake/lib/theme.nix`.
 
