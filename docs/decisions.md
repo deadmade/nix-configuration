@@ -83,7 +83,7 @@ Prefer `nixos-rebuild boot` + reboot on this host so the prior generation stays 
 
 File: `hosts/deadPc/config.nix`
 
-Pin NVIDIA 595.99.02. It was added when nixpkgs 26.05 shipped 595.71.05, whose `strncpy()` was removed from the kernel API in Linux 7.2. nixpkgs 26.11 ships 620.73.04, so the pin is now older than the default: drop it after a test boot on the current kernel. `graphics.enable32Bit` is for Wine, not Steam.
+Uses the nixpkgs default driver (620.73.04 on 26.11). A 595.99.02 `mkDriver` pin existed while nixpkgs 26.05 shipped 595.71.05, whose `strncpy()` call broke on Linux 7.2; it was dropped once 26.11 overtook it. If a kernel bump breaks the default driver again, pin with `nvidiaPackages.mkDriver` and record why here. `graphics.enable32Bit` is for Wine, not Steam.
 
 ## DeadPi
 
@@ -147,7 +147,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 
 ## Hosts
 
-- **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine.
+- **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
 - **deadConvertible** — overrides idle `lock-and-suspend` on; do not set `behavior_order` in the shared module.
 - **deadPi** — see DeadPi. `enableHome = false`.
 

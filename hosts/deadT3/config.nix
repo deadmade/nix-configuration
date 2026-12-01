@@ -70,7 +70,6 @@ in {
   };
 
   nix = {
-    settings.trusted-users = ["root"];
     gc = {
       automatic = true;
       dates = "weekly";

@@ -145,16 +145,16 @@ unchanged).
 ## Parking lot
 
 - `modules/nixos/desktop/packages.nix`: `programs.nh.flake = "/home/deadmade/nix-configuration"` but the repo lives
-  at `~/projects/nix-configuration` (behaviour change, not a refactor). — follow-up
-- `flake.nix`: `gitluxe.url = "git+file:///home/deadmade/projects/gitluxe"` only evaluates on this machine. — follow-up
-- `hosts/*/home.nix`: per-host `updateNix` alias duplicates `nosf`/`nhsf`. — follow-up
-- No CI workflow in the repo (remote still has dependabot branches for GitHub Actions). — follow-up
-- `hosts/deadPc/config.nix:73-87`: rtkit/pipewire/user/autoLogin repeat module settings (review #6, not picked). — follow-up
-- `modules/home-manager/core/nixConfig.nix:12`: HM `nix` block repeats system settings (review #7, not picked). — follow-up
-- `hosts/deadT3/config.nix:73`: `trusted-users = ["root"]` duplicates the default (review #8, not picked). — follow-up
-- `modules/nixos/desktop/ai.nix:7`: rename `t3code-desktop` → `t3code-desktop-with-node` (review #12, not picked). — follow-up
-- `hosts/deadPc/config.nix:123`: drop the NVIDIA 595.99.02 pin (26.11 ships 620.73.04) after a test boot. — follow-up
-- `flake.nix`: stylix tracks `master`; switch to `release-26.11` once it exists. — follow-up
+  at `~/projects/nix-configuration` (behaviour change, not a refactor). — done: points at `~/projects/nix-configuration`
+- `flake.nix`: `gitluxe.url = "git+file:///home/deadmade/projects/gitluxe"` only evaluates on this machine. — done: `git+ssh://git@github.com/deadmade/gitluxe` (private repo), locked to the same rev
+- `hosts/*/home.nix`: per-host `updateNix` alias duplicates `nosf`/`nhsf`. — done: removed (only deadConvertible had it)
+- No CI workflow in the repo (remote still has dependabot branches for GitHub Actions). — won't do: workflows were removed on purpose in cf506f5; the two `origin/dependabot/*` branches are stale
+- `hosts/deadPc/config.nix:73-87`: rtkit/pipewire/user/autoLogin repeat module settings (review #6, not picked). — done: deleted; extraGroups now `["networkmanager","wheel","dialout"]`
+- `modules/home-manager/core/nixConfig.nix:12`: HM `nix` block repeats system settings (review #7, not picked). — done: `nix` block deleted; HM no longer writes `~/.config/nix/nix.conf`
+- `hosts/deadT3/config.nix:73`: `trusted-users = ["root"]` duplicates the default (review #8, not picked). — done: deleted
+- `modules/nixos/desktop/ai.nix:7`: rename `t3code-desktop` → `t3code-desktop-with-node` (review #12, not picked). — done: renamed
+- `hosts/deadPc/config.nix:123`: drop the NVIDIA 595.99.02 pin (26.11 ships 620.73.04) after a test boot. — done: pin removed, evaluates to 620.73.04 on 7.3.6; test boot pending (`nixos-rebuild boot`)
+- `flake.nix`: stylix tracks `master`; switch to `release-26.11` once it exists. — still parked: upstream has no `release-26.11` yet (latest `release-26.05`, checked 2026-12-01)
 - flows skill (`build-feature/scripts/glance.mjs`, `diagrams/scripts/*.mjs`): assume `node` on PATH; on this NixOS host
   they needed `nix shell nixpkgs#nodejs`. Fix through `writing-skills`. — follow-up
 - flows skill (`diagrams/scripts/render.mjs`): the page uses `70vh`, which T3's `html_render` rejects, so the gate

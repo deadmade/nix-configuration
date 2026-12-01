@@ -97,7 +97,7 @@
       repo = "chiplang-nix";
     };
 
-    gitluxe.url = "git+file:///home/deadmade/projects/gitluxe";
+    gitluxe.url = "git+ssh://git@github.com/deadmade/gitluxe";
 
     nix-index-database = {
       url = "github:nix-community/nix-index-database";

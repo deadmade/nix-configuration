@@ -462,11 +462,11 @@
         "rev": "cadfbd03b66da080db5a4aee2acce70741bcf612",
         "revCount": 81,
         "type": "git",
-        "url": "file:///home/deadmade/projects/gitluxe"
+        "url": "ssh://git@github.com/deadmade/gitluxe"
       },
       "original": {
         "type": "git",
-        "url": "file:///home/deadmade/projects/gitluxe"
+        "url": "ssh://git@github.com/deadmade/gitluxe"
       }
     },
     "gnome-shell": {
