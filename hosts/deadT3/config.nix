@@ -6,19 +6,12 @@
   ...
 }: let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  claude-code = pkgs.symlinkJoin {
-    name = "claude-code-with-node";
-    paths = [agents.claude-code];
-    nativeBuildInputs = [pkgs.makeWrapper];
-    postBuild = ''
-      wrapProgram $out/bin/claude --suffix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]}
-    '';
-  };
   sshKeys = import ./ssh-keys.nix;
 in {
   imports = [
     (modulesPath + "/virtualisation/proxmox-image.nix")
 
+    outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
@@ -88,10 +81,7 @@ in {
   zramSwap.enable = true;
 
   environment.systemPackages =
-    [claude-code]
-    ++ (with agents; [
-      codex
-    ])
+    [agents.codex]
     ++ (with pkgs; [
       git
       gh

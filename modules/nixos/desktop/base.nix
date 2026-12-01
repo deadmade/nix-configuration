@@ -1,6 +1,4 @@
 {pkgs, ...}: {
-  nix.settings.experimental-features = ["nix-command" "flakes"];
-
   environment.pathsToLink = ["/share/zsh"];
 
   xdg.portal = {

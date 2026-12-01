@@ -129,7 +129,7 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 
 ## Claude-code
 
-File: `modules/nixos/desktop/ai.nix`
+Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 

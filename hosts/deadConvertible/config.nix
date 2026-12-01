@@ -12,6 +12,7 @@
     inputs.hardware.nixosModules.common-pc-laptop
     inputs.hardware.nixosModules.common-pc-ssd
 
+    outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.grub2-bootloader
     outputs.nixosModules.core.localization
