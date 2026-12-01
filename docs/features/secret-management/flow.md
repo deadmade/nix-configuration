@@ -1,7 +1,7 @@
 ---
 flow: feature
-phase: finish
-now: Tasks 1–5 committed; next the Finish phase (walkthrough, review).
+phase: decide
+now: Waiting for you: pick how the branch ends.
 ---
 
 # Secret management: flow
@@ -23,8 +23,14 @@ Hey, could we pls build now a proper secret management. But I would like to move
 
 - Gate 1, spec approved: 2026-12-01. Reopened 2026-12-01: plan review round 1 amended acceptance 1–2, names, `vars` shape, deploy overlay, two commits. Round 2 amended the sops-nix pin (rev in URL), `vars.sopsFiles.deadPi`, the Docs bullet, and the post-deploy key placement and `stat` check
 - Gate 2, plan approved: 2026-12-01, with the round-2 spec amendments (Gate 1 re-approved). Execution: native, inline.
+- Gate 3, review-code: report: 2026-12-01, picks 1, 3, 4, 5, 6, 7, 8
+- Gate 4, decide: 2026-12-01, decisions a–l confirmed (parking lot as follow-ups), skipped S1–S3 accepted
 
 ## Skipped
+
+- deadConvertible: `ssh -T git@github.com` and evaluating there (laptop down; owner deferred at Task 4). Accepted by the owner 2026-12-01.
+- deadPi activation and the post-deploy checklist (owner deploys later, by design: spec Q11). Accepted by the owner 2026-12-01.
+- A fetch of nix-private from GitHub by a machine other than deadPc (none available). Accepted by the owner 2026-12-01.
 
 ## Grounding
 
@@ -135,14 +141,21 @@ Fix check plus fresh-eyes builder (verified Tasks 3 and 5 drvs behaviour and the
 
 ## Rulings
 
+- 2026-12-01, Base: committed the owner's 11 files as two commits (helium bump on its own, `57722ad`; the rest `0aeabe3`) — unrelated changes — one extra commit if wrong. — confirmed
+- 2026-12-01, Task 1: built `settings.nix` with `lib.generators.toPretty` and asserted a round-trip eval instead of hand-escaping strings — no value retyped — none. — confirmed
+- 2026-12-01, Task 3: per-task files check done from the commits (Task 3 `767e3b2`: 13 listed files, 81 lines of ~50; Task 5 `55f9655`: listed files plus the run folder, 56 of ~45) — no base snapshots were written at task start — a missed stray file would show in `git status`, which was clean. — confirmed
+- 2026-12-01, Task 5: also deleted earlier scratch files holding test patterns (`hash-test.txt`, `pat-test.txt`, `chk-patterns.txt`) with the planned plaintext cleanup — they held plaintext — none. — confirmed
+- 2026-12-01, Fix 5: the refactor run's committed `docs/features/refactor-nix-configuration/baseline.txt` is not regenerated with the new hash lines — those are unsalted sha256 of low-entropy values (IP@user, a MAC-bearing net0), brute-forceable if committed — a diff against that old baseline now differs on `deployNodes` and the new `deadT3.net0` line. — confirmed
+- 2026-12-01, Fixes 1,3,4,7: nix-private README edited but not re-locked in the public flake — README changes no flake output, and the lock needs your push first — the lock stays at `f2ee85d` until the next `nix flake update nix-private`. — confirmed
+
 ## Parking lot
 
-- `~/.zsh_history`, T3 provider log (0644), a homelab transcript: plaintext GitHub fine-grained PAT; rotate it and scrub the copies (security, outside the repo).
-- `hosts/deadPi/default.nix:126`: root keeps the installer's empty `initialHashedPassword` while sshd allows root + password login; real state on the Pi unverified.
-- GitHub Actions secret `CACHIX_AUTH_TOKEN` still set; `cachix.yml` survives on 5 stale origin branches.
-- `~/.config/Element/EventStore/seshat-index.key` is 0644.
-- `hosts/deadPi/default.nix:123`: with `mutableUsers = true` a rotated sops hash never reaches existing users; the rotation run needs `mutableUsers = false` (handle root) or a manual `passwd`.
-- deadPi keeps the installer posture: `PermitRootLogin = yes`, password SSH, passwordless wheel sudo, console autologin as `nixos`.
+- `~/.zsh_history`, T3 provider log (0644), a homelab transcript: plaintext GitHub fine-grained PAT; rotate it and scrub the copies (security, outside the repo). — follow-up
+- `hosts/deadPi/default.nix:126`: root keeps the installer's empty `initialHashedPassword` while sshd allows root + password login; real state on the Pi unverified. — follow-up
+- GitHub Actions secret `CACHIX_AUTH_TOKEN` still set; `cachix.yml` survives on 5 stale origin branches. — follow-up
+- `~/.config/Element/EventStore/seshat-index.key` is 0644. — follow-up
+- `hosts/deadPi/default.nix:123`: with `mutableUsers = true` a rotated sops hash never reaches existing users; the rotation run needs `mutableUsers = false` (handle root) or a manual `passwd`. — follow-up
+- deadPi keeps the installer posture: `PermitRootLogin = yes`, password SSH, passwordless wheel sudo, console autologin as `nixos`. — follow-up
 
 ## Deviations
 
@@ -150,9 +163,25 @@ Fix check plus fresh-eyes builder (verified Tasks 3 and 5 drvs behaviour and the
 
 | goal | plan task | file:line | test |
 | ---- | --------- | --------- | ---- |
+| Private flake `deadmade/nix-private` read over `git+ssh` | 2, 3, 4 | `flake.nix:102`, `flake.lock` (`nix-private` node), nix-private `flake.nix` | lock shows `ssh://…/nix-private` at `f2ee85d` = remote `main`; nix-private `nix flake check` passes |
+| Migrated values only in the private repo, referenced via `vars` | 3 | `flake/modules/constants.nix:18-19`, `flake/modules/deploy.nix:16`, `modules/home-manager/core/git.nix:20`, `modules/home-manager/windowManager/hyprland/noctalia.nix:549`, `hosts/deadPi/default.nix:106,143`, `hosts/deadT3/config.nix:28` | 7-file positive control before; `rg --hidden -F` sweep (incl. `docs/features/secret-management/`) clean after |
+| deadPi hash is a sops secret read through `hashedPasswordFile` | 2, 5 | `modules/nixos/core/sops.nix:1-9`, `hosts/deadPi/default.nix:126-129,135,145`, `hosts/hosts.nix:49`, `flake.nix:128-131` | eval: both users `hashedPassword = null`, file `/run/secrets-for-users/login-password-hash`, `neededForUsers`; operator key and isolated deadPi key decrypt to the baseline checksum; throwaway key fails; aarch64 build passes |
+| Other hosts and Home Manager byte-identical; deadPi changes only by sops | 3, 5 | n/a | `drvs.sh` vs baseline: only `deadPi` and `nixosModules` (+`core.sops`) differ; deploy values and `net0` checksum equal; warnings and flake-check warnings unchanged |
 
 ## Review
 
+- /review-code branch, inline, base `0aeabe3`; 15 code/doc files +113 −22 plus nix-private `f2ee85d` (6 files). Execution was native, so pstack `interrogate` was offered; owner said run it (4 adversaries: fable, opus, sonnet, haiku, in worktrees). Lenses: all 9 (correctness neutral brief: base is not the default branch and the tree has an uncommitted flow.md edit). Workflow `wf_ca417b91-1f8`.
+- Verdict: 1 to fix before merge (#1: a missing Pi key prints `cannot read keyfile`, not `failed to decrypt`; proven by all 4 adversaries running the real binary). 14 findings, 1 dropped. Audit: `docs/audits/2026-12-01-review-secret-management.md`.
+- Fixed (picks 1, 3–8): dry-run check and messages in decisions.md, spec, plan, nix-private README (grep `sops-install-secrets: `, `--dry-activate`); pre-push test via `nix eval/build --override-input` (no lock write); README checklist de-duplicated; `drvs.sh` prints hashes of deploy `hostname@sshUser` and deadT3 `net0`; public README notes the GitHub SSH need; mutableUsers caveat under Editing a secret; Add-a-host notes in CLAUDE.md and architecture.md. Fix check (sonnet): 7 pass, #1 failed once (grep also matched `nix copy`), narrowed; re-checked by reading. Checks re-run after fixes: drvs (new hash lines equal base `0aeabe3`, rest equal Task 5), flake check warnings unchanged, nix-private flake check, leak sweep clean.
+- Not picked: 2 (email in commit metadata), 9–14 (renames, contract table, sweep recipe, recipient check).
+- Cleanup: the 4 adversary worktrees (clean) removed; their branches `worktree-wf_ca417b91-1f8-{1..4}` remain for you to delete.
+
 ## Learned
 
+- Memory (updated) `dcg-blocks-branch-delete.md`: dcg also blocks inline `perl -e` edits and dynamic redirects; use Edit and script files with literal paths.
+- Memory (new) `shell-functions-not-in-bash-scripts.md`: `rg` is a zsh function, missing inside `bash script.sh`, so a sweep can read as clean; wrap in `nix shell nixpkgs#ripgrep` and fail closed.
+- Not kept separately: the sops `cannot read keyfile` vs `failed to decrypt` trap and the `nix flake lock --override-input` trap are now in `docs/decisions.md` `#private-repo` (review fixes 1, 3).
+
 ## Run verdict
+
+Worked as a whole: yes; clean: no (the review found a wrong runbook check, #1, fixed on the second attempt). Owner, 2026-12-01.

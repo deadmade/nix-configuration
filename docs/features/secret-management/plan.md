@@ -49,7 +49,7 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
 1. **A migrated value retyped instead of copied:** `drvs.sh`, the deploy-value eval and the `net0` checksum (Tasks 3, 4) catch it; never "fix" a mismatch by editing a baseline.
 2. **Plaintext reaching the public repo or the store:** nix-private's `git ls-files` is exactly six expected paths (Task 2); the public tree and this run's docs are swept with `rg --hidden -F -l` (Tasks 3, 5), each pattern file with a positive control in Task 1.
 3. **The private repo unreachable at evaluation** (no SSH agent, plain `sudo nixos-rebuild`, deadConvertible without a GitHub key): evaluation fails loudly, never falls back. No fallback exists by construction; Task 3's docs and Task 4's owner checkpoint cover it.
-4. **The Pi key missing or wrong at deploy:** decrypt fails, deploy-rs rolls back; `dry-activate` shows it only as `failed to decrypt` on stderr. Task 2 proves the deadPi key alone decrypts (isolated from the operator key) and a throwaway key cannot; the README checklist covers placement on the Pi.
+4. **The Pi key missing or wrong at deploy:** decrypt fails, deploy-rs rolls back; `--dry-activate` shows it only on stderr, as `cannot read keyfile` (missing) or `failed to decrypt` (wrong key). Task 2 proves the deadPi key alone decrypts (isolated from the operator key) and a throwaway key cannot; the README checklist covers placement on the Pi.
 5. **Recipients drifting:** Task 2 asserts the file's recipients are exactly the two keys.
 
 ## Test seams

@@ -39,7 +39,7 @@
 - Changing a private value needs `nix flake update nix-private` in the public repo.
 - deadPi has `users.mutableUsers = true` and the perl user script: `hashedPassword`/`hashedPasswordFile` apply only to users not yet in `/etc/shadow` (verified, `update-users-groups.pl:293-315`). On the live Pi the switch to `hashedPasswordFile` changes no password; it matters on a fresh flash.
 - On a fresh flash the SSH host key is created after activation, so the Pi cannot decrypt with its host key at first boot (inferred from code). Hence a dedicated, pre-placed age key.
-- A failed decrypt under deploy-rs rolls back (autoRollback); `dry-activate` does not report the failure except as `failed to decrypt` on stderr.
+- A failed decrypt under deploy-rs rolls back (autoRollback); `--dry-activate` does not report the failure except on stderr: `cannot read keyfile` (key missing) or `failed to decrypt` (wrong key).
 - Untracked files are invisible to flake evaluation (both repos).
 
 ## Approaches
@@ -104,7 +104,7 @@ sequenceDiagram
   participant U as update-users-groups.pl
   D->>A: switch-to-configuration switch
   A->>S: setupSecretsForUsers (key /var/lib/sops-nix/key.txt)
-  S-->>A: /run/secrets-for-users/name, or "failed to decrypt"
+  S-->>A: /run/secrets-for-users/name, or "cannot read keyfile" / "failed to decrypt"
   A->>U: users snippet reads hashedPasswordFile
   U-->>A: existing shadow entries kept (mutableUsers)
   A-->>D: exit 0, or exit 2 then autoRollback
@@ -158,7 +158,7 @@ hosts/deadPi/default.nix uses modules/nixos/core/sops.nix
 
 ## Post-deploy checklist (owner, after deploying later)
 
-Copy the deadPi key to `/var/lib/sops-nix/key.txt` (root, 0600) first: `scp` it to `/tmp` on the Pi, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; check with `sudo stat -c '%U %a' /var/lib/sops-nix/key.txt` (`root 600`). Deploy with `nix run .#deploy -- .#deadPi`; on a dry run, grep for `failed to decrypt`. Then: `/run/secrets-for-users/<name>` exists, root 0400; `admin` and `nixos` still log in with the same password; the deploy did not roll back.
+Copy the deadPi key to `/var/lib/sops-nix/key.txt` (root, 0600) first: `scp` it to `/tmp` on the Pi, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; check with `sudo stat -c '%U %a' /var/lib/sops-nix/key.txt` (`root 600`). Dry run: `nix run .#deploy -- --dry-activate .#deadPi 2>&1 | grep 'sops-install-secrets: '` prints nothing (`cannot read keyfile` = key missing, `failed to decrypt` = wrong key). Deploy with `nix run .#deploy -- .#deadPi`. Then: `/run/secrets-for-users/<name>` exists, root 0400; `admin` and `nixos` still log in with the same password; the deploy did not roll back.
 
 ## Left to the builder
 
