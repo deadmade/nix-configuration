@@ -28,7 +28,6 @@
     outputs.nixosModules.desktop.stylix
     outputs.nixosModules.desktop.vpn
     outputs.nixosModules.desktop.ai
-    outputs.nixosModules.desktop.jetbrains
     outputs.nixosModules.desktop.tailscale
     outputs.nixosModules.desktop.wayvnc
 

@@ -11,7 +11,6 @@
       "noctalia"
       "llm-agents"
       "nixsecauditor"
-      "nix-jetbrains-plugins"
     ];
     nixosModules = [
       ./deadConvertible/config.nix

@@ -20,7 +20,7 @@ Everything composes through plain NixOS / Home Manager modules. There are no cus
    - `foo.nix` → `foo = import ./foo.nix`
    - `bar/` with `default.nix` → imported as one module
    - `baz/` without `default.nix` → nested registry (omitted when empty)
-   Only real module dirs (`windowManager/hyprland`, `flatpak`, `gaming`, `kitty`, `starship`) keep a `default.nix`.
+   Only real module dirs (`windowManager/hyprland`, `kitty`, `starship`) keep a `default.nix`.
 2. **Hosts** (`hosts/<name>/config.nix`, `home.nix`): a flat `imports` list naming every module (`outputs.nixosModules.<domain>.<name>`, `outputs.homeManagerModules.<domain>.<name>`) plus host hardware and overrides. No bundles, no `builtins.attrValues`. `hosts/hosts.nix` maps host name → `{ system, inputs, nixosModules, homeModule, enableHome, ... }`.
 
 **To add a module:** create the `.nix` file under the right domain directory (auto-discovered). Then add it to the `imports` of **each host** that should get it — nothing picks modules up automatically. If the module reads `inputs.<flake>`, add that input to the `inputs` list of each such host in `hosts/hosts.nix`, or evaluation fails with "attribute missing". It goes live on the next rebuild once it is `git add`ed. Untracked files are invisible to flake evaluation; keep WIP outside `modules/`.

@@ -35,13 +35,6 @@
       ref = "nixos-unstable";
     };
 
-    nix-flatpak = {
-      type = "github";
-      owner = "gmodena";
-      repo = "nix-flatpak";
-      ref = "latest";
-    };
-
     home-manager = {
       type = "github";
       owner = "nix-community";
@@ -72,12 +65,6 @@
       type = "github";
       owner = "deadmade";
       repo = "neovim-configuration";
-    };
-
-    nix-jetbrains-plugins = {
-      type = "github";
-      owner = "theCapypara";
-      repo = "nix-jetbrains-plugins";
     };
 
     git-hooks = {
