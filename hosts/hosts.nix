@@ -46,6 +46,7 @@
     system = "aarch64-linux";
     inputs = [
       "hardware"
+      "sops-nix"
     ];
     nixosModules = [
       ./deadPi

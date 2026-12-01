@@ -159,7 +159,7 @@ The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC ro
 
 ## Private repo
 
-Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private` input). Runbook: nix-private's `README.md`.
+Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private`, `sops-nix` inputs), `modules/nixos/core/sops.nix`, `hosts/deadPi/default.nix`. Runbook: nix-private's `README.md`.
 
 Private values live in the private GitHub repo `deadmade/nix-private` (clone at `~/projects/nix-private`), read here as the `git+ssh` flake input `nix-private`, so they stay out of this public repo. Two kinds:
 
@@ -172,3 +172,9 @@ Private values live in the private GitHub repo `deadmade/nix-private` (clone at 
 - After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, `nix flake lock --override-input nix-private git+file:///home/deadmade/projects/nix-private` tests the local commit.
 - A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
 - The owner's SSH public key body stays public in `hosts/deadT3/ssh-keys.nix`; only the copy carrying the email comment (deadPi's `authorizedKeys`) became private.
+
+Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi only). Recipients per file are in nix-private's `.sops.yaml`: the operator key (`~/.config/sops/age/keys.txt` on deadPc, the recovery key, backed up offline) plus one key per host.
+
+- deadPi decrypts with a dedicated age key at `/var/lib/sops-nix/key.txt`, placed by hand (nix-private README), not its SSH host key: on a fresh flash the host key is created after activation, and a reflash would change it. Without the key, activation reports `failed to decrypt`, `switch-to-configuration` exits 2 and deploy-rs rolls back; `dry-activate` shows it only on stderr.
+- deadPi's `admin` and `nixos` read `hashedPasswordFile` from the `neededForUsers` secret `login-password-hash`. With `users.mutableUsers = true` that applies only to users not yet in `/etc/shadow`, so a rotated hash never reaches the live Pi: rotation needs `mutableUsers = false` (handle root first) or `passwd` on the Pi.
+- sops-nix is pinned by rev in its URL, so `nosf`/`nhsf` (`--update`) cannot move it. A bump means editing the URL and re-running the deadPi build (`nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`), since upstream CI does not cover this NixOS release.

@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   inputs,
@@ -12,6 +13,7 @@
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
+    outputs.nixosModules.core.sops
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_6_12;
@@ -121,11 +123,16 @@
     "net.ipv4.tcp_ecn" = true;
   };
 
+  sops.secrets.login-password-hash = {
+    sopsFile = vars.sopsFiles.deadPi;
+    neededForUsers = true;
+  };
+
   users.mutableUsers = true;
   users.users.nixos = {
     isNormalUser = true;
     initialHashedPassword = lib.mkForce null;
-    hashedPassword = "$y$j9T$PLtMO97QQTuR0XDRy3SAz.$Wg2UvrJsJ4t0DcSTa1ATQgDI4G0PrYiWT3XFmUYtC1.";
+    hashedPasswordFile = config.sops.secrets.login-password-hash.path;
     extraGroups = ["wheel" "docker"];
   };
 
@@ -135,7 +142,7 @@
     openssh.authorizedKeys.keys = [
       vars.deadPi.ownerKey
     ];
-    hashedPassword = "$y$j9T$PLtMO97QQTuR0XDRy3SAz.$Wg2UvrJsJ4t0DcSTa1ATQgDI4G0PrYiWT3XFmUYtC1.";
+    hashedPasswordFile = config.sops.secrets.login-password-hash.path;
   };
 
   nix.settings.trusted-users = ["admin" "deadmade" "nixos"];
