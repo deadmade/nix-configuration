@@ -20,4 +20,5 @@ done
 printf 'devShell %s\n' "$(ev --raw .#devShells.x86_64-linux.default.drvPath)"
 printf 'nixosModules %s\n' "$(ev --json .#nixosModules --apply "$names")"
 printf 'homeManagerModules %s\n' "$(ev --json .#homeManagerModules --apply "$names")"
-printf 'deployNodes %s\n' "$(ev --json .#deploy.nodes --apply builtins.attrNames)"
+printf 'deployNodes %s\n' "$(ev --json .#deploy.nodes --apply 'ns: builtins.mapAttrs (_: n: builtins.hashString "sha256" "${n.hostname}@${n.sshUser}") ns')"
+printf 'deadT3.net0 %s\n' "$(ev --raw .#nixosConfigurations.deadT3.config.proxmox.qemuConf.net0 --apply 'builtins.hashString "sha256"')"
