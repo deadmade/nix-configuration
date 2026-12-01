@@ -1,7 +1,7 @@
 ---
 flow: refactor
-phase: finish
-now: Waiting for you: pick how the branch ends.
+phase: done
+now: Done: kept on refactor-nix-configuration.
 ---
 
 # Nix configuration cleanup: flow
