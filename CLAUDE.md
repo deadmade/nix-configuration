@@ -15,7 +15,7 @@ Lower-level: `sudo nixos-rebuild switch --flake .#<host>` and `home-manager swit
 Checks and formatting:
 
 - `nix flake check` — custom outputs (`nixosModules`, `homeManagerModules`, …) emit informational warnings; expected
-- `nix fmt` / `alejandra` — formatter. `nix develop` installs pre-commit (alejandra, convco, trufflehog, merge-conflict, large-file). Commit messages must be Conventional Commits
+- `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after a one-time `direnv allow`, or run `nix develop`. Commit messages must be Conventional Commits
 - `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`
 
 ## Architecture (short)
