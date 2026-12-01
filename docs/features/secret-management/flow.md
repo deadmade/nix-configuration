@@ -1,7 +1,7 @@
 ---
 flow: feature
-phase: decide
-now: Waiting for you: pick how the branch ends.
+phase: done
+now: Done: merged into refactor-nix-configuration.
 ---
 
 # Secret management: flow
