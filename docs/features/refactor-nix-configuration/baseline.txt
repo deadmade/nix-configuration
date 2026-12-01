@@ -1,0 +1,10 @@
+deadPc /nix/store/bvzl4raiv63n9man1jnbl0sx3rzg03r7-nixos-system-deadPc-26.11.20261130.8ffbc60.drv
+deadConvertible /nix/store/1dvy554g0ign9iwxwz6ga44rkrh18fs8-nixos-system-deadConvertible-26.11.20261130.8ffbc60.drv
+deadPi /nix/store/r95x7rabn6xryx8pgdmagk9483d142l5-nixos-system-deadpi-sd-card-26.11.20261130.8ffbc60.drv
+deadT3 /nix/store/lbng41mkcj2h0hhwdkdk22xk5fv10082-nixos-system-deadT3-26.11.20261130.8ffbc60.drv
+home@deadPc /nix/store/hsdiqx5x2nsiv9ghz5azz5ylwgp9l87j-home-manager-generation.drv
+home@deadConvertible /nix/store/wvkphcyp80nphx3nnibs411z7lc3ifkk-home-manager-generation.drv
+devShell /nix/store/hpc66684h57asyc6xn0q6yqd4xy9xjwa-nix-shell.drv
+nixosModules ["core.defaults","core.grub2-bootloader","core.localization","core.network","core.nix-mineral","core.nixsecauditor","core.optimize","core.packages","core.security","core.user","desktop.ai","desktop.base","desktop.bluetooth","desktop.jetbrains","desktop.logitech","desktop.packages","desktop.stylix","desktop.tailscale","desktop.vpn","desktop.wayvnc","gaming.gamescope","gaming.steam","virtualization.podman","virtualization.vm","virtualization.vmware"]
+homeManagerModules ["browser.librewolf","coding.direnv","coding.vscodium","coding.zed","core.aliases","core.btop","core.git","core.homeConfig","core.nixConfig","core.stylix","desktop.gtk","desktop.qt","flatpak","gaming","terminal.fastfetch","terminal.ghostty","terminal.kitty","terminal.nix-index","terminal.starship","terminal.tmux","terminal.yazi","terminal.zsh","windowManager.hyprland"]
+deployNodes ["deadPi","deadT3"]
