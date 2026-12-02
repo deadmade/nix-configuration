@@ -59,15 +59,20 @@ in {
   users.mutableUsers = false;
   users.users.root.openssh.authorizedKeys.keys = import ./ssh-keys.nix;
 
-  sops.secrets = {
-    push-password = secret;
-    grafana-admin-password = secret;
-    grafana-secret-key = secret;
-    unraid-api-key = secret;
-    matrix-token = secret;
-    matrix-room-id = secret;
-    healthchecks-url = secret;
-    healthchecks-cluster-url = secret;
+  # The units read their secrets once (LoadCredential) at start, so they are
+  # restarted when a secret appears or changes. The htpasswd oneshot otherwise
+  # stays dead after a first boot without the age key.
+  sops.secrets = let
+    for = unit: secret // {restartUnits = ["${unit}.service"];};
+  in {
+    push-password = for "deadmon-push-htpasswd";
+    grafana-admin-password = for "grafana";
+    grafana-secret-key = for "grafana";
+    unraid-api-key = for "json-exporter";
+    matrix-token = for "matrix-alertmanager-receiver";
+    matrix-room-id = for "matrix-alertmanager-receiver";
+    healthchecks-url = for "alertmanager";
+    healthchecks-cluster-url = for "alertmanager";
   };
 
   nix.gc = {
