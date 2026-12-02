@@ -43,16 +43,68 @@ groups:
         annotations:
           summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days."
       - alert: NasUnreachable
-        expr: probe_success{job=~"blackbox-.*"} == 0
+        expr: probe_success == 0
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "NAS probe {{ $labels.job }} on {{ $labels.instance }} has failed for 5 minutes."
       - alert: ClusterStoppedSending
-        expr: absent(up{job=~".*kubelet.*"})
+        expr: absent(up{job="kubelet"})
         for: 10m
         labels:
           severity: critical
         annotations:
-          summary: No metrics from the cluster for 10 minutes (vmagent down, push refused, or the cluster is down).
+          summary: No metrics from the cluster for 10 minutes (Alloy down, push refused, or the cluster is down).
+      - alert: ProxmoxSilent
+        expr: absent_over_time({__name__=~"proxmox_.+"}[10m])
+        labels:
+          severity: critical
+        annotations:
+          summary: No OpenTelemetry metrics from Proxmox for 10 minutes.
+      - alert: ArrayNotStarted
+        expr: unraid_array_started == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: The Unraid array is stopped.
+      - alert: NasDiskProblem
+        expr: unraid_disk_ok == 0 or unraid_disk_errors > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Unraid {{ $labels.role }} disk {{ $labels.disk }} ({{ $labels.device }}) is not OK or has errors."
+      - alert: NasDiskHot
+        expr: unraid_disk_temp_celsius > 50
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unraid disk {{ $labels.disk }} is at {{ $value }} °C."
+      - alert: NasSmartFailing
+        expr: scrutiny_device_status != 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Scrutiny marks {{ $labels.device }} ({{ $labels.model }}) as failed (status {{ $value }})."
+      - alert: NasContainerDown
+        expr: unraid_container_running{autostart="true"} == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Unraid container {{ $labels.container }} is set to autostart but isn't running."
+      - alert: BackupsStale
+        expr: sum(increase(rest_server_blob_write_bytes_total[26h])) == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: deadPi's restic server got no new backup data for 26 hours.
+      - alert: DeadPiSmartFailing
+        expr: smartctl_device_smart_status == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "deadPi disk {{ $labels.device }} fails its SMART check."

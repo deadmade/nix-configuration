@@ -40,9 +40,8 @@ in {
       allowedTCPPorts = [
         22
         3000
-        8428
-        9428
         6050
+        8080
       ];
     };
   };
@@ -64,7 +63,7 @@ in {
     push-password = secret;
     grafana-admin-password = secret;
     grafana-secret-key = secret;
-    pve-token = secret;
+    unraid-api-key = secret;
     matrix-token = secret;
     matrix-room-id = secret;
     healthchecks-url = secret;

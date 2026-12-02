@@ -8,7 +8,7 @@ tests:
         values: "1x30"
       - series: 'up{job="node", instance="127.0.0.1:9100"}'
         values: "1x30"
-      - series: 'up{job="pve", instance="127.0.0.1:9221"}'
+      - series: 'up{job="json", instance="tower"}'
         values: "0x30"
       - series: 'node_filesystem_avail_bytes{instance="deadmon", mountpoint="/", fstype="ext4"}'
         values: "10x30"
@@ -36,69 +36,58 @@ tests:
         values: "1x30"
     alert_rule_test:
       - eval_time: 10m
-        groupname: homelab
         alertname: Watchdog
         exp_alerts:
           - exp_annotations:
               summary: Always firing; healthchecks.io check "deadMon" alerts when it stops.
       - eval_time: 10m
-        groupname: homelab
         alertname: ClusterAlive
         exp_alerts:
           - exp_annotations:
               summary: Fires while the cluster reports; healthchecks.io check "cluster" alerts when it stops.
       - eval_time: 10m
-        groupname: homelab
         alertname: TargetDown
         exp_alerts:
-          - exp_labels: {job: pve, instance: "127.0.0.1:9221", severity: warning}
+          - exp_labels: {job: json, instance: tower, severity: warning}
             exp_annotations:
-              summary: pve on 127.0.0.1:9221 has been down for 5 minutes.
+              summary: json on tower has been down for 5 minutes.
       - eval_time: 3m
-        groupname: homelab
         alertname: TargetDown
         exp_alerts: []
       - eval_time: 15m
-        groupname: homelab
         alertname: DiskAlmostFull
         exp_alerts:
           - exp_labels: {instance: deadmon, mountpoint: /, fstype: ext4, severity: warning}
             exp_annotations:
               summary: / on deadmon is 90% full.
       - eval_time: 20m
-        groupname: homelab
         alertname: FluxNotReady
         exp_alerts:
           - exp_labels: {customresource_kind: Kustomization, exported_namespace: flux-system, name: apps, ready: "False", severity: warning}
             exp_annotations:
               summary: Flux Kustomization flux-system/apps is not ready.
       - eval_time: 10m
-        groupname: homelab
         alertname: FluxNotReady
         exp_alerts: []
       - eval_time: 20m
-        groupname: homelab
         alertname: PodCrashLooping
         exp_alerts:
           - exp_labels: {namespace: matrix, pod: synapse-0, container: synapse, severity: warning}
             exp_annotations:
               summary: matrix/synapse-0 (synapse) restarted more than 3 times in 15 minutes.
       - eval_time: 10m
-        groupname: homelab
         alertname: CertificateExpiring
         exp_alerts:
           - exp_labels: {namespace: databases, name: postgres-server, severity: warning}
             exp_annotations:
               summary: Certificate databases/postgres-server expires in less than 14 days.
       - eval_time: 10m
-        groupname: homelab
         alertname: NasUnreachable
         exp_alerts:
           - exp_labels: {job: blackbox-icmp, instance: 10.10.10.194, severity: critical}
             exp_annotations:
               summary: NAS probe blackbox-icmp on 10.10.10.194 has failed for 5 minutes.
       - eval_time: 10m
-        groupname: homelab
         alertname: ClusterStoppedSending
         exp_alerts: []
   - interval: 1m
@@ -107,13 +96,117 @@ tests:
         values: "1x30"
     alert_rule_test:
       - eval_time: 15m
-        groupname: homelab
         alertname: ClusterStoppedSending
         exp_alerts:
-          - exp_labels: {severity: critical}
+          - exp_labels: {severity: critical, job: kubelet}
             exp_annotations:
-              summary: No metrics from the cluster for 10 minutes (vmagent down, push refused, or the cluster is down).
+              summary: No metrics from the cluster for 10 minutes (Alloy down, push refused, or the cluster is down).
       - eval_time: 15m
-        groupname: homelab
         alertname: ClusterAlive
         exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'unraid_array_started{job="unraid"}'
+        values: "0x30"
+      - series: 'unraid_disk_ok{job="unraid", role="data", disk="disk1", device="sdc"}'
+        values: "1x30"
+      - series: 'unraid_disk_ok{job="unraid", role="data", disk="disk2", device="sdd"}'
+        values: "0x30"
+      - series: 'unraid_disk_errors{job="unraid", role="data", disk="disk1", device="sdc"}'
+        values: "0x30"
+      - series: 'unraid_disk_errors{job="unraid", role="data", disk="disk2", device="sdd"}'
+        values: "0x30"
+      - series: 'unraid_disk_temp_celsius{job="unraid", role="data", disk="disk1", device="sdc"}'
+        values: "55x30"
+      - series: 'unraid_disk_temp_celsius{job="unraid", role="data", disk="disk2", device="sdd"}'
+        values: "30x30"
+      - series: 'scrutiny_device_status{job="scrutiny", device="sdd", model="ST4000VN006"}'
+        values: "2x30"
+      - series: 'scrutiny_device_status{job="scrutiny", device="sdc", model="ST4000VN006"}'
+        values: "0x30"
+      - series: 'unraid_container_running{job="unraid", container="/watchtower", autostart="true"}'
+        values: "0x30"
+      - series: 'unraid_container_running{job="unraid", container="/adminer", autostart="false"}'
+        values: "0x30"
+      - series: 'rest_server_blob_write_bytes_total{job="restic", repo="pc", type="data"}'
+        values: "100x1600"
+      - series: 'smartctl_device_smart_status{job="smartctl", device="sda"}'
+        values: "0x30"
+      - series: 'smartctl_device_smart_status{job="smartctl", device="sdb"}'
+        values: "1x30"
+      - series: 'up{job="kubelet"}'
+        values: "1x30"
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ProxmoxSilent
+        exp_alerts:
+          - exp_annotations:
+              summary: No OpenTelemetry metrics from Proxmox for 10 minutes.
+            exp_labels:
+              severity: critical
+      - eval_time: 10m
+        alertname: ArrayNotStarted
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: unraid
+            exp_annotations:
+              summary: The Unraid array is stopped.
+      - eval_time: 10m
+        alertname: NasDiskProblem
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: unraid
+              role: data
+              disk: disk2
+              device: sdd
+            exp_annotations:
+              summary: "Unraid data disk disk2 (sdd) is not OK or has errors."
+      - eval_time: 20m
+        alertname: NasDiskHot
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: unraid
+              role: data
+              disk: disk1
+              device: sdc
+            exp_annotations:
+              summary: "Unraid disk disk1 is at 55 °C."
+      - eval_time: 5m
+        alertname: NasSmartFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: scrutiny
+              device: sdd
+              model: ST4000VN006
+            exp_annotations:
+              summary: "Scrutiny marks sdd (ST4000VN006) as failed (status 2)."
+      - eval_time: 20m
+        alertname: NasContainerDown
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: unraid
+              container: /watchtower
+              autostart: "true"
+            exp_annotations:
+              summary: "Unraid container /watchtower is set to autostart but isn't running."
+      - eval_time: 1580m
+        alertname: BackupsStale
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+            exp_annotations:
+              summary: deadPi's restic server got no new backup data for 26 hours.
+      - eval_time: 5m
+        alertname: DeadPiSmartFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: smartctl
+              device: sda
+            exp_annotations:
+              summary: "deadPi disk sda fails its SMART check."

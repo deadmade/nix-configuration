@@ -32,18 +32,10 @@
     };
   });
 in {
-  services.vmalert.instances.default = {
-    enable = true;
-    settings = {
-      rule = ["${./rules.yaml}"];
-      "datasource.url" = "http://127.0.0.1:8428";
-      "datasource.basicAuth.username" = "vmagent";
-      "datasource.basicAuth.passwordFile" = "/run/credentials/vmalert-default.service/push-password";
-      "notifier.url" = ["http://127.0.0.1:9093"];
-      "httpListenAddr" = "127.0.0.1:8880";
-    };
+  services.prometheus = {
+    ruleFiles = [./rules.yaml];
+    alertmanagers = [{static_configs = [{targets = ["127.0.0.1:9093"];}];}];
   };
-  systemd.services.vmalert-default.serviceConfig.LoadCredential = ["push-password:/run/secrets/push-password"];
 
   services.prometheus.alertmanager = {
     enable = true;
