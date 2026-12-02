@@ -30,9 +30,9 @@ tests:
         values: "864000x30"
       - series: 'certmanager_certificate_expiration_timestamp_seconds{namespace="databases", name="postgres-ca"}'
         values: "100000000000x30"
-      - series: 'probe_success{job="blackbox-icmp", instance="10.10.10.194"}'
+      - series: 'probe_success{job="blackbox", instance="nas-ping"}'
         values: "0x30"
-      - series: 'probe_success{job="blackbox-http_2xx", instance="https://10.10.10.194"}'
+      - series: 'probe_success{job="blackbox", instance="nas-https"}'
         values: "1x30"
     alert_rule_test:
       - eval_time: 10m
@@ -84,9 +84,9 @@ tests:
       - eval_time: 10m
         alertname: NasUnreachable
         exp_alerts:
-          - exp_labels: {job: blackbox-icmp, instance: 10.10.10.194, severity: critical}
+          - exp_labels: {job: blackbox, instance: nas-ping, severity: critical}
             exp_annotations:
-              summary: NAS probe blackbox-icmp on 10.10.10.194 has failed for 5 minutes.
+              summary: NAS probe nas-ping has failed for 5 minutes.
       - eval_time: 10m
         alertname: ClusterStoppedSending
         exp_alerts: []
@@ -106,12 +106,12 @@ tests:
         exp_alerts: []
   - interval: 1m
     input_series:
-      - series: 'unraid_array_started{job="unraid"}'
-        values: "0x30"
-      - series: 'unraid_disk_ok{job="unraid", role="data", disk="disk1", device="sdc"}'
-        values: "1x30"
-      - series: 'unraid_disk_ok{job="unraid", role="data", disk="disk2", device="sdd"}'
-        values: "0x30"
+      - series: 'unraid_array_kilobytes_total{job="unraid", state="STOPPED"}'
+        values: "100x30"
+      - series: 'unraid_disk_size_kilobytes{job="unraid", role="data", disk="disk1", device="sdc", status="DISK_OK"}'
+        values: "100x30"
+      - series: 'unraid_disk_size_kilobytes{job="unraid", role="data", disk="disk2", device="sdd", status="DISK_DSBL"}'
+        values: "100x30"
       - series: 'unraid_disk_errors{job="unraid", role="data", disk="disk1", device="sdc"}'
         values: "0x30"
       - series: 'unraid_disk_errors{job="unraid", role="data", disk="disk2", device="sdd"}'
@@ -124,10 +124,12 @@ tests:
         values: "2x30"
       - series: 'scrutiny_device_status{job="scrutiny", device="sdc", model="ST4000VN006"}'
         values: "0x30"
-      - series: 'unraid_container_running{job="unraid", container="/watchtower", autostart="true"}'
-        values: "0x30"
-      - series: 'unraid_container_running{job="unraid", container="/adminer", autostart="false"}'
-        values: "0x30"
+      - series: 'unraid_container_created_timestamp_seconds{job="unraid", container="/watchtower", autostart="true", state="EXITED"}'
+        values: "100x30"
+      - series: 'unraid_container_created_timestamp_seconds{job="unraid", container="/backrest", autostart="true", state="RUNNING"}'
+        values: "100x30"
+      - series: 'unraid_container_created_timestamp_seconds{job="unraid", container="/adminer", autostart="false", state="EXITED"}'
+        values: "100x30"
       - series: 'rest_server_blob_write_bytes_total{job="restic", repo="pc", type="data"}'
         values: "100x1600"
       - series: 'smartctl_device_smart_status{job="smartctl", device="sda"}'
@@ -150,8 +152,9 @@ tests:
           - exp_labels:
               severity: critical
               job: unraid
+              state: STOPPED
             exp_annotations:
-              summary: The Unraid array is stopped.
+              summary: The Unraid array is STOPPED.
       - eval_time: 10m
         alertname: NasDiskProblem
         exp_alerts:
@@ -161,6 +164,7 @@ tests:
               role: data
               disk: disk2
               device: sdd
+              status: DISK_DSBL
             exp_annotations:
               summary: "Unraid data disk disk2 (sdd) is not OK or has errors."
       - eval_time: 20m
@@ -192,8 +196,9 @@ tests:
               job: unraid
               container: /watchtower
               autostart: "true"
+              state: EXITED
             exp_annotations:
-              summary: "Unraid container /watchtower is set to autostart but isn't running."
+              summary: "Unraid container /watchtower is set to autostart but is EXITED."
       - eval_time: 1580m
         alertname: BackupsStale
         exp_alerts:

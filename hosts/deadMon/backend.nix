@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   lib,
   ...
@@ -10,38 +11,39 @@
 
   # One query for everything the dashboards and alerts read from Unraid.
   unraidQuery = builtins.toJSON {
-    query = "{ array { state capacity { kilobytes { free used total } } disks { name device status temp size fsSize fsFree fsUsed numErrors type isSpinning } parities { name device status temp size numErrors isSpinning } caches { name device status temp size fsSize fsFree fsUsed numErrors } parityCheckStatus { status progress errors running } } docker { containers { names state autoStart } } }";
+    query = "{ array { state capacity { kilobytes { free used total } } disks { name device status temp size fsSize fsFree fsUsed numErrors type isSpinning } parities { name device status temp size numErrors isSpinning } caches { name device status temp size fsSize fsFree fsUsed numErrors } parityCheckStatus { status progress errors running } } docker { containers { names state autoStart created } } }";
   };
-  diskStatus = {
-    DISK_OK = 1;
-    DISK_NP = 0;
-    DISK_NP_DSBL = 0;
-    DISK_NP_MISSING = 0;
-    DISK_INVALID = 0;
-    DISK_WRONG = 0;
-    DISK_DSBL = 0;
-    DISK_DSBL_NEW = 0;
-    DISK_NEW = 0;
-  };
-  disks = role: path: {
+  # json_exporter 0.8 can't map strings to numbers, so states (array, disk,
+  # container) are labels on metrics that always carry a number. A state
+  # change starts a new series; the old one goes stale after 5 minutes.
+  disk = role: path: labels: values: {
     name = "unraid_disk";
     type = "object";
-    inherit path;
-    labels = {
-      inherit role;
-      disk = "{.name}";
-      device = "{.device}";
-    };
-    values = {
-      ok = "{.status}";
+    inherit path values;
+    labels =
+      {
+        inherit role;
+        disk = "{.name}";
+        device = "{.device}";
+      }
+      // labels;
+  };
+  disks = role: path: [
+    # status: DISK_OK, DISK_DSBL, DISK_NP, ... (Unraid's ArrayDiskStatus).
+    (disk role path {status = "{.status}";} {size_kilobytes = "{.size}";})
+    (disk role path {} {
       temp_celsius = "{.temp}";
       errors = "{.numErrors}";
-      size_kilobytes = "{.size}";
+    })
+  ];
+  # Parity disks have no filesystem. The second device of a cache pool reports
+  # null; json_exporter logs that once per scrape and skips the series
+  # (jsonpath filters fail on null).
+  filesystems = role: path:
+    disk role path {} {
       fs_size_kilobytes = "{.fsSize}";
       fs_free_kilobytes = "{.fsFree}";
     };
-    valueconverter."{.status}" = diskStatus;
-  };
   jsonExporterConfig = pkgs.writeText "json-exporter.yml" (builtins.toJSON {
     modules = {
       unraid = {
@@ -52,64 +54,54 @@
           tls_config.insecure_skip_verify = true;
           http_headers.x-api-key.files = ["/run/credentials/json-exporter.service/unraid-api-key"];
         };
-        metrics = [
-          {
-            name = "unraid_array";
-            type = "object";
-            path = "{.data.array}";
-            labels = {};
-            values.started = "{.state}";
-            valueconverter."{.state}" = {
-              STARTED = 1;
-              STOPPED = 0;
-            };
-          }
-          {
-            name = "unraid_array_kilobytes";
-            type = "object";
-            path = "{.data.array.capacity.kilobytes}";
-            labels = {};
-            values = {
-              free = "{.free}";
-              used = "{.used}";
-              total = "{.total}";
-            };
-          }
-          (disks "data" "{.data.array.disks[*]}")
-          (disks "parity" "{.data.array.parities[*]}")
-          (disks "cache" "{.data.array.caches[*]}")
-          {
-            name = "unraid_parity_check";
-            type = "object";
-            path = "{.data.array.parityCheckStatus}";
-            labels.status = "{.status}";
-            values.progress_percent = "{.progress}";
-          }
-          {
-            name = "unraid_container";
-            type = "object";
-            path = "{.data.docker.containers[*]}";
-            labels = {
-              container = "{.names[0]}";
-              autostart = "{.autoStart}";
-            };
-            values.running = "{.state}";
-            valueconverter."{.state}" = {
-              RUNNING = 1;
-              EXITED = 0;
-              CREATED = 0;
-              PAUSED = 0;
-              RESTARTING = 0;
-              DEAD = 0;
-            };
-          }
-        ];
+        metrics =
+          [
+            {
+              # state: STARTED, STOPPED, ...
+              name = "unraid_array_kilobytes";
+              type = "object";
+              path = "{.data.array}";
+              labels.state = "{.state}";
+              values = {
+                free = "{.capacity.kilobytes.free}";
+                used = "{.capacity.kilobytes.used}";
+                total = "{.capacity.kilobytes.total}";
+              };
+            }
+          ]
+          ++ disks "data" "{.data.array.disks[*]}"
+          ++ disks "parity" "{.data.array.parities[*]}"
+          ++ disks "cache" "{.data.array.caches[*]}"
+          ++ [
+            (filesystems "data" "{.data.array.disks[*]}")
+            (filesystems "cache" "{.data.array.caches[*]}")
+            {
+              name = "unraid_parity_check";
+              type = "object";
+              path = "{.data.array.parityCheckStatus}";
+              labels.status = "{.status}";
+              values.progress_percent = "{.progress}";
+            }
+            {
+              # state: RUNNING, EXITED, PAUSED, ...
+              name = "unraid_container";
+              type = "object";
+              path = "{.data.docker.containers[*]}";
+              labels = {
+                container = "{.names[0]}";
+                autostart = "{.autoStart}";
+                state = "{.state}";
+              };
+              values.created_timestamp_seconds = "{.created}";
+            }
+          ];
       };
       scrutiny.metrics = [
         {
           name = "scrutiny_device";
           type = "object";
-          path = "{.data.summary[*]}";
+          # summary is a map keyed by WWN; [*] only walks arrays.
+          path = "{.data.summary.*}";
           labels = {
             device = "{.device.device_name}";
             model = "{.device.model_name}";
@@ -161,8 +153,23 @@
       forward_to = [prometheus.remote_write.local.receiver]
     }
 
+    // The exporter names each probe job "integrations/blackbox/<target>";
+    // make that job="blackbox", instance="<target>".
+    discovery.relabel "blackbox" {
+      targets = prometheus.exporter.blackbox.nas.targets
+      rule {
+        source_labels = ["job"]
+        regex         = "integrations/blackbox/(.+)"
+        target_label  = "instance"
+      }
+      rule {
+        target_label = "job"
+        replacement  = "blackbox"
+      }
+    }
+
     prometheus.scrape "blackbox" {
-      targets    = prometheus.exporter.blackbox.nas.targets
+      targets    = discovery.relabel.blackbox.output
       job_name   = "blackbox"
       forward_to = [prometheus.remote_write.local.receiver]
     }
@@ -345,6 +352,9 @@ in {
         retention_period = "720h";
         allow_structured_metadata = true;
       };
+      # gRPC listens on loopback only; without this the frontend advertises
+      # the first interface address and queriers can never answer it.
+      frontend.address = "127.0.0.1";
       compactor = {
         working_directory = "/var/lib/loki/compactor";
         retention_enabled = true;
@@ -363,6 +373,15 @@ in {
       "--disable-reporting"
     ];
   };
+  # The module's own check runs `alloy validate` without extraFlags, so it
+  # rejects the experimental tcplog receiver; check with the flag instead.
+  services.alloy.checkConfig = false;
+  system.checks = [
+    (pkgs.runCommand "alloy-config-checked" {nativeBuildInputs = [config.services.alloy.package];} ''
+      alloy validate --stability.level=experimental ${pkgs.writeText "config.alloy" alloyConfig}
+      touch $out
+    '')
+  ];
   # ICMP probes to the NAS.
   systemd.services.alloy.serviceConfig.AmbientCapabilities = ["CAP_NET_RAW"];
 
@@ -381,6 +400,9 @@ in {
 
   services.grafana = {
     enable = true;
+    # Grafana 13 no longer bundles the Prometheus and Loki datasources; it
+    # downloads them at start. Pin them from nixpkgs and turn that off.
+    declarativePlugins = with pkgs.grafanaPlugins; [prometheus loki];
     settings = {
       server = {
         http_addr = "0.0.0.0";
@@ -392,6 +414,7 @@ in {
         secret_key = grafanaCred "secret-key";
       };
       analytics.reporting_enabled = false;
+      plugins.preinstall_disabled = true;
     };
     provision = {
       enable = true;

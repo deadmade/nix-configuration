@@ -48,7 +48,7 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "NAS probe {{ $labels.job }} on {{ $labels.instance }} has failed for 5 minutes."
+          summary: "NAS probe {{ $labels.instance }} has failed for 5 minutes."
       - alert: ClusterStoppedSending
         expr: absent(up{job="kubelet"})
         for: 10m
@@ -63,14 +63,14 @@ groups:
         annotations:
           summary: No OpenTelemetry metrics from Proxmox for 10 minutes.
       - alert: ArrayNotStarted
-        expr: unraid_array_started == 0
+        expr: unraid_array_kilobytes_total{state!="STARTED"}
         for: 5m
         labels:
           severity: critical
         annotations:
-          summary: The Unraid array is stopped.
+          summary: "The Unraid array is {{ $labels.state }}."
       - alert: NasDiskProblem
-        expr: unraid_disk_ok == 0 or unraid_disk_errors > 0
+        expr: unraid_disk_size_kilobytes{status!="DISK_OK"} or unraid_disk_errors > 0
         for: 5m
         labels:
           severity: critical
@@ -90,12 +90,12 @@ groups:
         annotations:
           summary: "Scrutiny marks {{ $labels.device }} ({{ $labels.model }}) as failed (status {{ $value }})."
       - alert: NasContainerDown
-        expr: unraid_container_running{autostart="true"} == 0
+        expr: unraid_container_created_timestamp_seconds{autostart="true", state!="RUNNING"}
         for: 15m
         labels:
           severity: warning
         annotations:
-          summary: "Unraid container {{ $labels.container }} is set to autostart but isn't running."
+          summary: "Unraid container {{ $labels.container }} is set to autostart but is {{ $labels.state }}."
       - alert: BackupsStale
         expr: sum(increase(rest_server_blob_write_bytes_total[26h])) == 0
         labels:
