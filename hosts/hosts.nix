@@ -60,6 +60,17 @@
     ];
   };
 
+  deadMon = {
+    system = "x86_64-linux";
+    inputs = [
+      "sops-nix"
+    ];
+    nixosModules = [
+      ./deadMon/config.nix
+    ];
+    enableHome = false;
+  };
+
   deadT3 = {
     system = "x86_64-linux";
     inputs = [
