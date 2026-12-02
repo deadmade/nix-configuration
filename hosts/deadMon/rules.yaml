@@ -108,3 +108,19 @@ groups:
           severity: critical
         annotations:
           summary: "deadPi disk {{ $labels.device }} fails its SMART check."
+      # Threshold sensors only: discrete sensors (ipmi_sensor_state) report
+      # empty slots and absent GPUs as state 2.
+      - alert: ServerSensorCritical
+        expr: '{__name__=~"ipmi_(temperature|fan_speed|power|voltage|current)_state", job="ipmi"} == 2'
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "deadServer's iRMC reports sensor {{ $labels.name }} as critical."
+      - alert: IrmcUnreachable
+        expr: ipmi_up{job="ipmi", collector="ipmi"} == 0
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: deadMon has not been able to read deadServer's iRMC for 15 minutes.

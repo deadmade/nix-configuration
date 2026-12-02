@@ -215,3 +215,37 @@ tests:
               device: sda
             exp_annotations:
               summary: "deadPi disk sda fails its SMART check."
+  - interval: 1m
+    input_series:
+      - series: 'ipmi_temperature_state{job="ipmi", instance="deadserver", name="CPU1", id="12"}'
+        values: "2x30"
+      - series: 'ipmi_temperature_state{job="ipmi", instance="deadserver", name="Ambient", id="1"}'
+        values: "1x30"
+      - series: 'ipmi_fan_speed_state{job="ipmi", instance="deadserver", name="FAN1 SYS", id="30"}'
+        values: "0x30"
+      - series: 'ipmi_up{job="ipmi", instance="deadserver", collector="ipmi"}'
+        values: "0x30"
+      - series: 'ipmi_up{job="ipmi", instance="deadserver", collector="dcmi"}'
+        values: "1x30"
+    alert_rule_test:
+      - eval_time: 10m
+        alertname: ServerSensorCritical
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: ipmi
+              instance: deadserver
+              name: CPU1
+              id: "12"
+            exp_annotations:
+              summary: "deadServer's iRMC reports sensor CPU1 as critical."
+      - eval_time: 20m
+        alertname: IrmcUnreachable
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: ipmi
+              instance: deadserver
+              collector: ipmi
+            exp_annotations:
+              summary: deadMon has not been able to read deadServer's iRMC for 15 minutes.
