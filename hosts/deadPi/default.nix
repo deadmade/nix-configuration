@@ -14,6 +14,8 @@
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.sops
+
+    ./monitoring.nix
   ];
 
   boot.kernelPackages = pkgs.linuxPackages_6_12;
