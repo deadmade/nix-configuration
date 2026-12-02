@@ -408,7 +408,10 @@ in {
     after = ["network-online.target"];
     wants = ["network-online.target"];
     script = ''
+      # IPMI 2.0 passwords have at most 20 characters; the iRMC keeps only
+      # the first 20 of a longer one, and freeipmi refuses anything longer.
       pass="$(< "$CREDENTIALS_DIRECTORY/irmc-password")"
+      pass="''${pass:0:20}"
       ${lib.getExe pkgs.jq} -n --arg user ${irmcUser} --arg pass "$pass" '{modules: {irmc: {
         user: $user, pass: $pass, driver: "LAN_2_0", privilege: "user", timeout: 5000,
         collectors: ["bmc", "ipmi", "dcmi", "chassis"]}}}' > "$RUNTIME_DIRECTORY/config.yml"
