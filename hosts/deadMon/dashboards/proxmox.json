@@ -1389,7 +1389,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "count({__name__=~\"ipmi_.+_state\", job=\"ipmi\"} > 0) or vector(0)",
+          "expr": "count({__name__=~\"ipmi_(temperature|fan_speed|power|voltage|current)_state\", job=\"ipmi\"} > 0) or vector(0)",
           "legendFormat": "",
           "refId": "A"
         }
