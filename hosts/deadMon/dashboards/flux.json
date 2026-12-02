@@ -38,7 +38,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -90,7 +90,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -108,7 +108,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -156,7 +156,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -174,7 +174,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -226,7 +226,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -244,7 +244,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -292,7 +292,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": false,
@@ -308,7 +308,7 @@
       "type": "stat"
     },
     {
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "description": "",
       "fieldConfig": {
         "defaults": {
@@ -371,7 +371,7 @@
       "type": "bargauge"
     },
     {
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "description": "",
       "fieldConfig": {
         "defaults": {
@@ -435,7 +435,7 @@
     },
     {
       "collapsed": false,
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -450,7 +450,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -538,7 +538,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -626,7 +626,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -736,7 +736,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -824,7 +824,7 @@
     {
       "datasource": {
         "type": "prometheus",
-        "uid": "victoriametrics"
+        "uid": "prometheus"
       },
       "description": "",
       "fieldConfig": {
@@ -899,7 +899,7 @@
         {
           "datasource": {
             "type": "prometheus",
-            "uid": "victoriametrics"
+            "uid": "prometheus"
           },
           "editorMode": "code",
           "exemplar": true,
@@ -983,7 +983,7 @@
     },
     {
       "collapsed": false,
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "gridPos": {
         "h": 1,
         "w": 24,
@@ -996,7 +996,7 @@
       "type": "row"
     },
     {
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "description": "",
       "fieldConfig": {
         "defaults": {
@@ -1128,7 +1128,7 @@
       "type": "timeseries"
     },
     {
-      "datasource": "victoriametrics",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
       "description": "",
       "fieldConfig": {
         "defaults": {
