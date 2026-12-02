@@ -15,6 +15,7 @@ in {
     outputs.nixosModules.core.sops
 
     ./backend.nix
+    ./alerting.nix
   ];
 
   networking.hostName = "deadMon";

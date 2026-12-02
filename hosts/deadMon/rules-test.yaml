@@ -1,0 +1,119 @@
+rule_files:
+  - rules.yaml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="kubelet", instance="10.10.20.20:10250"}'
+        values: "1x30"
+      - series: 'up{job="node", instance="127.0.0.1:9100"}'
+        values: "1x30"
+      - series: 'up{job="pve", instance="127.0.0.1:9221"}'
+        values: "0x30"
+      - series: 'node_filesystem_avail_bytes{instance="deadmon", mountpoint="/", fstype="ext4"}'
+        values: "10x30"
+      - series: 'node_filesystem_size_bytes{instance="deadmon", mountpoint="/", fstype="ext4"}'
+        values: "100x30"
+      - series: 'node_filesystem_avail_bytes{instance="deadmon", mountpoint="/boot", fstype="vfat"}'
+        values: "50x30"
+      - series: 'node_filesystem_size_bytes{instance="deadmon", mountpoint="/boot", fstype="vfat"}'
+        values: "100x30"
+      - series: 'gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux-system", name="apps", ready="False"}'
+        values: "1x30"
+      - series: 'gotk_resource_info{customresource_kind="Kustomization", exported_namespace="flux-system", name="edge", ready="True"}'
+        values: "1x30"
+      - series: 'kube_pod_container_status_restarts_total{namespace="matrix", pod="synapse-0", container="synapse"}'
+        values: "0+1x30"
+      - series: 'kube_pod_container_status_restarts_total{namespace="forgejo", pod="forgejo-0", container="forgejo"}'
+        values: "2x30"
+      - series: 'certmanager_certificate_expiration_timestamp_seconds{namespace="databases", name="postgres-server"}'
+        values: "864000x30"
+      - series: 'certmanager_certificate_expiration_timestamp_seconds{namespace="databases", name="postgres-ca"}'
+        values: "100000000000x30"
+      - series: 'probe_success{job="blackbox-icmp", instance="10.10.10.194"}'
+        values: "0x30"
+      - series: 'probe_success{job="blackbox-http_2xx", instance="https://10.10.10.194"}'
+        values: "1x30"
+    alert_rule_test:
+      - eval_time: 10m
+        groupname: homelab
+        alertname: Watchdog
+        exp_alerts:
+          - exp_annotations:
+              summary: Always firing; healthchecks.io check "deadMon" alerts when it stops.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: ClusterAlive
+        exp_alerts:
+          - exp_annotations:
+              summary: Fires while the cluster reports; healthchecks.io check "cluster" alerts when it stops.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: TargetDown
+        exp_alerts:
+          - exp_labels: {job: pve, instance: "127.0.0.1:9221", severity: warning}
+            exp_annotations:
+              summary: pve on 127.0.0.1:9221 has been down for 5 minutes.
+      - eval_time: 3m
+        groupname: homelab
+        alertname: TargetDown
+        exp_alerts: []
+      - eval_time: 15m
+        groupname: homelab
+        alertname: DiskAlmostFull
+        exp_alerts:
+          - exp_labels: {instance: deadmon, mountpoint: /, fstype: ext4, severity: warning}
+            exp_annotations:
+              summary: / on deadmon is 90% full.
+      - eval_time: 20m
+        groupname: homelab
+        alertname: FluxNotReady
+        exp_alerts:
+          - exp_labels: {customresource_kind: Kustomization, exported_namespace: flux-system, name: apps, ready: "False", severity: warning}
+            exp_annotations:
+              summary: Flux Kustomization flux-system/apps is not ready.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: FluxNotReady
+        exp_alerts: []
+      - eval_time: 20m
+        groupname: homelab
+        alertname: PodCrashLooping
+        exp_alerts:
+          - exp_labels: {namespace: matrix, pod: synapse-0, container: synapse, severity: warning}
+            exp_annotations:
+              summary: matrix/synapse-0 (synapse) restarted more than 3 times in 15 minutes.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: CertificateExpiring
+        exp_alerts:
+          - exp_labels: {namespace: databases, name: postgres-server, severity: warning}
+            exp_annotations:
+              summary: Certificate databases/postgres-server expires in less than 14 days.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: NasUnreachable
+        exp_alerts:
+          - exp_labels: {job: blackbox-icmp, instance: 10.10.10.194, severity: critical}
+            exp_annotations:
+              summary: NAS probe blackbox-icmp on 10.10.10.194 has failed for 5 minutes.
+      - eval_time: 10m
+        groupname: homelab
+        alertname: ClusterStoppedSending
+        exp_alerts: []
+  - interval: 1m
+    input_series:
+      - series: 'up{job="node", instance="127.0.0.1:9100"}'
+        values: "1x30"
+    alert_rule_test:
+      - eval_time: 15m
+        groupname: homelab
+        alertname: ClusterStoppedSending
+        exp_alerts:
+          - exp_labels: {severity: critical}
+            exp_annotations:
+              summary: No metrics from the cluster for 10 minutes (vmagent down, push refused, or the cluster is down).
+      - eval_time: 15m
+        groupname: homelab
+        alertname: ClusterAlive
+        exp_alerts: []

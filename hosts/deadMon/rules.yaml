@@ -1,0 +1,58 @@
+groups:
+  - name: homelab
+    rules:
+      - alert: Watchdog
+        expr: vector(1)
+        annotations:
+          summary: Always firing; healthchecks.io check "deadMon" alerts when it stops.
+      - alert: ClusterAlive
+        expr: max(up{job="kubelet"}) == 1
+        annotations:
+          summary: Fires while the cluster reports; healthchecks.io check "cluster" alerts when it stops.
+      - alert: TargetDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.job }} on {{ $labels.instance }} has been down for 5 minutes."
+      - alert: DiskAlmostFull
+        expr: (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"} / node_filesystem_size_bytes) > 0.85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.mountpoint }} on {{ $labels.instance }} is {{ $value | humanizePercentage }} full."
+      - alert: FluxNotReady
+        expr: gotk_resource_info{ready="False"} == 1
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Flux {{ $labels.customresource_kind }} {{ $labels.exported_namespace }}/{{ $labels.name }} is not ready."
+      - alert: PodCrashLooping
+        expr: increase(kube_pod_container_status_restarts_total[15m]) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) restarted more than 3 times in 15 minutes."
+      - alert: CertificateExpiring
+        expr: certmanager_certificate_expiration_timestamp_seconds - time() < 14 * 86400
+        labels:
+          severity: warning
+        annotations:
+          summary: "Certificate {{ $labels.namespace }}/{{ $labels.name }} expires in less than 14 days."
+      - alert: NasUnreachable
+        expr: probe_success{job=~"blackbox-.*"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NAS probe {{ $labels.job }} on {{ $labels.instance }} has failed for 5 minutes."
+      - alert: ClusterStoppedSending
+        expr: absent(up{job=~".*kubelet.*"})
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: No metrics from the cluster for 10 minutes (vmagent down, push refused, or the cluster is down).
