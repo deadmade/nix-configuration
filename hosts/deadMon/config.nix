@@ -13,6 +13,8 @@ in {
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.sops
+
+    ./backend.nix
   ];
 
   networking.hostName = "deadMon";
