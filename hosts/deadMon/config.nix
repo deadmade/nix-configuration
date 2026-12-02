@@ -69,6 +69,7 @@ in {
     grafana-admin-password = for "grafana";
     grafana-secret-key = for "grafana";
     unraid-api-key = for "json-exporter";
+    irmc-password = for "ipmi-exporter";
     matrix-token = for "matrix-alertmanager-receiver";
     matrix-room-id = for "matrix-alertmanager-receiver";
     healthchecks-url = for "alertmanager";

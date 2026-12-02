@@ -7,6 +7,10 @@
   pushUser = "alloy";
   nasApi = "https://10.10.10.194:446/graphql";
   scrutinyApi = "http://10.10.10.194:8081/api/summary";
+  # deadServer's management controller (Fujitsu iRMC): wall power, temperatures,
+  # fans and PSUs over IPMI-over-LAN, as the read-only iRMC user below.
+  irmc = "10.10.20.11";
+  irmcUser = "monitoring";
   grafanaCred = name: "$__file{/run/credentials/grafana.service/${name}}";
 
   # One query for everything the dashboards and alerts read from Unraid.
@@ -180,6 +184,16 @@
         {"__address__" = "127.0.0.1:7979", "__param_module" = "scrutiny", "__param_target" = "${scrutinyApi}", "job" = "scrutiny", "instance" = "tower"},
       ]
       metrics_path    = "/probe"
+      scrape_interval = "60s"
+      scrape_timeout  = "30s"
+      forward_to      = [prometheus.remote_write.local.receiver]
+    }
+
+    prometheus.scrape "irmc" {
+      targets = [
+        {"__address__" = "127.0.0.1:9290", "__param_module" = "irmc", "__param_target" = "${irmc}", "job" = "ipmi", "instance" = "deadserver"},
+      ]
+      metrics_path    = "/ipmi"
       scrape_interval = "60s"
       scrape_timeout  = "30s"
       forward_to      = [prometheus.remote_write.local.receiver]
@@ -384,6 +398,35 @@ in {
   ];
   # ICMP probes to the NAS.
   systemd.services.alloy.serviceConfig.AmbientCapabilities = ["CAP_NET_RAW"];
+
+  # ipmi_exporter takes the password only inline, so the config is written at
+  # start from the credential. Collectors: sensors (temperatures, fans, PSUs),
+  # DCMI (power draw), BMC and chassis state.
+  systemd.services.ipmi-exporter = {
+    description = "Reads deadServer's iRMC over IPMI for Prometheus";
+    wantedBy = ["multi-user.target"];
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
+    script = ''
+      pass="$(< "$CREDENTIALS_DIRECTORY/irmc-password")"
+      ${lib.getExe pkgs.jq} -n --arg user ${irmcUser} --arg pass "$pass" '{modules: {irmc: {
+        user: $user, pass: $pass, driver: "LAN_2_0", privilege: "user", timeout: 5000,
+        collectors: ["bmc", "ipmi", "dcmi", "chassis"]}}}' > "$RUNTIME_DIRECTORY/config.yml"
+      exec ${lib.getExe pkgs.prometheus-ipmi-exporter} \
+        --config.file="$RUNTIME_DIRECTORY/config.yml" \
+        --freeipmi.path=${pkgs.freeipmi}/bin \
+        --web.listen-address=127.0.0.1:9290
+    '';
+    serviceConfig = {
+      DynamicUser = true;
+      RuntimeDirectory = "ipmi-exporter";
+      RuntimeDirectoryMode = "0700";
+      UMask = "0077";
+      LoadCredential = ["irmc-password:/run/secrets/irmc-password"];
+      Restart = "always";
+      RestartSec = "30s";
+    };
+  };
 
   systemd.services.json-exporter = {
     description = "Reads the Unraid API and Scrutiny for Prometheus";
