@@ -47,8 +47,6 @@
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.amd.updateMicrocode = true;
 
-  services.printing.enable = false;
-
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
 
@@ -84,12 +82,7 @@
     settings = {
       default_session = {
         user = "deadmade";
-        command = "${pkgs.tuigreet}/bin/tuigreet
-        --time
-        --issue
-        --asterisks
-        --theme border=magenta;text=cyan;prompt=green;time=red;action=blue;button=yellow;container=black;input=red
-        --cmd Hyprland";
+        command = "${pkgs.tuigreet}/bin/tuigreet --time --issue --asterisks --cmd start-hyprland";
       };
     };
   };

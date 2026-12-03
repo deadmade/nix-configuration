@@ -52,21 +52,6 @@
   services.displayManager.sddm.enable = false;
   services.desktopManager.plasma6.enable = false;
 
-  services.avahi = {
-    enable = true;
-    nssmdns4 = true;
-    openFirewall = true;
-    publish = {
-      enable = true;
-      userServices = true;
-    };
-  };
-  services.printing = {
-    enable = false;
-    browsing = true;
-    drivers = [pkgs.cnijfilter2 pkgs.canon-cups-ufr2];
-  };
-
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
 
@@ -86,10 +71,7 @@
     settings = {
       default_session = {
         user = "deadmade";
-        command = "${pkgs.tuigreet}/bin/tuigreet
-        --issue
-        --theme border=magenta;text=cyan;prompt=green;time=red;action=blue;button=yellow;container=black;input=red
-        --cmd Hyprland";
+        command = "${pkgs.tuigreet}/bin/tuigreet --issue --cmd start-hyprland";
       };
     };
   };

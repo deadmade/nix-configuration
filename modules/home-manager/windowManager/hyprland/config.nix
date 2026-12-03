@@ -42,11 +42,14 @@
         misc = {
           disable_hyprland_logo = true;
           always_follow_on_dnd = true;
-          layers_hog_keyboard_focus = true;
           animate_manual_resizes = false;
           enable_swallow = true;
           focus_on_activate = true;
           middle_click_paste = false;
+        };
+
+        layers = {
+          layers_hog_keyboard_focus = true;
         };
 
         dwindle = {
