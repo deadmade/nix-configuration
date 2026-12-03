@@ -480,7 +480,9 @@ in {
     enable = true;
     # Grafana 13 no longer bundles the Prometheus and Loki datasources; it
     # downloads them at start. Pin them from nixpkgs and turn that off.
-    declarativePlugins = with pkgs.grafanaPlugins; [prometheus loki];
+    # Business Charts (Apache ECharts) draws the solar dashboard's calendars;
+    # it is signed by Grafana Labs, so no unsigned-plugin exception is needed.
+    declarativePlugins = with pkgs.grafanaPlugins; [prometheus loki volkovlabs-echarts-panel];
     settings = {
       server = {
         http_addr = "0.0.0.0";
