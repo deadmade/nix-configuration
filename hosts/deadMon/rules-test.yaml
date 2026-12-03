@@ -124,6 +124,8 @@ tests:
         values: "2x30"
       - series: 'scrutiny_device_status{job="scrutiny", device="sdc", model="ST4000VN006"}'
         values: "0x30"
+      - series: 'scrutiny_device_status{job="scrutiny", device="sde", model="ST4000VN006"}'
+        values: "3x30"
       - series: 'unraid_container_created_timestamp_seconds{job="unraid", container="/watchtower", autostart="true", state="EXITED"}'
         values: "100x30"
       - series: 'unraid_container_created_timestamp_seconds{job="unraid", container="/backrest", autostart="true", state="RUNNING"}'
@@ -184,10 +186,20 @@ tests:
           - exp_labels:
               severity: critical
               job: scrutiny
+              device: sde
+              model: ST4000VN006
+            exp_annotations:
+              summary: "sde (ST4000VN006) fails its own SMART check."
+      - eval_time: 20m
+        alertname: NasSmartAtRisk
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: scrutiny
               device: sdd
               model: ST4000VN006
             exp_annotations:
-              summary: "Scrutiny marks sdd (ST4000VN006) as failed (status 2)."
+              summary: "Scrutiny flags SMART attributes of sdd (ST4000VN006) as at risk; SMART itself passes."
       - eval_time: 20m
         alertname: NasContainerDown
         exp_alerts:
