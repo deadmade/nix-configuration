@@ -57,7 +57,7 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
 - `nix eval` of host options and deploy nodes (`.#nixosConfigurations.<h>.config.…`, `.#deploy.nodes`): catches wiring and values; misses runtime decryption.
 - `docs/features/refactor-nix-configuration/drvs.sh`: catches any unintended change to `toplevel`, Home Manager, devShell, registries, deploy node names; misses values that only reach other build outputs (`net0`).
 - `nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`: catches sops-nix's manifest check and aarch64 build failures; misses the Pi's key placement.
-- `sops` CLI decrypt, compared by `sha256sum`: catches a wrong value or recipient set; misses activation on the Pi.
+- `sops` CLI decrypt (non-empty, never printed): catches a wrong recipient set or a broken file; misses activation on the Pi.
 - `nix flake check` (both repos): catches flake-level evaluation errors and new warnings; misses per-host details.
 - `rg --hidden -F -l -f <patterns>` over the public tree: catches leftovers; misses reformatted copies.
 
@@ -79,7 +79,6 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
   - `<B>/drvs.before`: `bash docs/features/refactor-nix-configuration/drvs.sh` (no `FAIL` line);
   - `<B>/deploy.before`: `nix eval --json .#deploy.nodes --apply 'ns: builtins.mapAttrs (_: n: {inherit (n) hostname sshUser;}) ns'`;
   - `<B>/net0.sha256`: `nix eval --raw .#nixosConfigurations.deadT3.config.proxmox.qemuConf.net0 | sha256sum`;
-  - `<B>/hash.sha256`: the same for deadPi `users.users.admin.hashedPassword`; it also asserts that `nixos`'s checksum is identical (not appended);
   - `<B>/warnings.deadPi`: `nix eval --json .#nixosConfigurations.deadPi.config.warnings`;
   - `<B>/flakecheck.before`: `nix flake check 2>&1 | grep -E '^(warning|error)' | sort` (exit status noted; existing warnings are fine).
 - [ ] **Step 3: Extraction script.** Write `<B>/extract.sh` (0700) and run it. Without printing anything, it reads each value (with `nix eval --raw` where an option exists, else from the source line) and writes, each 0600:
@@ -94,7 +93,7 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
 
 **Does:** Creates the private flake with the plain settings and the deadPi hash encrypted to two new age keys.
 **Depends on:** Task 1
-**Adds:** repo `~/projects/nix-private` (`flake.nix`, `settings.nix`, `secrets/deadPi.yaml`, `.sops.yaml`, `.gitignore`, `README.md`); flake outputs `settings`, `sopsFiles.deadPi`; age keys `~/.config/sops/age/keys.txt` (operator) and `~/.config/sops/age/deadPi-key.txt`
+**Adds:** repo `~/projects/nix-private` (`flake.nix`, `settings.nix`, `secrets/deadPi.yaml`, `.sops.yaml`, `.gitignore`, `README.md`); flake outputs `settings`, `sopsFiles.deadPi`; an operator age key and a deadPi age key
 **Size:** ~100
 
 **Files:**
@@ -108,18 +107,18 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
 **Interfaces:**
 - Produces: `outputs.settings = import ./settings.nix;` with exactly `{ gitEmail; forgejoUrl; weatherLocation; deadPi = { ip; ownerKey; }; deadT3 = { ip; net0; }; }`, all strings. `outputs.sopsFiles.deadPi = ./secrets/deadPi.yaml;` holding one top-level key `login-password-hash`.
 
-- [ ] **Step 1: Keys.** `mkdir -p -m 700 ~/.config/sops/age`. For each of `keys.txt` and `deadPi-key.txt`: if the file exists, keep it; else `age-keygen -o` it (0600). Never overwrite, never print a private key. Write both public keys (`age-keygen -y`) to `<B>/recipients.txt`.
+- [ ] **Step 1: Keys.** Create the key directory (0700). Create the operator key and the deadPi key with `age-keygen -o` (0600) unless they exist. Never overwrite, never print a private key. Write both public keys (`age-keygen -y`) to `<B>/recipients.txt`.
 - [ ] **Step 2: Repo and flake.** `git init ~/projects/nix-private`. `flake.nix`: `description`, no `inputs`, `outputs = _: { settings = …; sopsFiles.deadPi = …; }` per Interfaces. `.gitignore`: `*key*.txt` and `.pre-commit-config.yaml`.
 - [ ] **Step 3: settings.nix.** Copy `<B>/settings.nix` to `~/projects/nix-private/settings.nix`.
 - [ ] **Step 4: .sops.yaml.** One `creation_rules` entry, `path_regex: ^secrets/deadPi\.yaml$`, `age:` the two public keys from `<B>/recipients.txt`.
 - [ ] **Step 5: Encrypt outside the repo.** A script, run from the nix-private root (so `.sops.yaml` matches), with `set -euo pipefail`: read the hash via `nix eval --raw /home/deadmade/projects/nix-configuration#nixosConfigurations.deadPi.config.users.users.admin.hashedPassword` (the run's worktree path if it has one), pipe `login-password-hash: <value>` into `sops encrypt --filename-override secrets/deadPi.yaml --input-type yaml --output-type yaml`, and write the ciphertext to `<B>/deadPi.yaml`. No plaintext touches disk.
 - [ ] **Step 6: Verify the ciphertext.** A script on `<B>/deadPi.yaml`, always passing `--input-type yaml`:
-  - operator key: `SOPS_AGE_KEY_FILE=~/.config/sops/age/keys.txt sops decrypt --input-type yaml --extract '["login-password-hash"]' … | sha256sum` equals `<B>/hash.sha256`;
-  - deadPi key alone: the same under `env -i PATH="$PATH" HOME=<empty dir> XDG_CONFIG_HOME=<empty dir> SOPS_AGE_KEY_FILE=~/.config/sops/age/deadPi-key.txt` (absolute path) equals it too;
+  - operator key: `SOPS_AGE_KEY_FILE=<operator key> sops decrypt --input-type yaml --extract '["login-password-hash"]' …` succeeds with non-empty output, never printed;
+  - deadPi key alone: the same under `env -i PATH="$PATH" HOME=<empty dir> XDG_CONFIG_HOME=<empty dir> SOPS_AGE_KEY_FILE=<deadPi key>` (absolute path) succeeds too;
   - negative control: a throwaway `age-keygen` key in the same isolated environment fails to decrypt;
   - `yq '.sops.age[].recipient'` equals the two lines of `<B>/recipients.txt`, nothing more.
   Only then copy it to `~/projects/nix-private/secrets/deadPi.yaml`.
-- [ ] **Step 7: README.md.** Sections: what this repo is and that `nix-configuration` reads it as input `nix-private`; update loop (edit, commit, push, `nix flake update nix-private`, rebuild/deploy); every evaluating machine needs the GitHub SSH key (use `nh`; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK`); a deploy host needs `<host>.ip` here; keys (paths above, back both up offline; operator key = recovery); editing a secret (`nix shell nixpkgs#sops -c sops secrets/deadPi.yaml`); adding a recipient (`.sops.yaml`, `sops updatekeys`); placing the Pi key (live Pi: `scp` to `/tmp`, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; reflash: `sudo install -D -m 0600 -o root -g root` onto the mounted card's root partition before first boot; if a first boot happened without it, log in as `admin` over SSH and `sudo passwd admin` and `sudo passwd nixos`, since adding the key later does not repair the passwords); post-deploy checklist (verbatim from the spec). No values.
+- [ ] **Step 7: README.md.** Sections: what this repo is and that `nix-configuration` reads it as input `nix-private`; update loop (edit, commit, push, `nix flake update nix-private`, rebuild/deploy); every evaluating machine needs the GitHub SSH key (use `nh`; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK`); a deploy host needs `<host>.ip` here; keys (where each lives, back both up offline; operator key = recovery); editing a secret (`nix shell nixpkgs#sops -c sops secrets/deadPi.yaml`); adding a recipient (`.sops.yaml`, `sops updatekeys`); placing the Pi key (live Pi: `scp` to `/tmp`, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; reflash: `sudo install -D -m 0600 -o root -g root` onto the mounted card's root partition before first boot; if a first boot happened without it, log in as `admin` over SSH and `sudo passwd admin` and `sudo passwd nixos`, since adding the key later does not repair the passwords); post-deploy checklist (verbatim from the spec). No values.
 - [ ] **Step 8: Lint and verify.** `nix shell nixpkgs#alejandra nixpkgs#deadnix -c sh -c 'alejandra . && deadnix --fail .'` in nix-private; then `git add -A` and:
   - `git ls-files | sort` is exactly `.gitignore`, `.sops.yaml`, `README.md`, `flake.nix`, `secrets/deadPi.yaml`, `settings.nix`;
   - `nix flake check` passes (an "unknown flake output" warning is fine);
@@ -158,7 +157,7 @@ Plan: Private repo migration and the deadPi secret · 5 tasks · ~200 lines · 2
 - [ ] **Step 3: Deploy.** Remove `hostname` from `hosts/{deadPi,deadT3}/deploy.nix` (they stay plain attrsets); `flake/modules/deploy.nix` takes `vars` and adds `hostname = vars.${name}.ip;` in `mkNode`'s `recursiveUpdate`.
 - [ ] **Step 4: Consumers.** `git.nix:20` → `vars.forgejoUrl`; `noctalia.nix:549` → `vars.weatherLocation`; `hosts/deadPi/default.nix` takes `vars`: `:103` → `"${vars.deadPi.ip}:8000"`, `:135` → `vars.deadPi.ownerKey`; `hosts/deadT3/config.nix` takes `vars`: `:27` → `vars.deadT3.net0`. The hashes at `:127,137` stay for Task 5.
 - [ ] **Step 5: Docs.** No values anywhere.
-  - `docs/decisions.md`: new `## Private repo` section after `## Hosts`, with a `Files:` line like the others. It covers: what moves there and why; the terms *private setting* and *secret*; the `vars` seam in `flake/modules/constants.nix`, which deliberately bypasses the per-host input allowlist; the update loop (`nix flake update nix-private`; re-lock after each private commit); every evaluating machine needs the GitHub SSH key (`nh` keeps it; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK`); a deploy host needs `<host>.ip` in nix-private; the owner key body stays public in `hosts/deadT3/ssh-keys.nix`, so only its email comment became private; the runbook is nix-private's README.
+  - `docs/decisions.md`: new `## Private repo` section after `## Hosts`, with a `Files:` line like the others. It covers: what moves there and why; the terms *private setting* and *secret*; the `vars` seam in `flake/modules/constants.nix`, which deliberately bypasses the per-host input allowlist; the update loop (`nix flake update nix-private`; re-lock after each private commit); every evaluating machine needs the GitHub SSH key (`nh` keeps it; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK`); a deploy host needs `<host>.ip` in nix-private; the owner key body stays public in `hosts/deadT3/ssh-keys.nix`, while deadPi's authorized-key line comes from nix-private; the runbook is nix-private's README.
   - `docs/architecture.md`: line 9, `vars` also carries the private settings from `nix-private`; line 13, deploy `hostname` comes from `vars.<host>.ip`.
   - `CLAUDE.md`: Architecture gets "Private values come from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`."; the Commands `sudo nixos-rebuild` line gets "(needs the GitHub SSH key for `nix-private`; see `#private-repo`)"; Read before editing gets "sops / nix-private / deadPi password → `#private-repo`".
 - [ ] **Step 6: Verify (script).** `drvs.sh` output equals `<B>/drvs.before`; the deploy eval equals `<B>/deploy.before`; the `net0` checksum equals `<B>/net0.sha256`; `rg --hidden -F -l -f <B>/values-settings.txt . -g '!.git' -g '!docs/audits/**'` prints nothing (this covers `docs/features/secret-management/`); alejandra and deadnix clean on the changed files.

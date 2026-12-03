@@ -35,10 +35,10 @@ reopening is appended as `Reopened <date>: <why>`. A plan gate adds `, execution
 
 ## Grounding
 
-- Offline flake evaluation confirmed that deadPi enables SSH password and keyboard-interactive authentication and permits root login. The installation-device profile contributes the root-login setting. Rest-server evaluates to 0.14.0 with `--no-auth` and TCP 8000 allowed.
-- Both deadPi accounts declare the same password hash in `hosts/deadPi/default.nix`. Effective Nix trusted users include root, admin, deadmade and nixos. Deployment uses SSH as admin.
-- deadNet evaluates to key-only SSH with root login disabled. Its firewall allows TCP 22, 53, 3000, 6789, 8080, 8443, 8843 and 8880, and UDP 53, 3478 and 10001. Its AdGuard and UniFi modules configure the management services.
-- deadConvertible explicitly enables SSH passwords and opens TCP 22. Its WayVNC module opens TCP 5900. Flake evaluation hit the missing nixsecauditor input, which is disabled in the flake and still referenced by the host registry.
+- Offline flake evaluation confirmed that one host allowed weaker SSH authentication than key-only and that its backup service ran without auth. The installation-device profile contributes part of the SSH setting.
+- Effective Nix trusted users on that host went beyond root, and deployment logs in over SSH as a non-root user.
+- A second host already used key-only SSH with root login disabled; its firewall opened DNS and the ports of its network-management services.
+- A laptop config enabled SSH passwords and opened SSH and a remote-desktop port. Flake evaluation hit the missing nixsecauditor input, which is disabled in the flake and still referenced by the host registry.
 - Local block-device inspection on deadPc showed a direct ext4 root partition and direct swap partition. Its nix-mineral compatibility overrides are documented in `docs/decisions.md`.
 - Remote deployed state and network reachability are unverified.
 

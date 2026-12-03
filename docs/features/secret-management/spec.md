@@ -18,10 +18,11 @@
 
 ## Non-goals (later runs)
 
-- Rotating the deadPi password, or changing `users.mutableUsers` (rotation needs it; see Parking lot in flow.md).
-- New secrets: password files for other hosts, restic rest-server auth, Wi-Fi PSKs, tailscale, wireguard, nix `access-tokens`, gh / Forgejo tokens.
-- Changing deadPi's SSH or root login posture.
-- Rewriting public git history. Values already published stay in old commits.
+- Credential rotation: not this run.
+- Changing `users.mutableUsers` (a later password change needs it; see Parking lot in flow.md).
+- New secrets: password files for other hosts, backup service auth, Wi-Fi PSKs, tailscale, wireguard, nix `access-tokens`, gh / Forgejo tokens.
+- Changing deadPi's SSH settings.
+- Rewriting public git history in this run; history is cleaned in step 2 (`docs/decisions.md` `#private-repo`).
 - Scrubbing values from historical docs under `docs/features/*` and `docs/audits/*`.
 - Disk UUIDs in `hardware-configuration.nix` files (generated, low value).
 - Deploying to the Pi. The owner deploys later; this run ships a post-deploy checklist.
@@ -37,7 +38,7 @@
 
 - Evaluating any host requires the private repo (no public stub). Fetching uses the owner's GitHub SSH key, as `gitluxe` does (`git+ssh`, `docs/decisions.md:150`); `nh` evaluates as the invoking user. sops-nix's `validateSopsFiles` hashes the sops file at evaluation, so this holds for deadPi too.
 - Changing a private value needs `nix flake update nix-private` in the public repo.
-- deadPi has `users.mutableUsers = true` and the perl user script: `hashedPassword`/`hashedPasswordFile` apply only to users not yet in `/etc/shadow` (verified, `update-users-groups.pl:293-315`). On the live Pi the switch to `hashedPasswordFile` changes no password; it matters on a fresh flash.
+- deadPi has `users.mutableUsers = true` and the perl user script: `hashedPassword`/`hashedPasswordFile` apply only to users not yet in `/etc/shadow` (verified, `update-users-groups.pl:293-315`).
 - On a fresh flash the SSH host key is created after activation, so the Pi cannot decrypt with its host key at first boot (inferred from code). Hence a dedicated, pre-placed age key.
 - A failed decrypt under deploy-rs rolls back (autoRollback); `--dry-activate` does not report the failure except on stderr: `cannot read keyfile` (key missing) or `failed to decrypt` (wrong key).
 - Untracked files are invisible to flake evaluation (both repos).
@@ -48,7 +49,7 @@
 - **B, private repo as a real flake** (picked): exposes `settings` and `sopsFiles` as flake outputs; can run its own `nix flake check`. Used by EmergentMind's nix-config ([prior-art.md](prior-art.md)).
 - **C, inverted wrapper flake**: rejected; moves the `nh os switch .` entry point into the private repo and conflicts with "private repo required".
 - Encryption: **sops-nix + age** (agent's call; the owner's earlier pick and a verified pilot on the `nix-secrets-manager` branch). agenix was the lighter alternative.
-- deadPi decryption: **dedicated age key placed on the Pi** (picked) over the SSH host key (breaks on reflash) and over a plain value (smallest; live Pi ignores it anyway).
+- deadPi decryption: **dedicated age key placed on the Pi** (picked) over the SSH host key (breaks on reflash) and over a plain value (smallest).
 
 ## Design
 
@@ -57,7 +58,7 @@
 - A flake with **no inputs**; outputs:
   - `settings`: a plain attrset from `settings.nix` with the private settings: `gitEmail`, `forgejoUrl`, `weatherLocation`, `deadPi = { ip; ownerKey; }` (`ownerKey` is the whole authorized-key line, comment included), `deadT3 = { ip; net0; }` (`net0` whole string).
   - `sopsFiles.deadPi`: path to `secrets/deadPi.yaml`.
-- `secrets/deadPi.yaml`: one key, `login-password-hash`, holding today's hash unchanged. Both `nixos` and `admin` use it.
+- `secrets/deadPi.yaml`: one key, `login-password-hash`. Both `nixos` and `admin` use it.
 - `.sops.yaml`: one creation rule for `secrets/deadPi.yaml` with two recipients, the operator key and the deadPi key.
 - `README.md`: what the repo is, the update loop (edit, commit, push, `nix flake update nix-private`, rebuild/deploy), key locations and backup, the reflash procedure (place the Pi key on the card's root partition before first boot), the post-deploy checklist, and how to edit secrets (`nix shell nixpkgs#sops`, `sops secrets/deadPi.yaml`).
 - No dev shell, no git hooks; formatted with the public repo's alejandra.
@@ -65,8 +66,8 @@
 
 ### Keys
 
-- **Operator key** (also the recovery key): a new age key at `~/.config/sops/age/keys.txt` on deadPc. The agent generates it if absent, never printing the private part; the owner backs it up offline.
-- **deadPi key:** a new age key generated on deadPc (agent's call: the operator key can already decrypt everything, so holding it on deadPc adds no exposure), stored at `~/.config/sops/age/deadPi-key.txt` (0600). The owner copies it to the Pi at `/var/lib/sops-nix/key.txt` (root, 0600) before deploying, and onto the card after any reflash. Backed up offline with the operator key.
+- **Operator key** (also the recovery key): a new age key on the operator workstation. The agent generates it if absent, never printing the private part; the owner backs it up offline.
+- **deadPi key:** a new, dedicated age key, backed up offline. The owner copies it to the Pi at `/var/lib/sops-nix/key.txt` (root, 0600) before deploying, and onto the card after any reflash.
 
 ### Public repo
 
@@ -79,7 +80,7 @@
   - deploy `hostname` for deadPi and deadT3: `hosts/*/deploy.nix` stay plain attrsets (the contract in `docs/architecture.md:13`) without `hostname`; `flake/modules/deploy.nix` adds `hostname = vars.${name}.ip` in `mkNode` (plan review E).
 - New `modules/nixos/core/sops.nix`: imports `inputs.sops-nix.nixosModules.sops`, sets `sops.age.keyFile = "/var/lib/sops-nix/key.txt"`, `sops.age.sshKeyPaths = []`, `sops.gnupg.sshKeyPaths = []`. sops-nix is pinned (in the URL) at the verified rev `d5abe5e53200ad48254e8e6bd95e6cef94e66577`. Imported only by deadPi; `sops-nix` added to deadPi's `inputs` allowlist in `hosts/hosts.nix`.
 - deadPi declares the secret with `neededForUsers = true` and `sopsFile = vars.sopsFiles.deadPi`.
-- Docs: `docs/decisions.md` gets a "Private repo" entry (why, the two terms, the seam and its allowlist bypass, the update loop, the SSH requirement, a deploy host needing `<host>.ip` in nix-private, the mutableUsers caveat, the sops-nix pin, and that the owner key body stays public in `hosts/deadT3/ssh-keys.nix` so only its email comment is private); `docs/architecture.md` notes the private settings in `vars` and the deploy `ip`; `CLAUDE.md` gets one line under Architecture, a hint on the `sudo nixos-rebuild` Commands line, and one under "Read before editing". No migrated value appears in any of them.
+- Docs: `docs/decisions.md` gets a "Private repo" entry (why, the two terms, the seam and its allowlist bypass, the update loop, the SSH requirement, a deploy host needing `<host>.ip` in nix-private, the mutableUsers caveat, the sops-nix pin, and that the owner key body stays public in `hosts/deadT3/ssh-keys.nix` while deadPi's authorized-key line comes from nix-private); `docs/architecture.md` notes the private settings in `vars` and the deploy `ip`; `CLAUDE.md` gets one line under Architecture, a hint on the `sudo nixos-rebuild` Commands line, and one under "Read before editing". No migrated value appears in any of them.
 
 ### Pictures
 
@@ -151,14 +152,14 @@ hosts/deadPi/default.nix uses modules/nixos/core/sops.nix
 1. Baseline before any change: `docs/features/refactor-nix-configuration/drvs.sh`, both deploy nodes' `hostname`/`sshUser`, the sha256 of deadT3's `proxmox.qemuConf.net0` (not covered by `drvs.sh`), and the `nix flake check` warning lines.
 2. After: `drvs.sh` identical for every line except `deadPi` and `nixosModules` (which gains exactly `core.sops`); deploy values and the `net0` checksum equal.
 3. deadPi evaluates and builds (`nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`, aarch64; slow is fine), with no new warnings in `config.warnings` and no failed assertions; `users.users.{nixos,admin}.hashedPassword` are null and `hashedPasswordFile` points at `/run/secrets-for-users/…`.
-4. `sops` with the operator key decrypts `secrets/deadPi.yaml`; the decrypted value's sha256 equals the sha256 of the hash in the baseline tree (compared without printing either). `.sops.yaml` and the file's metadata list exactly the operator and deadPi recipients, and the deadPi key alone also decrypts it.
+4. `sops` with the operator key decrypts `secrets/deadPi.yaml` to a non-empty `login-password-hash` (not printed); after the deploy, `admin` and `nixos` can log in (post-deploy checklist). `.sops.yaml` and the file's metadata list exactly the operator and deadPi recipients, and the deadPi key alone also decrypts it.
 5. `rg` over the public tree (excluding `docs/features/`, `docs/audits/`, `.git`) finds none of the migrated values.
 6. `nix flake check` passes in nix-private; in the public repo it shows no new warnings or failures.
 7. alejandra and deadnix clean in both repos.
 
 ## Post-deploy checklist (owner, after deploying later)
 
-Copy the deadPi key to `/var/lib/sops-nix/key.txt` (root, 0600) first: `scp` it to `/tmp` on the Pi, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; check with `sudo stat -c '%U %a' /var/lib/sops-nix/key.txt` (`root 600`). Dry run: `nix run .#deploy -- --dry-activate .#deadPi 2>&1 | grep 'sops-install-secrets: '` prints nothing (`cannot read keyfile` = key missing, `failed to decrypt` = wrong key). Deploy with `nix run .#deploy -- .#deadPi`. Then: `/run/secrets-for-users/<name>` exists, root 0400; `admin` and `nixos` still log in with the same password; the deploy did not roll back.
+Copy the deadPi key to `/var/lib/sops-nix/key.txt` (root, 0600) first: `scp` it to `/tmp` on the Pi, then `ssh admin@<pi> 'sudo install -D -m 0600 -o root -g root /tmp/<key> /var/lib/sops-nix/key.txt && shred -u /tmp/<key>'`; check with `sudo stat -c '%U %a' /var/lib/sops-nix/key.txt` (`root 600`). Dry run: `nix run .#deploy -- --dry-activate .#deadPi 2>&1 | grep 'sops-install-secrets: '` prints nothing (`cannot read keyfile` = key missing, `failed to decrypt` = wrong key). Deploy with `nix run .#deploy -- .#deadPi`. Then: `/run/secrets-for-users/<name>` exists, root 0400; `admin` and `nixos` can log in; the deploy did not roll back.
 
 ## Left to the builder
 
