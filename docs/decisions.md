@@ -166,7 +166,7 @@ Private data lives in the private GitHub repo `deadmade/nix-private` (clone at `
 
 - **Private setting**: not secret, only not public (deploy IPs, email, Forgejo host, weather city, deadT3's `net0`, homelab IPs, instance names, the Matrix identity). Plain Nix in nix-private's `settings.nix`; it ends up readable in the Nix store.
 - **Secret**: must never be readable outside its host. sops/age-encrypted in nix-private's `secrets/`; only ciphertext reaches the store.
-- **Homelab file**: deadMon's alert rules, rule tests and dashboards. Files in nix-private's `deadMon/`, exposed as paths in `settings.nix` (`deadMon.ruleFile`, `deadMon.dashboardsDir`) so `constants.nix` stays the only reader; they land in the world-readable store on deadMon, as before.
+- **Homelab file**: deadMon's alert rules, rule tests and dashboards. Files in nix-private's `deadMon/`, exposed as paths in `settings.nix` (`deadMon.ruleFile`, `deadMon.dashboardsDir`) so `constants.nix` stays the only reader; they land in the world-readable store on deadMon, as before. A file moved between this repo and nix-private keeps its store path when its name and content stay the same (path coercion hashes only those), so such a move changes no drvPath.
 
 `flake/modules/constants.nix` is the only reader: it merges `settings` and `sopsFiles` flat into `vars`, so modules and hosts read `vars.<name>` and never the input. This bypasses the per-host input allowlist on purpose (see Hosts): every host receives every private setting through `vars`. The repo is required: no public stub, so this repo alone no longer evaluates any host.
 
