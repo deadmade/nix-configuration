@@ -34,7 +34,7 @@ Dropped: 1 (no concrete case).
 
 Picks: 1, 2, 3, 4, 5, 6, 7
 Fixed 2026-12-03: 2, 3, 4, 5, 6, 7 (ef2c00c; fix check PASS on each, drvs.sh 13 lines, no FAIL).
-Open: 1, the owner moves or deletes `refactor-nix-configuration` and deletes `backup/pre-rewrite`, `backup/pre-rewrite-branch`.
+Fixed 2026-12-03: 1 (owner moved `refactor-nix-configuration` to the rewritten commit and deleted both backup branches; checked with `git branch -vv`).
 
 ## Tasks
 
