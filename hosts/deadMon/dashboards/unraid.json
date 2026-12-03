@@ -846,6 +846,10 @@
                     {
                       "color": "orange",
                       "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 3
                     }
                   ]
                 }
@@ -863,13 +867,19 @@
                     }
                   },
                   {
-                    "type": "range",
+                    "type": "value",
                     "options": {
-                      "from": 1,
-                      "to": 255,
-                      "result": {
-                        "text": "check",
+                      "1": {
+                        "text": "SMART failed",
+                        "color": "red"
+                      },
+                      "2": {
+                        "text": "at risk",
                         "color": "orange"
+                      },
+                      "3": {
+                        "text": "SMART failed",
+                        "color": "red"
                       }
                     }
                   }
