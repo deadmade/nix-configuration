@@ -1,7 +1,7 @@
 ---
 flow: feature
-phase: evaluate
-now: "Waiting for you: plan review round 2 decisions; Gate 2 next."
+phase: done
+now: "abandoned: owner restarted it 2026-12-03 as the broader private-data-to-nix-private run (move all private data into nix-private)."
 ---
 
 # SSH keys into secrets: flow
