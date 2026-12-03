@@ -1,7 +1,7 @@
 ---
 flow: feature
-phase: brainstorm
-now: Waiting for you to confirm which hosts should be in the first hardening pass.
+phase: done
+now: Abandoned: research predates the 26.11 bump, the deadNet removal and the sops move; restart with fresh grounding if hardening is still wanted.
 ---
 
 # NixOS hardening: flow
