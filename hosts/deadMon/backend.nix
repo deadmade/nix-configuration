@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  utils,
   vars,
   ...
 }: let
@@ -197,6 +198,15 @@
       metrics_path    = "/ipmi"
       scrape_interval = "60s"
       scrape_timeout  = "30s"
+      forward_to      = [prometheus.remote_write.local.receiver]
+    }
+
+    prometheus.scrape "varta" {
+      targets = [
+        {"__address__" = "127.0.0.1:9611", "job" = "varta", "instance" = "${vars.homelab.battery.instance}"},
+      ]
+      scrape_interval = "30s"
+      scrape_timeout  = "20s"
       forward_to      = [prometheus.remote_write.local.receiver]
     }
 
@@ -442,6 +452,27 @@ in {
       DynamicUser = true;
       LoadCredential = ["unraid-api-key:/run/secrets/unraid-api-key"];
       Restart = "always";
+    };
+  };
+
+  # The VARTA battery's web UI (cgi/data, cgi/error) behind its login.
+  systemd.services.varta-exporter = {
+    description = "Reads the VARTA battery's web data for Prometheus";
+    wantedBy = ["multi-user.target"];
+    after = ["network-online.target"];
+    wants = ["network-online.target"];
+    serviceConfig = {
+      ExecStart = utils.escapeSystemdExecArgs [
+        (lib.getExe (pkgs.writers.writePython3Bin "varta-exporter" {} (builtins.readFile ./varta-exporter.py)))
+        "--target=https://${vars.homelab.battery.ip}"
+        "--username=${vars.homelab.battery.username}"
+        "--cert-sha256=${vars.homelab.battery.certSha256}"
+        "--web.listen-address=127.0.0.1:9611"
+      ];
+      DynamicUser = true;
+      LoadCredential = ["varta-password:/run/secrets/varta-password"];
+      Restart = "always";
+      RestartSec = "30s";
     };
   };
 
