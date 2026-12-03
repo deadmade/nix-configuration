@@ -7,7 +7,7 @@
   ...
 }: let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
-  sshKeys = import ./ssh-keys.nix;
+  sshKeys = [vars.ownerSshKey];
 in {
   imports = [
     (modulesPath + "/virtualisation/proxmox-image.nix")

@@ -176,7 +176,7 @@ The boundary is CLAUDE.md's "Private data" rule: private values, secrets and hom
 - After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, test the local commit with `--override-input nix-private git+file:///home/deadmade/projects/nix-private` on `nix eval` or `nix build`, which leave `flake.lock` alone; `nix flake lock --override-input` would write that `file://` URL into the lock and break every other machine once committed.
 - deadMon's rules and dashboards follow the same loop: edit in nix-private's `deadMon/`, commit, push, then `nix flake update nix-private` here; while iterating, build deadMon with `--override-input` as above.
 - A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
-- The owner's SSH public key body stays public in `hosts/deadT3/ssh-keys.nix`; deadPi's `authorizedKeys` line comes from nix-private (`vars.deadPi.ownerKey`).
+- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3 and deadMon. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
 
 Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi and deadMon). Recipients per file are in nix-private's `.sops.yaml`: the operator key (also the recovery key, backed up offline) plus one key per host.
 

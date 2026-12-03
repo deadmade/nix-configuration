@@ -134,7 +134,7 @@
     isNormalUser = true;
     extraGroups = ["wheel"];
     openssh.authorizedKeys.keys = [
-      vars.deadPi.ownerKey
+      vars.ownerSshKey
     ];
     hashedPasswordFile = config.sops.secrets.login-password-hash.path;
   };

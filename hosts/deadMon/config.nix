@@ -57,7 +57,7 @@ in {
   };
 
   users.mutableUsers = false;
-  users.users.root.openssh.authorizedKeys.keys = import ./ssh-keys.nix;
+  users.users.root.openssh.authorizedKeys.keys = [vars.ownerSshKey];
 
   # The units read their secrets once (LoadCredential) at start, so they are
   # restarted when a secret appears or changes. The htpasswd oneshot otherwise
