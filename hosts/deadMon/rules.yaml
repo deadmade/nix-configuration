@@ -83,12 +83,22 @@ groups:
           severity: warning
         annotations:
           summary: "Unraid disk {{ $labels.disk }} is at {{ $value }} °C."
+      # Scrutiny's device_status is a bit field: 1 = the disk's own SMART check
+      # failed, 2 = Scrutiny's failure-rate estimate flags an attribute. The
+      # estimate counts lifetime totals that never reset (sdd's SATA downshift
+      # count after a bad cable), so it only warns.
       - alert: NasSmartFailing
-        expr: scrutiny_device_status != 0
+        expr: scrutiny_device_status % 2 == 1
         labels:
           severity: critical
         annotations:
-          summary: "Scrutiny marks {{ $labels.device }} ({{ $labels.model }}) as failed (status {{ $value }})."
+          summary: "{{ $labels.device }} ({{ $labels.model }}) fails its own SMART check."
+      - alert: NasSmartAtRisk
+        expr: scrutiny_device_status == 2
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scrutiny flags SMART attributes of {{ $labels.device }} ({{ $labels.model }}) as at risk; SMART itself passes."
       - alert: NasContainerDown
         expr: unraid_container_created_timestamp_seconds{autostart="true", state!="RUNNING"}
         for: 15m
