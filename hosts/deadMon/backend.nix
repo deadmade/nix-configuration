@@ -2,15 +2,16 @@
   config,
   pkgs,
   lib,
+  vars,
   ...
 }: let
   pushUser = "alloy";
-  nasApi = "https://10.10.10.194:446/graphql";
-  scrutinyApi = "http://10.10.10.194:8081/api/summary";
-  # deadServer's management controller (Fujitsu iRMC): wall power, temperatures,
+  nasApi = "https://${vars.homelab.nas.ip}:446/graphql";
+  scrutinyApi = "http://${vars.homelab.nas.ip}:8081/api/summary";
+  # The hypervisor's management controller (iRMC): wall power, temperatures,
   # fans and PSUs over IPMI-over-LAN, as the read-only iRMC user below.
-  irmc = "10.10.20.11";
-  irmcUser = "monitoring";
+  irmc = vars.homelab.bmc.ip;
+  irmcUser = vars.homelab.bmc.username;
   grafanaCred = name: "$__file{/run/credentials/grafana.service/${name}}";
 
   # One query for everything the dashboards and alerts read from Unraid.
@@ -131,12 +132,12 @@
       config = "{ modules: { icmp: { prober: icmp }, https: { prober: http, http: { tls_config: { insecure_skip_verify: true } } } } }"
       target {
         name    = "nas-ping"
-        address = "10.10.10.194"
+        address = "${vars.homelab.nas.ip}"
         module  = "icmp"
       }
       target {
         name    = "nas-https"
-        address = "https://10.10.10.194:446"
+        address = "https://${vars.homelab.nas.ip}:446"
         module  = "https"
       }
     }
@@ -180,8 +181,8 @@
 
     prometheus.scrape "nas_api" {
       targets = [
-        {"__address__" = "127.0.0.1:7979", "__param_module" = "unraid", "__param_target" = "${nasApi}", "job" = "unraid", "instance" = "tower"},
-        {"__address__" = "127.0.0.1:7979", "__param_module" = "scrutiny", "__param_target" = "${scrutinyApi}", "job" = "scrutiny", "instance" = "tower"},
+        {"__address__" = "127.0.0.1:7979", "__param_module" = "unraid", "__param_target" = "${nasApi}", "job" = "unraid", "instance" = "${vars.homelab.nas.instance}"},
+        {"__address__" = "127.0.0.1:7979", "__param_module" = "scrutiny", "__param_target" = "${scrutinyApi}", "job" = "scrutiny", "instance" = "${vars.homelab.nas.instance}"},
       ]
       metrics_path    = "/probe"
       scrape_interval = "60s"
@@ -191,7 +192,7 @@
 
     prometheus.scrape "irmc" {
       targets = [
-        {"__address__" = "127.0.0.1:9290", "__param_module" = "irmc", "__param_target" = "${irmc}", "job" = "ipmi", "instance" = "deadserver"},
+        {"__address__" = "127.0.0.1:9290", "__param_module" = "irmc", "__param_target" = "${irmc}", "job" = "ipmi", "instance" = "${vars.homelab.bmc.instance}"},
       ]
       metrics_path    = "/ipmi"
       scrape_interval = "60s"
@@ -238,7 +239,7 @@
         values = ["exporter"]
       }
       stage.static_labels {
-        values = { job = "talos", host = "talos-lab" }
+        values = { job = "talos", host = "${vars.homelab.clusterLogHostLabel}" }
       }
       stage.output {
         source = "msg"
@@ -403,7 +404,7 @@ in {
   # start from the credential. Collectors: sensors (temperatures, fans, PSUs),
   # DCMI (power draw), BMC and chassis state.
   systemd.services.ipmi-exporter = {
-    description = "Reads deadServer's iRMC over IPMI for Prometheus";
+    description = "Reads the hypervisor's iRMC over IPMI for Prometheus";
     wantedBy = ["multi-user.target"];
     after = ["network-online.target"];
     wants = ["network-online.target"];

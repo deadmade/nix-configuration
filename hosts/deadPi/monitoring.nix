@@ -1,4 +1,4 @@
-# Ships deadPi's metrics and logs to deadMon (homelab docs/features/observability):
+# Ships deadPi's metrics and logs to deadMon:
 # host metrics, the journal, restic rest-server and SMART data, pushed by Alloy
 # to deadMon's auth proxy as user alloy.
 {
@@ -6,7 +6,7 @@
   vars,
   ...
 }: let
-  deadmon = "http://10.10.40.10:8080";
+  deadmon = "http://${vars.deadMon.ip}:8080";
   restServer = config.services.restic.server.listenAddress;
   smartctl = config.services.prometheus.exporters.smartctl;
 in {

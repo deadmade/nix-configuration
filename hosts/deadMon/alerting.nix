@@ -1,6 +1,7 @@
 {
   pkgs,
   lib,
+  vars,
   ...
 }: let
   receiverPort = 9088;
@@ -21,8 +22,8 @@
       alerts-path-prefix = "/alerts";
     };
     matrix = {
-      homeserver-url = "https://matrix.deadmade.de";
-      user-id = "@alerts:deadmade.de";
+      homeserver-url = vars.homelab.matrix.homeserverUrl;
+      user-id = vars.homelab.matrix.userId;
       access-token = "\${MATRIX_TOKEN}";
       room-mapping.homelab-alerts = "\${MATRIX_ROOM_ID}";
     };
@@ -33,7 +34,7 @@
   });
 in {
   services.prometheus = {
-    ruleFiles = [./rules.yaml];
+    ruleFiles = [vars.deadMon.ruleFile];
     alertmanagers = [{static_configs = [{targets = ["127.0.0.1:9093"];}];}];
   };
 
@@ -100,7 +101,7 @@ in {
   services.grafana.provision.dashboards.settings.providers = [
     {
       name = "homelab";
-      options.path = ./dashboards;
+      options.path = vars.deadMon.dashboardsDir;
     }
   ];
 }
