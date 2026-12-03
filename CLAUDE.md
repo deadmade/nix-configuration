@@ -31,6 +31,15 @@ Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `addition
 
 Private values come from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
 
+## Private data
+
+Private data never enters this repo: not in code, comments, docs, run notes or commit messages.
+
+- **Private values:** IP addresses of home hosts and services, MACs, email addresses, domains and hostnames under the owner's domains, locations, SSH key comments, password hashes and credentials, usernames on devices or services this repo's config does not define.
+- **Homelab topology:** the owner's own device and instance names, which services and containers run where, cluster namespaces and workloads, prose describing weaknesses or reachability of specific home hosts (including where a credential or key file sits), alert rules, rule tests and dashboards written for the home network.
+- **Where it goes:** values → nix-private `settings.nix` (home-network values under `homelab`), read as `vars.*`; homelab files → nix-private files exposed as paths in `settings.nix`; secrets → sops in nix-private `secrets/`.
+- **Stays public:** product and vendor names in code, generic role words (nas, bmc, hypervisor, cluster), ports, the Matrix receiver's room-mapping key, account names this repo's own config defines, disk UUIDs, the username `deadmade`, the commit author identity, config that is itself a weakness.
+
 ## Comments
 
 Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep shebangs and the numbered `-- N. Title` headings in Hyprland `extraConfig` (the cheatsheet plugin parses them).
@@ -45,3 +54,4 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts → `#deadpi`
 - sops / nix-private / deadPi password → `#private-repo`
+- home network, deadMon, IPs, domains → `#private-repo`
