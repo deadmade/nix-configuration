@@ -16,6 +16,7 @@ in {
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
+    outputs.nixosModules.virtualization.podman
   ];
 
   networking.hostName = "deadT3";

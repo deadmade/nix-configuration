@@ -95,14 +95,6 @@
       openFirewall = true;
     };
 
-    avahi = {
-      enable = false;
-      openFirewall = true;
-
-      publish.enable = true;
-      publish.userServices = true;
-    };
-
     restic.server = {
       enable = true;
       listenAddress = "${vars.deadPi.ip}:8000";
