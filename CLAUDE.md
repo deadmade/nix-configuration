@@ -29,15 +29,16 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `additions`. Shared Stylix base: `flake/lib/theme.nix`.
 
-Private values come from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
+Private data comes from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
 
 ## Private data
 
 Private data never enters this repo: not in code, comments, docs, run notes or commit messages.
 
-- **Private values:** IP addresses of home hosts and services, MACs, email addresses, domains and hostnames under the owner's domains, locations, SSH key comments, password hashes and credentials, usernames on devices or services this repo's config does not define.
+- **Private values:** IP addresses of home hosts and services, MACs, email addresses, domains and hostnames under the owner's domains, locations, SSH key comments, usernames on devices or services this repo's config does not define.
+- **Secrets:** password hashes, passwords, API keys, tokens and other credentials.
 - **Homelab topology:** the owner's own device and instance names, which services and containers run where, cluster namespaces and workloads, prose describing weaknesses or reachability of specific home hosts (including where a credential or key file sits), statements about whether a specific credential was rotated or is still live, alert rules, rule tests and dashboards written for the home network.
-- **Where it goes:** values → nix-private `settings.nix` (home-network values under `homelab`), read as `vars.*`; homelab files → nix-private files exposed as paths in `settings.nix`; secrets → sops in nix-private `secrets/`.
+- **Where it goes:** values → nix-private `settings.nix` (home-network values under `homelab`), read as `vars.*`; homelab files → nix-private files exposed as paths in `settings.nix`; secrets → sops-encrypted files in nix-private `secrets/`, never `settings.nix` (readable in the Nix store).
 - **Stays public:** product and vendor names in code, generic role words (nas, bmc, hypervisor, cluster), ports, the Matrix receiver's room-mapping key, account names this repo's own config defines, this repo's NixOS host names (also retired ones, where they name the config), public upstream URLs, browser extension and theme IDs, disk UUIDs, the username `deadmade`, the commit author identity, config that is itself a weakness.
 
 ## Comments

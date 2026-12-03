@@ -150,6 +150,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
 - **deadConvertible** — overrides idle `lock-and-suspend` on; do not set `behavior_order` in the shared module.
 - **deadPi** — see DeadPi. `enableHome = false`.
+- **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
 
 Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.
 
@@ -159,18 +160,17 @@ The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC ro
 
 ## Private repo
 
-Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private`, `sops-nix` inputs), `modules/nixos/core/sops.nix`, `hosts/deadPi/default.nix`, `hosts/deadPi/monitoring.nix`, `hosts/deadMon/backend.nix`, `hosts/deadMon/alerting.nix`, nix-private's `settings.nix` and `deadMon/`. Runbook: nix-private's `README.md`.
+Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private`, `sops-nix` inputs), `modules/nixos/core/sops.nix`, `hosts/deadPi/default.nix`, `hosts/deadPi/monitoring.nix`, `hosts/deadMon/config.nix`, `hosts/deadMon/backend.nix`, `hosts/deadMon/alerting.nix`, nix-private's `settings.nix` and `deadMon/`. Runbook: nix-private's `README.md`.
 
-Private values live in the private GitHub repo `deadmade/nix-private` (clone at `~/projects/nix-private`), read here as the `git+ssh` flake input `nix-private`, so they stay out of this public repo. Two kinds:
+Private data lives in the private GitHub repo `deadmade/nix-private` (clone at `~/projects/nix-private`), read here as the `git+ssh` flake input `nix-private`, so it stays out of this public repo. Three kinds:
 
 - **Private setting**: not secret, only not public (deploy IPs, email, Forgejo host, weather city, deadT3's `net0`, homelab IPs, instance names, the Matrix identity). Plain Nix in nix-private's `settings.nix`; it ends up readable in the Nix store.
 - **Secret**: must never be readable outside its host. sops/age-encrypted in nix-private's `secrets/`; only ciphertext reaches the store.
+- **Homelab file**: deadMon's alert rules, rule tests and dashboards. Files in nix-private's `deadMon/`, exposed as paths in `settings.nix` (`deadMon.ruleFile`, `deadMon.dashboardsDir`) so `constants.nix` stays the only reader; they land in the world-readable store on deadMon, as before.
 
 `flake/modules/constants.nix` is the only reader: it merges `settings` and `sopsFiles` flat into `vars`, so modules and hosts read `vars.<name>` and never the input. This bypasses the per-host input allowlist on purpose (see Hosts): every host receives every private setting through `vars`. The repo is required: no public stub, so this repo alone no longer evaluates any host.
 
-The boundary is CLAUDE.md's "Private data" rule: private values and homelab topology go to nix-private, and the public repo stays a working config the owner can show to others, without home-network specifics. Ports, the Matrix receiver's room-mapping key (a local label) and account names this repo's own config defines stay public: they describe the config, not the network. The rule is text in CLAUDE.md, not a pre-commit hook, flake check or CI, because the owner did not want a flaky script. The commit author email stays the owner's normal one (owner's choice); the rule exempts the commit author identity.
-
-Homelab files (deadMon's alert rules, rule tests and dashboards) live in nix-private's `deadMon/` and are exposed as paths in `settings.nix` (`deadMon.ruleFile`, `deadMon.dashboardsDir`), so `constants.nix` stays the only reader. They land in the world-readable store on deadMon, as before.
+The boundary is CLAUDE.md's "Private data" rule: private values, secrets and homelab topology go to nix-private, and the public repo stays a working config the owner can show to others, without home-network specifics. Ports, the Matrix receiver's room-mapping key (a local label) and account names this repo's own config defines stay public: they describe the config, not the network. The rule is text in CLAUDE.md, not a pre-commit hook, flake check or CI, because the owner did not want a flaky script. The commit author email stays the owner's normal one (owner's choice); the rule exempts the commit author identity.
 
 - Every machine that evaluates (including deadConvertible) needs the GitHub SSH key loaded. `nh` evaluates as the user and keeps the agent; plain `sudo nixos-rebuild` may drop `SSH_AUTH_SOCK` and fail to fetch.
 - After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, test the local commit with `--override-input nix-private git+file:///home/deadmade/projects/nix-private` on `nix eval` or `nix build`, which leave `flake.lock` alone; `nix flake lock --override-input` would write that `file://` URL into the lock and break every other machine once committed.
@@ -184,4 +184,4 @@ Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi
 - deadPi's `admin` and `nixos` read `hashedPasswordFile` from the `neededForUsers` secret `login-password-hash`. With `users.mutableUsers = true` that applies only to users not yet in `/etc/shadow`; to change a password on an existing install, use `mutableUsers = false` (handle root first) or `passwd`.
 - sops-nix is pinned by rev in its URL, so `nosf`/`nhsf` (`--update`) cannot move it. A bump means editing the URL and re-running the deadPi build (`nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`), since upstream CI does not cover this NixOS release.
 
-Step 2 is a later run that cleans the public git history once the branch that moved the data (`private-data-to-nix-private`) is merged; its inventory lives in nix-private's README (`## History inventory (step 2 input)`), not here. Open follow-ups are tracked in nix-private's README (`## Open follow-ups`).
+Step 2 is a later run that rewrites this repo's public git history to remove the data that now lives in nix-private; its inventory lives in nix-private's README (`## History inventory (step 2 input)`), not here. Open follow-ups are tracked in nix-private's README (`## Open follow-ups`).

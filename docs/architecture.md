@@ -1,6 +1,6 @@
 # Architecture
 
-Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadT3`, and `deadPi`. Built on flake-parts.
+Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadT3`, `deadPi`, and `deadMon`. Built on flake-parts.
 
 ## Flake wiring
 
