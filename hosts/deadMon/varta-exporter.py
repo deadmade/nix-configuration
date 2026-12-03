@@ -2,13 +2,15 @@
 
 Read-only: the only POST it sends is the login. TLS is pinned to the
 VARTA's own self-signed certificate. A refused login is never retried
-before a restart, so it can never lock the account.
+before a restart and any other failed one not for 10 minutes, so it can
+never lock the account.
 """
 import argparse
 import hashlib
 import http.client
 import json
 import os
+import signal
 import ssl
 import sys
 import time
@@ -19,6 +21,7 @@ from urllib.parse import urlsplit
 DEADLINE = 15
 SESSION_RETRY = 600
 REFUSED = (401, 403, 423)
+BODY_LIMIT = 1 << 20
 
 # metric, HELP, path in cgi/data, divisor (None: the raw value)
 VALUES = [
@@ -56,16 +59,17 @@ class Failure(Exception):
 class Pinned(http.client.HTTPSConnection):
     """Checks the peer certificate on every connect, before any request."""
 
-    def __init__(self, host, pin, timeout):
+    def __init__(self, host, pin):
         ctx = ssl.create_default_context()
         ctx.check_hostname = False
         ctx.verify_mode = ssl.CERT_NONE
-        super().__init__(host, timeout=timeout, context=ctx)
+        super().__init__(host, context=ctx)
         self.pin = pin
 
     def connect(self):
         super().connect()
-        cert = self.sock.getpeercert(binary_form=True)
+        # A peer without a certificate hashes b"" and never matches.
+        cert = self.sock.getpeercert(binary_form=True) or b""
         if hashlib.sha256(cert).hexdigest() != self.pin:
             self.sock.close()
             raise Failure("certificate")
@@ -81,26 +85,36 @@ class Varta:
         self.session = False
         self.refused = False
         self.next_login = 0.0
+        # The reason scrapes fail with until next_login.
+        self.held = None
         self.reason = None
-        self.deadline = 0.0
         # True once this scrape has logged in.
         self.fresh = False
 
-    def request(self, method, path, body=None, headers=None):
-        left = self.deadline - time.monotonic()
-        if left <= 0:
-            raise Failure("network")
+    def hold(self, reason):
+        self.session = False
+        self.next_login = time.monotonic() + SESSION_RETRY
+        self.held = reason
+
+    def request(self, method, path, body=None, headers=None,
+                lost="network"):
+        """lost: the reason for a failure once the request may be sent."""
         headers = dict(headers or {})
         if self.cookies:
             headers["Cookie"] = "; ".join(
                 f"{k}={v}" for k, v in self.cookies.items())
-        conn = Pinned(self.host, self.pin, left)
+        conn = Pinned(self.host, self.pin)
         try:
-            conn.request(method, path, body, headers)
-            resp = conn.getresponse()
-            data = resp.read()
-        except (OSError, http.client.HTTPException):
-            raise Failure("network")
+            try:
+                conn.connect()
+            except OSError:
+                raise Failure("network")
+            try:
+                conn.request(method, path, body, headers)
+                resp = conn.getresponse()
+                data = resp.read(BODY_LIMIT)
+            except Exception:
+                raise Failure(lost)
         finally:
             conn.close()
         for header in resp.headers.get_all("Set-Cookie") or []:
@@ -113,7 +127,7 @@ class Varta:
         if self.refused:
             raise Failure("login_refused")
         if time.monotonic() < self.next_login:
-            raise Failure("session")
+            raise Failure(self.held)
         self.cookies = {}
         self.session = False
         boundary = uuid.uuid4().hex
@@ -127,8 +141,11 @@ class Varta:
         ctype = f"multipart/form-data; boundary={boundary}"
         try:
             status, _ = self.request("POST", "/cgi/login", body.encode(),
-                                     {"Content-Type": ctype})
+                                     {"Content-Type": ctype},
+                                     lost="login_failed")
         except Failure as e:
+            if e.reason == "login_failed":
+                self.hold("login_failed")
             log(f"login: no answer ({e.reason})")
             raise
         log(f"login: HTTP {status}")
@@ -136,7 +153,8 @@ class Varta:
             self.refused = True
             raise Failure("login_refused")
         if status != 200:
-            raise Failure("network")
+            self.hold("login_failed")
+            raise Failure("login_failed")
         self.session = True
         self.fresh = True
 
@@ -149,8 +167,7 @@ class Varta:
             status, body = self.request("GET", path)
         if status in (401, 403):
             # Refused right after a good login.
-            self.session = False
-            self.next_login = time.monotonic() + SESSION_RETRY
+            self.hold("session")
             raise Failure("session")
         if status != 200:
             raise Failure("network")
@@ -160,7 +177,6 @@ class Varta:
             raise Failure("parse")
 
     def read(self):
-        self.deadline = time.monotonic() + DEADLINE
         self.fresh = False
         data = self.get("/cgi/data")
         errors = self.get("/cgi/error")
@@ -187,9 +203,18 @@ class Varta:
 
     def metrics(self):
         try:
-            values, reason = self.read(), None
+            # SIGALRM bounds the whole scrape; socket timeouts restart per op.
+            signal.setitimer(signal.ITIMER_REAL, DEADLINE)
+            try:
+                values, reason = self.read(), None
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
         except Failure as e:
             values, reason = [], e.reason
+        except Exception as e:
+            # Never a 500 or a traceback: anything else is unreadable data.
+            log(f"scrape: unexpected {type(e).__name__}")
+            values, reason = [], "parse"
         if reason != self.reason:
             log(f"scrape: {reason or 'ok'}")
             self.reason = reason
@@ -197,7 +222,9 @@ class Varta:
                  "# TYPE varta_up gauge",
                  f"varta_up {0 if reason else 1}"]
         if reason:
-            lines += ["# HELP varta_scrape_error Why the last read failed.",
+            lines += ["# HELP varta_scrape_error Why the last read failed: "
+                      "network, certificate, login_refused, login_failed, "
+                      "session or parse.",
                       "# TYPE varta_scrape_error gauge",
                       f'varta_scrape_error{{reason="{reason}"}} 1']
         for name, text, value in values:
@@ -219,7 +246,15 @@ def main():
     pin = args.cert_sha256.replace(":", "").lower()
     varta = Varta(args.target, args.username, password, pin)
 
+    def expire(*_):
+        raise Failure("network")
+
+    signal.signal(signal.SIGALRM, expire)
+
     class Handler(BaseHTTPRequestHandler):
+        # A silent local client must not block later scrapes.
+        timeout = 10
+
         def do_GET(self):
             if self.path != "/metrics":
                 self.send_error(404)
