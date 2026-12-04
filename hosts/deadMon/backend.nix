@@ -9,13 +9,10 @@
   pushUser = "alloy";
   nasApi = "https://${vars.homelab.nas.ip}:446/graphql";
   scrutinyApi = "http://${vars.homelab.nas.ip}:8081/api/summary";
-  # The hypervisor's management controller (iRMC): wall power, temperatures,
-  # fans and PSUs over IPMI-over-LAN, as the read-only iRMC user below.
   irmc = vars.homelab.bmc.ip;
   irmcUser = vars.homelab.bmc.username;
   grafanaCred = name: "$__file{/run/credentials/grafana.service/${name}}";
 
-  # One query for everything the dashboards and alerts read from Unraid.
   unraidQuery = builtins.toJSON {
     query = "{ array { state capacity { kilobytes { free used total } } disks { name device status temp size fsSize fsFree fsUsed numErrors type isSpinning } parities { name device status temp size numErrors isSpinning } caches { name device status temp size fsSize fsFree fsUsed numErrors } parityCheckStatus { status progress errors running } } docker { containers { names state autoStart created } } }";
   };
@@ -124,7 +121,6 @@
   });
 
   alloyConfig = ''
-    // deadMon itself, the NAS probes and the NAS APIs, all into Prometheus.
     prometheus.exporter.unix "deadmon" { }
 
     prometheus.exporter.self "alloy" { }
@@ -264,8 +260,10 @@
     }
   '';
 in {
-  # The only way in for pushes: basic auth with the shared push password, then
+  # Pushes come in here, behind basic auth with the shared push password, to
   # Prometheus (remote write, OTLP) or Loki (push API, OTLP logs) on localhost.
+  # The one exception is Talos' unauthenticated log stream on 6050, which the
+  # firewall accepts only from the cluster nodes (config.nix).
   services.nginx = {
     enable = true;
     recommendedProxySettings = true;
@@ -291,7 +289,6 @@ in {
     };
   };
 
-  # nginx wants an htpasswd file; it is derived from the push password at boot.
   systemd.services.deadmon-push-htpasswd = {
     description = "htpasswd for deadMon's push proxy";
     wantedBy = ["nginx.service"];
@@ -411,8 +408,7 @@ in {
   systemd.services.alloy.serviceConfig.AmbientCapabilities = ["CAP_NET_RAW"];
 
   # ipmi_exporter takes the password only inline, so the config is written at
-  # start from the credential. Collectors: sensors (temperatures, fans, PSUs),
-  # DCMI (power draw), BMC and chassis state.
+  # start from the credential.
   systemd.services.ipmi-exporter = {
     description = "Reads the hypervisor's iRMC over IPMI for Prometheus";
     wantedBy = ["multi-user.target"];
@@ -423,8 +419,8 @@ in {
       # the first 20 of a longer one, and freeipmi refuses anything longer.
       pass="$(< "$CREDENTIALS_DIRECTORY/irmc-password")"
       pass="''${pass:0:20}"
-      ${lib.getExe pkgs.jq} -n --arg user ${irmcUser} --arg pass "$pass" '{modules: {irmc: {
-        user: $user, pass: $pass, driver: "LAN_2_0", privilege: "user", timeout: 5000,
+      printf '%s' "$pass" | ${lib.getExe pkgs.jq} -Rs --arg user ${irmcUser} '{modules: {irmc: {
+        user: $user, pass: ., driver: "LAN_2_0", privilege: "user", timeout: 5000,
         collectors: ["bmc", "ipmi", "dcmi", "chassis"]}}}' > "$RUNTIME_DIRECTORY/config.yml"
       exec ${lib.getExe pkgs.prometheus-ipmi-exporter} \
         --config.file="$RUNTIME_DIRECTORY/config.yml" \
@@ -455,7 +451,6 @@ in {
     };
   };
 
-  # The VARTA battery's web UI (cgi/data, cgi/error) behind its login.
   systemd.services.varta-exporter = {
     description = "Reads the VARTA battery's web data for Prometheus";
     wantedBy = ["multi-user.target"];
@@ -515,8 +510,21 @@ in {
       ];
     };
   };
-  systemd.services.grafana.serviceConfig.LoadCredential = [
-    "admin-password:/run/secrets/grafana-admin-password"
-    "secret-key:/run/secrets/grafana-secret-key"
-  ];
+  systemd.services.grafana.serviceConfig = {
+    LoadCredential = [
+      "admin-password:/run/secrets/grafana-admin-password"
+      "secret-key:/run/secrets/grafana-secret-key"
+    ];
+    # admin_password only seeds a new database, so later rotations are applied here.
+    ExecStartPre = let
+      grafana = config.services.grafana.package;
+      # The module keeps its config.ini private; it is the last word of its ExecStart.
+      serverConfig = lib.last (lib.splitString " " config.systemd.services.grafana.serviceConfig.ExecStart);
+    in [
+      (pkgs.writeShellScript "grafana-reset-admin-password" ''
+        exec ${lib.getExe grafana} cli --homepath ${grafana}/share/grafana --config ${serverConfig} \
+          admin reset-admin-password --password-from-stdin < "$CREDENTIALS_DIRECTORY/admin-password"
+      '')
+    ];
+  };
 }

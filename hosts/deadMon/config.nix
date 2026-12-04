@@ -1,4 +1,5 @@
 {
+  lib,
   vars,
   outputs,
   modulesPath,
@@ -40,9 +41,19 @@ in {
       allowedTCPPorts = [
         22
         3000
-        6050
         8080
       ];
+      # Talos can't authenticate its log stream on 6050, so only the cluster nodes may reach it.
+      extraCommands = let
+        octet = "(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])";
+      in
+        lib.concatMapStrings (node:
+          # A rule iptables rejects aborts the firewall script before INPUT is hooked up.
+            assert lib.assertMsg (builtins.match "${octet}(\\.${octet}){3}(/(3[0-2]|[12]?[0-9]))?" node != null)
+            "vars.homelab.clusterNodeIps: every entry must be an IPv4 address or CIDR"; ''
+              iptables -A nixos-fw -p tcp --dport 6050 -s ${node} -j nixos-fw-accept
+            '')
+        vars.homelab.clusterNodeIps;
     };
   };
 
@@ -60,8 +71,9 @@ in {
   users.users.root.openssh.authorizedKeys.keys = [vars.ownerSshKey];
 
   # The units read their secrets once (LoadCredential) at start, so they are
-  # restarted when a secret appears or changes. The htpasswd oneshot otherwise
-  # stays dead after a first boot without the age key.
+  # restarted when a secret appears or changes (Grafana re-applies its admin
+  # password on start). The htpasswd oneshot otherwise stays dead after a first
+  # boot without the age key.
   sops.secrets = let
     for = unit: secret // {restartUnits = ["${unit}.service"];};
   in {
