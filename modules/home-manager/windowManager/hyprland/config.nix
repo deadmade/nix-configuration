@@ -12,6 +12,8 @@
           kb_layout = "de";
           follow_mouse = 1;
           sensitivity = 0;
+          focus_on_close = 2;
+          follow_mouse_shrink = 8;
           touchpad = {
             natural_scroll = true;
           };
@@ -24,19 +26,6 @@
           border_size = 2;
 
           gaps_workspaces = 24;
-        };
-
-        group = {
-          groupbar = {
-            gradients = true;
-            gradient_rounding = 12;
-            gradient_rounding_power = 2.4;
-            gradient_round_only_edges = false;
-            height = 18;
-            indicator_height = 3;
-            font_weight_active = 600;
-            blur = true;
-          };
         };
 
         misc = {
@@ -508,7 +497,6 @@
       hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }), { description = "Toggle floating" })
       hl.bind(mainMod .. " + P", hl.dsp.window.pseudo(), { description = "Toggle pseudotile" })
       hl.bind(mainMod .. " + T", hl.dsp.layout("togglesplit"), { description = "Toggle split direction" })
-      hl.bind(mainMod .. " + G", hl.dsp.group.toggle(), { description = "Toggle group" })
       hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), { description = "Fullscreen" })
       hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "maximized" }), { description = "Maximise" })
       hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pin(), { description = "Pin window" })

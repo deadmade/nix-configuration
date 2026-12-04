@@ -2,6 +2,7 @@
   pkgs,
   outputs,
   inputs,
+  vars,
   ...
 }: {
   imports = [
@@ -42,7 +43,7 @@
   services.xserver.enable = false;
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
-  boot.kernelModules = ["evdi" "wacom"];
+  boot.kernelModules = ["wacom"];
 
   hardware.enableRedistributableFirmware = true;
   hardware.cpu.amd.updateMicrocode = true;
@@ -51,8 +52,6 @@
   services.power-profiles-daemon.enable = true;
 
   services.libinput.enable = true;
-  services.libinput.touchpad.tapping = true;
-  services.libinput.touchpad.clickMethod = "clickfinger";
 
   environment.systemPackages = with pkgs; [
     tuigreet
@@ -71,10 +70,13 @@
   services.openssh = {
     enable = true;
     settings = {
-      PasswordAuthentication = true;
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
       PermitRootLogin = "no";
     };
   };
+
+  users.users.${vars.username}.openssh.authorizedKeys.keys = [vars.ownerSshKey];
 
   services.greetd = {
     enable = true;

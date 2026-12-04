@@ -36,9 +36,9 @@ mpvpaper needs `mpvpaper`, `mpv`, `socat`, and **`ffmpeg-headless`** (undeclared
 
 Do not import Noctalia's NixOS module for `recommendedServices`. It would define a second systemd user service for the shell. Enable `upower` and `power-profiles-daemon` on the host instead.
 
-Lockscreen widgets must be a fixed point of Noctalia's `normalizeSnapshot` or `~/.local/state/noctalia/settings.toml` shadows this config on every start: a `login_box` for every output, explicit `placement_width`/`height`, `login_box.box_height = 70` (compact). Never open the lockscreen widgets editor. Do not put `button` widgets on the lock screen — they receive pointer events while locked. `idle.behavior.<name>` tables replace the builtin entry; always set `action` explicitly. Do not set `behavior_order` in the module (lists concatenate with the host).
+Lockscreen widgets must be a fixed point of Noctalia's `normalizeSnapshot` or `~/.local/state/noctalia/settings.toml` shadows this config on every start: a `login_box` for every output, explicit `placement_width`/`height`, `login_box.box_height = 70` (compact). Never open the lockscreen widgets editor. Do not put `button` widgets on the lock screen — they receive pointer events while locked. `idle.behavior.<name>` tables replace the builtin entry; always set `action` explicitly. Do not set `behavior_order` in the module (lists concatenate with the host). A module cannot read `config.programs.noctalia.settings.*` while it also defines into it (infinite recursion), so deadConvertible repeats the DP-3 lock widgets for eDP-1 as literals in its `home.nix`.
 
-Idle `screen-off` is disabled. Noctalia runs `hl.dsp.dpms({action="off"})`; on deadPc (NVIDIA proprietary, three monitors, session locked) Hyprland 0.57 died 1–3s later on 2026-10-31, 11-01 and 11-06, taking the portal, pipewire, mpvpaper and librewolf with it. Lock still runs at 900s; monitors handle their own power-save.
+Idle `screen-off` is disabled in the shared module (deadConvertible turns it back on). Noctalia runs `hl.dsp.dpms({action="off"})`; on deadPc (NVIDIA proprietary, three monitors, session locked) Hyprland 0.57 died 1–3s later on 2026-10-31, 11-01 and 11-06, taking the portal, pipewire, mpvpaper and librewolf with it. On deadPc, lock still runs at 900s and monitors handle their own power-save.
 
 RSS feeds: use `https://tldr.tech/api/rss/dev`, not `/webdev` (308, and noctalia.http does not follow redirects).
 
@@ -52,11 +52,11 @@ Files: `modules/home-manager/windowManager/hyprland/{default,config}.nix`, `flak
 
 hyprsplit is a Lua library (`flake = false`). The C++ plugin is deprecated and does not build against Hyprland ≥0.55. `~/.config/hypr/hyprsplit/init.lua` is copied from the input; Hyprland adds that dir to Lua `package.path`.
 
-`extraConfig` **must** contain the literal substring `require("noctalia")` so Noctalia's hyprland `apply.sh` greps it and no-ops (it cannot append to a store symlink). Do not rewrite as `pcall(require, "noctalia")`. Numbered `-- N. Title` comments in `extraConfig` are parsed by the keybind cheatsheet; keep that exact form. Hyprland keysyms are case-insensitive and fire every match — do not bind `SUPER+L` alongside `SUPER+l`.
+`extraConfig` **must** contain the literal substring `require("noctalia")` so Noctalia's hyprland `apply.sh` greps it and no-ops (it cannot append to a store symlink). Do not rewrite as `pcall(require, "noctalia")`. Numbered `-- N. Title` comments in `extraConfig` are parsed by the keybind cheatsheet; keep that exact form. A host's binds go under their own numbered heading (otherwise they fall under the shared block's last one) and need descriptions distinct from the shared ones, since the cheatsheet maps a description to one category. Hyprland keysyms are case-insensitive and fire every match — do not bind `SUPER+L` alongside `SUPER+l`.
 
 File manager is yazi in the terminal (thunar was never installed). Nautilus stays on SHIFT+E. `dim_inactive` stays off on a three-monitor desktop. Spring `speed` on animation leaves is dead config — retime by changing mass/stiffness/damping. Layer rules are required for bar/panel blur; do not blur `noctalia-wallpaper`.
 
-hypr-dynamic-cursors builds against this Hyprland and still throws in `PLUGIN_INIT`. hyprexpo/hyprtrails/hyprwinwrap were deleted upstream; hyprspace 404s from the cache. No workspace overview on 0.56.2.
+hypr-dynamic-cursors builds against this Hyprland and still throws in `PLUGIN_INIT`. hyprexpo/hyprtrails/hyprwinwrap were deleted upstream; hyprspace 404s from the cache. No workspace overview on 0.56.2. `Hyprland --verify-config` segfaulted (exit 139) on deadPc for deadConvertible's config with and without a change (2026-12-04), so it proved nothing; eval the generated `hypr/hyprland.lua` instead.
 
 nm-applet is off (Noctalia's network widget). blueman and solaar stay — they provide pairing UIs Noctalia does not.
 
@@ -148,7 +148,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 ## Hosts
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
-- **deadConvertible** — overrides idle `lock-and-suspend` on; do not set `behavior_order` in the shared module.
+- **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. wayvnc's port 5900 is open on `tailscale0` only.
 - **deadPi** — see DeadPi. `enableHome = false`.
 - **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
 
@@ -176,7 +176,7 @@ The boundary is CLAUDE.md's "Private data" rule: private values, secrets and hom
 - After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, test the local commit with `--override-input nix-private git+file:///home/deadmade/projects/nix-private` on `nix eval` or `nix build`, which leave `flake.lock` alone; `nix flake lock --override-input` would write that `file://` URL into the lock and break every other machine once committed.
 - deadMon's rules and dashboards follow the same loop: edit in nix-private's `deadMon/`, commit, push, then `nix flake update nix-private` here; while iterating, build deadMon with `--override-input` as above.
 - A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
-- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3 and deadMon. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
+- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3, deadMon and deadConvertible. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
 
 Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi and deadMon). Recipients per file are in nix-private's `.sops.yaml`: the operator key (also the recovery key, backed up offline) plus one key per host.
 
