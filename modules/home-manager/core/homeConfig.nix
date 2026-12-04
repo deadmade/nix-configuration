@@ -3,8 +3,6 @@
   home.homeDirectory = "/home/deadmade";
   home.stateVersion = "24.11";
 
-  home.sessionVariables.NIXOS_OZONE_WL = "1";
-
   programs.home-manager.enable = true;
 
   programs.zoxide = {
@@ -21,7 +19,7 @@
     package = pkgs.unstable.superfile;
     settings = {
       metadata = true;
-      zoxide = true;
+      zoxide_support = true;
     };
   };
 

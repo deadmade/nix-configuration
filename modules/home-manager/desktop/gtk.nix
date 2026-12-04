@@ -23,6 +23,4 @@
 
     gtk4.theme = null;
   };
-
-  home.sessionVariables.GTK_THEME = "adw-gtk3-dark";
 }

@@ -97,11 +97,11 @@ Picked: all recommendations (owner: "yes to all").
 Picked: all recommendations (owner: "yes to all :)").
 
 - Q10 deadConvertible address: reopened, then void (deadConvertible left out of the run).
-- Q11 deadPi's pending sops deploy (last run) done in this run, with its post-deploy checklist. Q12 deadConvertible switched from deadPc with `nixos-rebuild --target-host … --sudo`, sudo password via private prompt, dry activation first. Q13 deadPc: `nh os boot .`, owner reboots, run waits. Q14 order deadT3 → deadPi → deadConvertible → deadPc, fingerprint check and stop point after each. Q15 nix-private local commits pushed by the owner; two public commits (hosts + host keys; personal keys + copy service).
+- Q11 deadPi's pending sops deploy (last run) done in this run, with its post-deploy checklist. Q13 deadPc: `nh os boot .`, owner reboots, run waits. Q14 order deadT3 → deadPi → deadConvertible → deadPc, fingerprint check and stop point after each. Q15 nix-private local commits pushed by the owner; two public commits (hosts + host keys; personal keys + copy service).
 
 ### deadConvertible (2026-12-01)
 
-Picked: left out of this run entirely ("lets ignore it for now"). Agent's reading: no extraction, age key, recipient, wiring or switch; Q2, Q10 and Q12 void. Personal-key recipients are operator + deadPc. Re-adding it later is in the spec's Non-goals and the README.
+Picked: left out of this run entirely ("lets ignore it for now"). Agent's reading: no extraction, age key, recipient, wiring or switch; Q2 and Q10 void. Personal-key recipients are operator + deadPc. Re-adding it later is in the spec's Non-goals and the README.
 
 - All options: host identity is kept only by importing the current `/etc/ssh` keys; the GitHub fetch key and each host's age key stay a manual bootstrap.
 

@@ -1,4 +1,8 @@
-{pkgs, ...}: {
+{
+  config,
+  pkgs,
+  ...
+}: {
   environment.systemPackages = with pkgs; [
     logiops
   ];
@@ -15,10 +19,13 @@
     after = ["multi-user.target"];
     wantedBy = ["graphical.target"];
     wants = ["multi-user.target"];
+    restartTriggers = [config.environment.etc."logid.cfg".source];
     serviceConfig = {
       Type = "simple";
       ExecStart = "${pkgs.logiops}/bin/logid -v -c /etc/logid.cfg";
       User = "root";
+      Restart = "on-failure";
+      RestartSec = 1;
     };
   };
 

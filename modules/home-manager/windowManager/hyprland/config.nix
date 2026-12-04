@@ -32,7 +32,6 @@
           disable_hyprland_logo = true;
           always_follow_on_dnd = true;
           animate_manual_resizes = false;
-          enable_swallow = true;
           focus_on_activate = true;
           middle_click_paste = false;
         };
@@ -449,20 +448,22 @@
       local hs = require("hyprsplit")
       hs.config({ num_workspaces = 10 })
 
-      local autostartSub
-      autostartSub = hl.on("layer.opened", function(data)
-        local ns = data and (data.namespace or data.nameSpace)
-        if ns ~= "noctalia-bar-default" then return end
-        if autostartSub then autostartSub:remove() end
-        hl.exec_cmd(browser)
-      end)
-
-      hl.timer(function()
-        if autostartSub and autostartSub:is_active() then
-          autostartSub:remove()
+      hl.on("hyprland.start", function()
+        local autostartSub
+        autostartSub = hl.on("layer.opened", function(data)
+          local ns = data and (data.namespace or data.nameSpace)
+          if ns ~= "noctalia-bar-default" then return end
+          if autostartSub then autostartSub:remove() end
           hl.exec_cmd(browser)
-        end
-      end, { timeout = 15000, type = "oneshot" })
+        end)
+
+        hl.timer(function()
+          if autostartSub and autostartSub:is_active() then
+            autostartSub:remove()
+            hl.exec_cmd(browser)
+          end
+        end, { timeout = 15000, type = "oneshot" })
+      end)
 
       -- 1. Applications
       hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Open terminal" })
@@ -510,7 +511,7 @@
       hl.bind(mainMod .. " + CTRL + S",  hl.dsp.window.move({ workspace = "special:magic" }), { description = "Move window to scratchpad" })
 
       -- 8. Resize submap
-      hl.define_submap("resize", "reset", function()
+      hl.define_submap("resize", function()
         hl.bind("h",      hl.dsp.window.resize({ x = -40, y = 0,   relative = true }), { repeating = true, description = "Shrink horizontally" })
         hl.bind("l",      hl.dsp.window.resize({ x = 40,  y = 0,   relative = true }), { repeating = true, description = "Grow horizontally" })
         hl.bind("k",      hl.dsp.window.resize({ x = 0,   y = -40, relative = true }), { repeating = true, description = "Shrink vertically" })
