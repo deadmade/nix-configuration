@@ -45,18 +45,19 @@ in {
       route = {
         receiver = "matrix";
         group_by = ["alertname"];
+        # repeat_interval is checked on the 5m group_interval tick and 5m misses it by milliseconds, so 4m beats every 5m.
         routes = [
           {
             matchers = [''alertname="Watchdog"''];
             receiver = "healthchecks-url";
             group_wait = "0s";
-            repeat_interval = "5m";
+            repeat_interval = "4m";
           }
           {
             matchers = [''alertname="ClusterAlive"''];
             receiver = "healthchecks-cluster-url";
             group_wait = "0s";
-            repeat_interval = "5m";
+            repeat_interval = "4m";
           }
         ];
       };
