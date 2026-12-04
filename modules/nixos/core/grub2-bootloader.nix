@@ -6,7 +6,6 @@
       enable = true;
       devices = ["nodev"];
       efiSupport = true;
-      fontSize = 48;
       useOSProber = true;
       extraEntries = ''
         menuentry "Reboot" --class restart {

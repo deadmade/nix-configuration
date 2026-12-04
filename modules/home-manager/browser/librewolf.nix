@@ -21,7 +21,6 @@ in {
 
     policies = {
       AppAutoUpdate = false;
-      Bookmarks = false;
       DisableFirefoxAccounts = false;
       DisableFirefoxStudies = true;
       DisablePocket = true;
@@ -36,7 +35,6 @@ in {
         Cryptomining = true;
         Fingerprinting = true;
       };
-      InstallAddonsPermission = "Allow";
       OfferToSaveLogins = false;
 
       "3rdparty".Extensions."uBlock0@raymondhill.net" = {
