@@ -21,7 +21,7 @@
     package = pkgs.unstable.superfile;
     settings = {
       metadata = true;
-      zoxide = true;
+      zoxide_support = true;
     };
   };
 
