@@ -133,7 +133,7 @@ Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, de
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
-T3 Code does not use that wrapper: its package puts the unwrapped `llm-agents` `claude-code` on its own PATH, and the native-installed `~/.local/bin/claude` (self-updating) is found first anyway. So `nodejs` is added to `t3code`'s `providerPackages` instead, which reaches every agent T3 Code spawns regardless of which `claude` binary runs, without a global node.
+T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included. A native install (`claude install`, `~/.local/bin/claude`) would shadow it, because `~/.local/bin` comes first on that PATH (`modules/home-manager/core/homeConfig.nix`); do not keep one.
 
 ## Ebook2audiobook
 
