@@ -131,13 +131,13 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 
 ## Claude-code
 
-Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`, `modules/home-manager/core/aliases.nix`
+Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
-`home.sessionPath` puts `~/.local/bin` first, where the native installer keeps a self-updating `claude` with no node, so on PATH the native binary wins. Interactive zsh reaches the wrapper through the `claude` alias in `aliases.nix`; a script that runs `claude` by name still gets the native one. Dropping `~/.local/bin` from `sessionPath` would also drop whatever else is installed there; the alias is the narrower fix.
+`home.sessionPath` puts `~/.local/bin` first, where the native installer (`claude install`) keeps a self-updating `claude` with no node, so a native binary shadows the wrapper for shells, scripts and T3 Code alike. Do not keep one; there is no alias to step around it, so `which claude` shows a stray copy instead of hiding it. Dropping `~/.local/bin` from `sessionPath` would also drop whatever else is installed there.
 
-T3 Code does not use that wrapper: its package puts the unwrapped `llm-agents` `claude-code` on its own PATH, and the native-installed `~/.local/bin/claude` (self-updating) is found first anyway. So `nodejs` is added to `t3code`'s `providerPackages` instead, which reaches every agent T3 Code spawns regardless of which `claude` binary runs, without a global node.
+T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included, as long as no native install shadows it.
 
 ## Session environment
 
