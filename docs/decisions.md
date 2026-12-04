@@ -4,7 +4,7 @@ Durable why for settings that look optional, wrong, or tempting to "fix". File p
 
 ## Desktop
 
-Files: `flake/lib/theme.nix`, `modules/nixos/desktop/stylix.nix`, `modules/home-manager/core/stylix.nix`, `modules/home-manager/desktop/{gtk,qt}.nix`, `modules/home-manager/windowManager/hyprland/noctalia.nix`
+Files: `flake/lib/theme.nix`, `modules/nixos/desktop/stylix.nix`, `modules/home-manager/core/stylix.nix`, `modules/home-manager/desktop/{gtk,qt}.nix`, `modules/nixos/desktop/base.nix`, `modules/home-manager/windowManager/hyprland/noctalia.nix`
 
 Noctalia owns the desktop background and the runtime palette (`theme.source = "wallpaper"`, `wallpaper_scheme = "vibrant"`). Mode is `dark`, not `auto` — auto would rewrite templated app configs twice a day.
 
@@ -12,7 +12,7 @@ Stylix `image` is **not** the wallpaper. mpvpaper draws a video. The image is st
 
 `base16Scheme` is Catppuccin Mocha, for the handful of apps Noctalia cannot template. Wallpaper-derived base16 was tried: Stylix assigns dominant colours without regard to slot meaning, so git diff +/- and error/success text collapse. Fonts and cursor stay Stylix's job. Both NixOS and Home Manager stylix modules import `flake/lib/theme.nix` so they cannot drift. Do not wrap the NixOS stylix attrset in a blanket `lib.mkDefault` — a host setting `stylix.<anything>` would then replace the whole set.
 
-Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
+Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). `GTK_THEME` in `modules/nixos/desktop/base.nix` repeats the name for the whole session (`#session-environment`) and overrides `settings.ini`, so change both together. Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
 
 Enabled Noctalia builtin templates: hyprland, gtk3, gtk4, qt, ghostty, btop. Community: zed, tmux, fzf, bat, discord. Not neovim (external nvim flake never loads the generated file), not vscode (extension not installed). Discord needs the "noctalia" theme ticked once in Vesktop.
 
@@ -36,9 +36,9 @@ mpvpaper needs `mpvpaper`, `mpv`, `socat`, and **`ffmpeg-headless`** (undeclared
 
 Do not import Noctalia's NixOS module for `recommendedServices`. It would define a second systemd user service for the shell. Enable `upower` and `power-profiles-daemon` on the host instead.
 
-Lockscreen widgets must be a fixed point of Noctalia's `normalizeSnapshot` or `~/.local/state/noctalia/settings.toml` shadows this config on every start: a `login_box` for every output, explicit `placement_width`/`height`, `login_box.box_height = 70` (compact). Never open the lockscreen widgets editor. Do not put `button` widgets on the lock screen — they receive pointer events while locked. `idle.behavior.<name>` tables replace the builtin entry; always set `action` explicitly. Do not set `behavior_order` in the module (lists concatenate with the host).
+Lockscreen widgets must be a fixed point of Noctalia's `normalizeSnapshot` or `~/.local/state/noctalia/settings.toml` shadows this config on every start: a `login_box` for every output, explicit `placement_width`/`height`, `login_box.box_height = 70` (compact). Never open the lockscreen widgets editor. Do not put `button` widgets on the lock screen — they receive pointer events while locked. `idle.behavior.<name>` tables replace the builtin entry; always set `action` explicitly. Do not set `behavior_order` in the module (lists concatenate with the host). A module cannot read `config.programs.noctalia.settings.*` while it also defines into it (infinite recursion), so deadConvertible repeats the DP-3 lock widgets for eDP-1 as literals in its `home.nix`.
 
-Idle `screen-off` is disabled. Noctalia runs `hl.dsp.dpms({action="off"})`; on deadPc (NVIDIA proprietary, three monitors, session locked) Hyprland 0.57 died 1–3s later on 2026-10-31, 11-01 and 11-06, taking the portal, pipewire, mpvpaper and librewolf with it. Lock still runs at 900s; monitors handle their own power-save.
+Idle `screen-off` is disabled in the shared module (deadConvertible turns it back on). Noctalia runs `hl.dsp.dpms({action="off"})`; on deadPc (NVIDIA proprietary, three monitors, session locked) Hyprland 0.57 died 1–3s later on 2026-10-31, 11-01 and 11-06, taking the portal, pipewire, mpvpaper and librewolf with it. On deadPc, lock still runs at 900s and monitors handle their own power-save.
 
 RSS feeds: use `https://tldr.tech/api/rss/dev`, not `/webdev` (308, and noctalia.http does not follow redirects).
 
@@ -52,11 +52,11 @@ Files: `modules/home-manager/windowManager/hyprland/{default,config}.nix`, `flak
 
 hyprsplit is a Lua library (`flake = false`). The C++ plugin is deprecated and does not build against Hyprland ≥0.55. `~/.config/hypr/hyprsplit/init.lua` is copied from the input; Hyprland adds that dir to Lua `package.path`.
 
-`extraConfig` **must** contain the literal substring `require("noctalia")` so Noctalia's hyprland `apply.sh` greps it and no-ops (it cannot append to a store symlink). Do not rewrite as `pcall(require, "noctalia")`. Numbered `-- N. Title` comments in `extraConfig` are parsed by the keybind cheatsheet; keep that exact form. Hyprland keysyms are case-insensitive and fire every match — do not bind `SUPER+L` alongside `SUPER+l`.
+`extraConfig` **must** contain the literal substring `require("noctalia")` so Noctalia's hyprland `apply.sh` greps it and no-ops (it cannot append to a store symlink). Do not rewrite as `pcall(require, "noctalia")`. Numbered `-- N. Title` comments in `extraConfig` are parsed by the keybind cheatsheet; keep that exact form. A host's binds go under their own numbered heading (otherwise they fall under the shared block's last one) and need descriptions distinct from the shared ones, since the cheatsheet maps a description to one category. Hyprland keysyms are case-insensitive and fire every match — do not bind `SUPER+L` alongside `SUPER+l`.
 
 File manager is yazi in the terminal (thunar was never installed). Nautilus stays on SHIFT+E. `dim_inactive` stays off on a three-monitor desktop. Spring `speed` on animation leaves is dead config — retime by changing mass/stiffness/damping. Layer rules are required for bar/panel blur; do not blur `noctalia-wallpaper`.
 
-hypr-dynamic-cursors builds against this Hyprland and still throws in `PLUGIN_INIT`. hyprexpo/hyprtrails/hyprwinwrap were deleted upstream; hyprspace 404s from the cache. No workspace overview on 0.56.2.
+hypr-dynamic-cursors builds against this Hyprland and still throws in `PLUGIN_INIT`. hyprexpo/hyprtrails/hyprwinwrap were deleted upstream; hyprspace 404s from the cache. No workspace overview on 0.56.2. `Hyprland --verify-config` segfaulted (exit 139) on deadPc for deadConvertible's config with and without a change (2026-12-04), so it proved nothing; eval the generated `hypr/hyprland.lua` instead.
 
 nm-applet is off (Noctalia's network widget). blueman and solaar stay — they provide pairing UIs Noctalia does not.
 
@@ -119,6 +119,8 @@ LibreWolf's `mozilla.cfg` sets some prefs with `pref()` (e.g. `devtools.debugger
 
 Tabs stay horizontal; vertical tabs and Sidebery were tried and dropped. uBlock filter lists are set via `policies."3rdparty"` `toOverwrite.filterLists` (IDs from uBO `assets/assets.json`); it replaces the whole list, so toggling lists in the uBO UI does not survive — add them in Nix. Cookie-notice lists replace Consent-O-Matic, `adguard-spyware-url` replaces Skip Redirect. Heavy overlapping lists (AdGuard Ads, Dan Pollock, uBO Experimental, AdGuard annoyances) are left out on purpose. Admin `userSettings` are `[name, "string"]` pairs and only accept keys in uBO's `userSettingsDefault`. `userChrome`/`userContent` colours come from `config.lib.stylix.colors` (Stylix's librewolf target only sets font prefs). Websites are forced to the Stylix monospace font (`browser.display.use_document_fonts = 0`); `layout.css.font-visibility.resistFingerprinting = 3` is needed or RFP hides the user-installed font from pages. Icon fonts on some sites break as a result. Generic `sans-serif`/`serif` are `mkForce`d to the monospace too, overriding Stylix, since most sites fall back to those. Letterboxing is off.
 
+Policies are checked against Firefox's `modules/policies/policies-schema.json` (inside `browser/omni.ja`); one with the wrong type (`Bookmarks = false`, `InstallAddonsPermission = "Allow"`) is dropped with only an `about:policies` error, so check the type there before adding one.
+
 `privacy.clearOnShutdown_v2.cookiesAndStorage = true` (LibreWolf's default). With it off, ~100 persisted service-worker registrations accumulated and librewolf 159 segfaulted repeatedly in `ServiceWorkerManager::StartControllingClient`. Logins do not survive a restart; add cookie exceptions for sites that must stay signed in.
 
 ## Ai-usagebar
@@ -129,17 +131,28 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 
 ## Claude-code
 
-Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`
+Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`, `modules/home-manager/core/aliases.nix`
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
-T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included. A native install (`claude install`, `~/.local/bin/claude`) would shadow it, because `~/.local/bin` comes first on that PATH (`modules/home-manager/core/homeConfig.nix`); do not keep one.
+`home.sessionPath` puts `~/.local/bin` first, where the native installer (`claude install`) keeps a self-updating `claude` with no node, so on PATH a native binary wins. Do not keep one. Interactive zsh reaches the wrapper through the `claude` alias in `aliases.nix` regardless; a script that runs `claude` by name gets whatever PATH finds. Dropping `~/.local/bin` from `sessionPath` would also drop whatever else is installed there; the alias is the narrower fix.
 
-## Ebook2audiobook
+T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included, as long as no native install shadows it.
 
-Files: `pkgs/ebook2audiobook/default.nix`, `hosts/deadPc/config.nix`
+## Session environment
 
-Not in nixpkgs; the torch + Coqui stack is not worth packaging for occasional use. The wrapper runs the upstream CUDA image one-shot (`podman run --rm --headless`) on deadPc, writing to `$PWD` and caching models in `~/.cache/ebook2audiobook`. GPU access needs `hardware.nvidia-container-toolkit` (CDI `nvidia.com/gpu=all`). Bump the pinned image tag from Docker Hub `athomasson2/ebook2audiobook` (`vX-cu130`). Trailing args override the defaults (argparse: last wins), e.g. `--language deu`.
+Files: `modules/nixos/desktop/base.nix`, `modules/nixos/virtualization/podman.nix`, `modules/home-manager/core/homeConfig.nix`
+
+greetd starts Hyprland from `sh -c` after sourcing `/etc/profile` (there is no `~/.profile`). The systemd user manager (Noctalia, portals, T3 Code, every app Noctalia launches) takes its environment from pam_env and `environment.d`. Neither reads Home Manager's `hm-session-vars.sh`, which only zsh sources. So:
+
+- `environment.sessionVariables` → `/etc/pam/environment` and `/etc/set-environment`: the whole session and the user manager. Literal values only: NixOS rewrites just `$HOME`/`$USER` for pam_env, which passes any other `$VAR` through unexpanded. `NIXOS_OZONE_WL` and `GTK_THEME` live here.
+- `environment.variables` → `/etc/set-environment` only: shells and Hyprland, not the user manager.
+- `environment.etc."environment.d/<n>.conf"` → the user manager; `${VAR}` expands from the manager's own environment.
+- Home Manager `home.sessionVariables` / `home.sessionPath` → zsh only; fine for shell-only values such as `FJ_FALLBACK_HOST`.
+
+`DOCKER_HOST` needs `$XDG_RUNTIME_DIR`, so it is `environment.variables` plus `environment.d/50-podman.conf`, never `sessionVariables`. Braces do not rescue the pam route: pam_env runs before pam_systemd sets `XDG_RUNTIME_DIR`, so it would expand to empty. `docs/features/session-environment/findings.sh` checks all three by eval.
+
+A changed session variable reaches a running session only after the next login: Hyprland carries `__NIXOS_SET_ENVIRONMENT_DONE=1`, so new terminals skip `set-environment`.
 
 ## NixSecAuditor
 
@@ -148,7 +161,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 ## Hosts
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
-- **deadConvertible** — overrides idle `lock-and-suspend` on; do not set `behavior_order` in the shared module.
+- **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. wayvnc's port 5900 is open on `tailscale0` only.
 - **deadPi** — see DeadPi. `enableHome = false`.
 - **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
 
@@ -176,7 +189,7 @@ The boundary is CLAUDE.md's "Private data" rule: private values, secrets and hom
 - After a nix-private commit: push, then `nix flake update nix-private` here. Before pushing, test the local commit with `--override-input nix-private git+file:///home/deadmade/projects/nix-private` on `nix eval` or `nix build`, which leave `flake.lock` alone; `nix flake lock --override-input` would write that `file://` URL into the lock and break every other machine once committed.
 - deadMon's rules and dashboards follow the same loop: edit in nix-private's `deadMon/`, commit, push, then `nix flake update nix-private` here; while iterating, build deadMon with `--override-input` as above.
 - A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
-- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3 and deadMon. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
+- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3, deadMon and deadConvertible. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
 
 Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi and deadMon). Recipients per file are in nix-private's `.sops.yaml`: the operator key (also the recovery key, backed up offline) plus one key per host.
 
