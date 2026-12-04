@@ -119,6 +119,8 @@ LibreWolf's `mozilla.cfg` sets some prefs with `pref()` (e.g. `devtools.debugger
 
 Tabs stay horizontal; vertical tabs and Sidebery were tried and dropped. uBlock filter lists are set via `policies."3rdparty"` `toOverwrite.filterLists` (IDs from uBO `assets/assets.json`); it replaces the whole list, so toggling lists in the uBO UI does not survive — add them in Nix. Cookie-notice lists replace Consent-O-Matic, `adguard-spyware-url` replaces Skip Redirect. Heavy overlapping lists (AdGuard Ads, Dan Pollock, uBO Experimental, AdGuard annoyances) are left out on purpose. Admin `userSettings` are `[name, "string"]` pairs and only accept keys in uBO's `userSettingsDefault`. `userChrome`/`userContent` colours come from `config.lib.stylix.colors` (Stylix's librewolf target only sets font prefs). Websites are forced to the Stylix monospace font (`browser.display.use_document_fonts = 0`); `layout.css.font-visibility.resistFingerprinting = 3` is needed or RFP hides the user-installed font from pages. Icon fonts on some sites break as a result. Generic `sans-serif`/`serif` are `mkForce`d to the monospace too, overriding Stylix, since most sites fall back to those. Letterboxing is off.
 
+Policies are checked against Firefox's `modules/policies/policies-schema.json` (inside `browser/omni.ja`); one with the wrong type (`Bookmarks = false`, `InstallAddonsPermission = "Allow"`) is dropped with only an `about:policies` error, so check the type there before adding one.
+
 `privacy.clearOnShutdown_v2.cookiesAndStorage = true` (LibreWolf's default). With it off, ~100 persisted service-worker registrations accumulated and librewolf 159 segfaulted repeatedly in `ServiceWorkerManager::StartControllingClient`. Logins do not survive a restart; add cookie exceptions for sites that must stay signed in.
 
 ## Ai-usagebar
@@ -134,12 +136,6 @@ Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, de
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
 T3 Code does not use that wrapper: its package puts the unwrapped `llm-agents` `claude-code` on its own PATH, and the native-installed `~/.local/bin/claude` (self-updating) is found first anyway. So `nodejs` is added to `t3code`'s `providerPackages` instead, which reaches every agent T3 Code spawns regardless of which `claude` binary runs, without a global node.
-
-## Ebook2audiobook
-
-Files: `pkgs/ebook2audiobook/default.nix`, `hosts/deadPc/config.nix`
-
-Not in nixpkgs; the torch + Coqui stack is not worth packaging for occasional use. The wrapper runs the upstream CUDA image one-shot (`podman run --rm --headless`) on deadPc, writing to `$PWD` and caching models in `~/.cache/ebook2audiobook`. GPU access needs `hardware.nvidia-container-toolkit` (CDI `nvidia.com/gpu=all`). Bump the pinned image tag from Docker Hub `athomasson2/ebook2audiobook` (`vX-cu130`). Trailing args override the defaults (argparse: last wins), e.g. `--language deu`.
 
 ## NixSecAuditor
 
