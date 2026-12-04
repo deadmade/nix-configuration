@@ -97,6 +97,16 @@ Mainline `linuxPackages_6_12` instead of nixos-hardware's raspberrypi fork. The 
 
 `activationTimeout = 1200` — an SD-card release upgrade can exceed deploy-rs defaults and trigger a spurious rollback.
 
+`useSdImage` (`hosts/hosts.nix`) imports nixpkgs' `sd-card/sd-image-aarch64.nix`, never the `-installer` variant: deploy-rs activates the same `nixosConfigurations.deadPi` the SD image is built from, so the installer profile (`installation-device.nix`: getty autologin as `nixos`, empty initial root password, passwordless wheel sudo, sshd with root and password login, NetworkManager, docs) would run on the host. deadPi therefore declares its own deploy access: key-only sshd with `AllowUsers = ["admin"]` and `PermitRootLogin = "no"`; an `admin` NOPASSWD sudo rule, since deploy-rs logs in as `admin` and runs `sudo -u root` non-interactively; and `admin` as the only trusted Nix user besides root, for `nix copy`. Without sshd, the sudo rule or `admin`'s trust, deploy is locked out. Networking is dhcpcd (the `networking.useDHCP` default); NetworkManager came only with the installer.
+
+`security.pam.services.login.allowNullPassword = mkForce false`: with `users.mutableUsers = true`, a password an earlier generation set (the installer's empty `initialHashedPassword`) stays in `/etc/shadow`, and NixOS's `login` PAM default accepts an empty one. `mutableUsers = false` would lock root instead, but `emergency.service`'s sulogin then refuses the locked root, leaving no emergency shell.
+
+Data disks: `nofail` on the three XFS disks and on `/storage`, so a missing disk no longer stops boot. `/storage` keeps `x-systemd.requires-mounts-for` on all three (its `depends`), so it never pools empty mountpoints, and `restic-rest-server` has `RequiresMountsFor=/storage`: a `nofail` mount isn't ordered before `local-fs.target`, so rest-server would otherwise start with `/storage` unmounted and write to the SD card. Changing `/storage`'s options on a running host makes `switch` remount it, and mergerfs treats the remount as a new mount stacked on the old one; reboot after such a deploy.
+
+rest-server uses Basic auth from the sops secret `restic-htpasswd` (owner `restic`, restarts rest-server), over plain HTTP. `--prometheus-no-auth` keeps `/metrics` open so Alloy scrapes without credentials; accepted cost: its blob metrics carry `user` and `repo` labels, readable by anyone who reaches the port. A new sops key builds only once nix-private has it: `sops.validateSopsFiles` runs `sops-install-secrets -check-mode=sopsfile`, which fails on a key missing from the file.
+
+`nix.gc` runs weekly with `--delete-older-than 14d`, as on deadMon; the extlinux `configurationLimit` only trims boot entries.
+
 ## Claude-science
 
 File: `pkgs/claude-science/default.nix`
@@ -166,7 +176,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
 - **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. wayvnc's port 5900 is open on `tailscale0` only.
-- **deadPi** — see DeadPi. `enableHome = false`.
+- **deadPi** — see DeadPi. `enableHome = false`, `useSdImage` (SD image build without the installer profile).
 - **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
 
 Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.

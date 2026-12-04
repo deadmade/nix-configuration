@@ -52,7 +52,7 @@
       ./deadPi
     ];
     enableHome = false;
-    useSdImageInstaller = true;
+    useSdImage = true;
     extraNixosModules = [
       {
         sdImage.compressImage = false;

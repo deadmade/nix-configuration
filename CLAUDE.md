@@ -19,6 +19,7 @@ Checks and formatting:
 - `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`
 - Hyprland runtime check: `bash docs/features/hyprland-reload-resize/check.sh .` runs deadPc's built `hyprland.lua` in a separate Hyprland nested in headless labwc (never the live session) and checks resize mode, reload and swallow; extend it when changing autostart, binds or submaps. Top-level Lua reruns on every reload (`docs/solutions/hyprland-reload-reruns-lua-config.md`)
 - Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` (and `homeConfigurations."deadmade@<host>".activationPackage.drvPath`) must be unchanged; `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
+- Host-config regression check (no NixOS test harness): a script printing PASS/FAIL lines from `nix eval --raw .#nixosConfigurations.<host>.config --apply '<expr>'`, e.g. `docs/features/deadpi-hardening/check.sh`. Prove a line bites by applying the same expression to `(nixosConfigurations.<host>.extendModules { modules = [<mutation>]; }).config`
 
 ## Architecture (short)
 
@@ -55,5 +56,5 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - librewolf prefs that won't stick → `#librewolf`
 - session variables / `DOCKER_HOST` / `claude` on PATH / `~/.local/bin` → `#session-environment` `#claude-code`
 - deadPc nvidia pin → `#nvidia`
-- deadPi kernel / deploy timeouts → `#deadpi`
+- deadPi kernel / deploy timeouts / deploy access (sshd, sudo, SD image) / data mounts / rest-server auth → `#deadpi`
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`
