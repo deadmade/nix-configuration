@@ -201,8 +201,6 @@ in {
       hooks = {
         colors_changed = [
           "hyprctl eval '_G.noctalia_apply()'"
-
-          "bat cache --build"
         ];
 
         session_locked = ["noctalia msg plugin noctalia/mpvpaper:service all pause"];
