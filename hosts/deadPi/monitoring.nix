@@ -10,9 +10,12 @@
   restServer = config.services.restic.server.listenAddress;
   smartctl = config.services.prometheus.exporters.smartctl;
 in {
-  # Metrics on the rest-server's own port under /metrics. The server runs with
-  # --no-auth, so the metrics need no credentials either.
-  services.restic.server.prometheus = true;
+  # Metrics on the rest-server's own port under /metrics, left without auth so
+  # Alloy scrapes them with no credentials.
+  services.restic.server = {
+    prometheus = true;
+    extraFlags = ["--prometheus-no-auth"];
+  };
 
   # USB disks; with no devices listed it finds them itself.
   services.prometheus.exporters.smartctl = {
@@ -20,7 +23,10 @@ in {
     listenAddress = "127.0.0.1";
   };
 
-  sops.secrets.push-password.sopsFile = vars.sopsFiles.deadPi;
+  sops.secrets.push-password = {
+    sopsFile = vars.sopsFiles.deadPi;
+    restartUnits = ["alloy.service"];
+  };
 
   environment.etc."alloy/config.alloy".text = ''
     local.file "push_password" {

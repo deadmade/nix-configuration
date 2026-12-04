@@ -12,8 +12,8 @@
       inherit (hostConfig) system;
       specialArgs = hostArgs hostConfig;
       modules =
-        (lib.optionals (hostConfig.useSdImageInstaller or false) [
-          "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64-installer.nix"
+        (lib.optionals (hostConfig.useSdImage or false) [
+          "${inputs.nixpkgs}/nixos/modules/installer/sd-card/sd-image-aarch64.nix"
         ])
         ++ hostConfig.nixosModules
         ++ (hostConfig.extraNixosModules or []);

@@ -51,22 +51,25 @@
   fileSystems."/mnt/disks/sda1" = {
     device = "/dev/disk/by-uuid/05fd1e96-119c-4481-a1b8-99c0952f066d";
     fsType = "xfs";
+    options = ["nofail"];
   };
 
   fileSystems."/mnt/disks/sdb1" = {
     device = "/dev/disk/by-uuid/014319f9-46d9-4941-b06b-8277ff4988a0";
     fsType = "xfs";
+    options = ["nofail"];
   };
 
   fileSystems."/mnt/disks/sdc1" = {
     device = "/dev/disk/by-uuid/846c7e5b-a1a0-4053-b753-f2ccbdd36f93";
     fsType = "xfs";
+    options = ["nofail"];
   };
 
   fileSystems."/storage" = {
     fsType = "fuse.mergerfs";
     device = "/mnt/disks/*";
-    options = ["cache.files=partial" "dropcacheonclose=true" "category.create=mfs"];
+    options = ["nofail" "cache.files=partial" "dropcacheonclose=true" "category.create=mfs"];
     depends = [
       "/mnt/disks/sda1"
       "/mnt/disks/sdb1"
@@ -95,21 +98,30 @@
       openFirewall = true;
     };
 
+    openssh = {
+      enable = true;
+      settings = {
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+        PermitRootLogin = "no";
+        AllowUsers = ["admin"];
+      };
+    };
+
     restic.server = {
       enable = true;
       listenAddress = "${vars.deadPi.ip}:8000";
       dataDir = "/storage";
-      extraFlags = ["--no-auth"];
+      htpasswd-file = config.sops.secrets.restic-htpasswd.path;
     };
   };
+
+  systemd.services.restic-rest-server.unitConfig.RequiresMountsFor = "/storage";
 
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [8000];
 
-  networking = {
-    hostName = "deadpi";
-    useDHCP = lib.mkForce true;
-  };
+  networking.hostName = "deadpi";
 
   boot.kernel.sysctl = {
     "net.ipv4.conf.all.forwarding" = true;
@@ -120,6 +132,12 @@
   sops.secrets.login-password-hash = {
     sopsFile = vars.sopsFiles.deadPi;
     neededForUsers = true;
+  };
+
+  sops.secrets.restic-htpasswd = {
+    sopsFile = vars.sopsFiles.deadPi;
+    owner = "restic";
+    restartUnits = ["restic-rest-server.service"];
   };
 
   users.mutableUsers = true;
@@ -139,7 +157,27 @@
     hashedPasswordFile = config.sops.secrets.login-password-hash.path;
   };
 
-  nix.settings.trusted-users = ["admin" "deadmade" "nixos"];
+  security.pam.services.login.allowNullPassword = lib.mkForce false;
+
+  security.sudo.extraRules = [
+    {
+      users = ["admin"];
+      commands = [
+        {
+          command = "ALL";
+          options = ["NOPASSWD"];
+        }
+      ];
+    }
+  ];
+
+  nix.settings.trusted-users = ["admin"];
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
   nixpkgs.hostPlatform = "aarch64-linux";
 
