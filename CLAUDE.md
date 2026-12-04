@@ -52,6 +52,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
 - librewolf prefs that won't stick → `#librewolf`
+- session variables / `DOCKER_HOST` / `claude` alias / `~/.local/bin` → `#session-environment` `#claude-code`
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts → `#deadpi`
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`

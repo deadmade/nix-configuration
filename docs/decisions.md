@@ -4,7 +4,7 @@ Durable why for settings that look optional, wrong, or tempting to "fix". File p
 
 ## Desktop
 
-Files: `flake/lib/theme.nix`, `modules/nixos/desktop/stylix.nix`, `modules/home-manager/core/stylix.nix`, `modules/home-manager/desktop/{gtk,qt}.nix`, `modules/home-manager/windowManager/hyprland/noctalia.nix`
+Files: `flake/lib/theme.nix`, `modules/nixos/desktop/stylix.nix`, `modules/home-manager/core/stylix.nix`, `modules/home-manager/desktop/{gtk,qt}.nix`, `modules/nixos/desktop/base.nix`, `modules/home-manager/windowManager/hyprland/noctalia.nix`
 
 Noctalia owns the desktop background and the runtime palette (`theme.source = "wallpaper"`, `wallpaper_scheme = "vibrant"`). Mode is `dark`, not `auto` — auto would rewrite templated app configs twice a day.
 
@@ -12,7 +12,7 @@ Stylix `image` is **not** the wallpaper. mpvpaper draws a video. The image is st
 
 `base16Scheme` is Catppuccin Mocha, for the handful of apps Noctalia cannot template. Wallpaper-derived base16 was tried: Stylix assigns dominant colours without regard to slot meaning, so git diff +/- and error/success text collapse. Fonts and cursor stay Stylix's job. Both NixOS and Home Manager stylix modules import `flake/lib/theme.nix` so they cannot drift. Do not wrap the NixOS stylix attrset in a blanket `lib.mkDefault` — a host setting `stylix.<anything>` would then replace the whole set.
 
-Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
+Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). `GTK_THEME` in `modules/nixos/desktop/base.nix` repeats the name for the whole session (`#session-environment`) and overrides `settings.ini`, so change both together. Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
 
 Enabled Noctalia builtin templates: hyprland, gtk3, gtk4, qt, ghostty, btop. Community: zed, tmux, fzf, bat, discord. Not neovim (external nvim flake never loads the generated file), not vscode (extension not installed). Discord needs the "noctalia" theme ticked once in Vesktop.
 
@@ -131,11 +131,28 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 
 ## Claude-code
 
-Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`
+Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`, `modules/home-manager/core/aliases.nix`
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
+`home.sessionPath` puts `~/.local/bin` first, where the native installer keeps a self-updating `claude` with no node, so on PATH the native binary wins. Interactive zsh reaches the wrapper through the `claude` alias in `aliases.nix`; a script that runs `claude` by name still gets the native one. Dropping `~/.local/bin` from `sessionPath` would also drop whatever else is installed there; the alias is the narrower fix.
+
 T3 Code does not use that wrapper: its package puts the unwrapped `llm-agents` `claude-code` on its own PATH, and the native-installed `~/.local/bin/claude` (self-updating) is found first anyway. So `nodejs` is added to `t3code`'s `providerPackages` instead, which reaches every agent T3 Code spawns regardless of which `claude` binary runs, without a global node.
+
+## Session environment
+
+Files: `modules/nixos/desktop/base.nix`, `modules/nixos/virtualization/podman.nix`, `modules/home-manager/core/homeConfig.nix`
+
+greetd starts Hyprland from `sh -c` after sourcing `/etc/profile` (there is no `~/.profile`). The systemd user manager (Noctalia, portals, T3 Code, every app Noctalia launches) takes its environment from pam_env and `environment.d`. Neither reads Home Manager's `hm-session-vars.sh`, which only zsh sources. So:
+
+- `environment.sessionVariables` → `/etc/pam/environment` and `/etc/set-environment`: the whole session and the user manager. Literal values only: NixOS rewrites just `$HOME`/`$USER` for pam_env, which passes any other `$VAR` through unexpanded. `NIXOS_OZONE_WL` and `GTK_THEME` live here.
+- `environment.variables` → `/etc/set-environment` only: shells and Hyprland, not the user manager.
+- `environment.etc."environment.d/<n>.conf"` → the user manager; `${VAR}` expands from the manager's own environment.
+- Home Manager `home.sessionVariables` / `home.sessionPath` → zsh only; fine for shell-only values such as `FJ_FALLBACK_HOST`.
+
+`DOCKER_HOST` needs `$XDG_RUNTIME_DIR`, so it is `environment.variables` plus `environment.d/50-podman.conf`, never `sessionVariables`. Braces do not rescue the pam route: pam_env runs before pam_systemd sets `XDG_RUNTIME_DIR`, so it would expand to empty. `docs/features/session-environment/findings.sh` checks all three by eval.
+
+A changed session variable reaches a running session only after the next login: Hyprland carries `__NIXOS_SET_ENVIRONMENT_DONE=1`, so new terminals skip `set-environment`.
 
 ## NixSecAuditor
 
