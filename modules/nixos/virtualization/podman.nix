@@ -19,5 +19,8 @@
     containers.enable = true;
   };
 
-  environment.sessionVariables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
+  environment.variables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
+  environment.etc."environment.d/50-podman.conf".text = ''
+    DOCKER_HOST=unix://''${XDG_RUNTIME_DIR}/podman/podman.sock
+  '';
 }

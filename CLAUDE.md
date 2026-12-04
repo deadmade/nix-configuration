@@ -28,7 +28,7 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 **Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`. A deploy host also needs `<name>.ip` in nix-private (`#private-repo`).
 
-Overlays: `pkgs.unstable.*`, `pkgs.inputs.<flake>`, custom `pkgs/` via `additions`. Shared Stylix base: `flake/lib/theme.nix`.
+Overlays: `pkgs.unstable.*` and `modifications` everywhere; `pkgs.inputs.<flake>` and custom `pkgs/` via `additions` only in Home Manager. Shared Stylix base: `flake/lib/theme.nix`.
 
 Private data comes from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
 
@@ -53,6 +53,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
 - librewolf prefs that won't stick → `#librewolf`
+- session variables / `DOCKER_HOST` / `claude` on PATH / `~/.local/bin` → `#session-environment` `#claude-code`
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts → `#deadpi`
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`

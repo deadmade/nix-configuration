@@ -6,12 +6,9 @@
       builtins.mapAttrs
       (
         _: flake: let
-          legacyPackages = (flake.legacyPackages or {}).${final.system} or {};
-          packages = (flake.packages or {}).${final.system} or {};
+          system = final.stdenv.hostPlatform.system;
         in
-          if legacyPackages != {}
-          then legacyPackages
-          else packages
+          ((flake.legacyPackages or {}).${system} or {}) // ((flake.packages or {}).${system} or {})
       )
       inputs;
   };
