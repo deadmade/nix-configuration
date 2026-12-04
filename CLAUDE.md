@@ -17,6 +17,7 @@ Checks and formatting:
 - `nix flake check` — custom outputs (`nixosModules`, `homeManagerModules`, …) emit informational warnings; expected
 - `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after `direnv allow`, which each checkout and worktree needs once (without it, commits there fail on the missing `.pre-commit-config.yaml`), or run `nix develop`. Commit messages must be Conventional Commits
 - `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`
+- Hyprland runtime check: `bash docs/features/hyprland-reload-resize/check.sh .` runs deadPc's built `hyprland.lua` in a separate Hyprland nested in headless labwc (never the live session) and checks resize mode, reload and swallow; extend it when changing autostart, binds or submaps. Top-level Lua reruns on every reload (`docs/solutions/hyprland-reload-reruns-lua-config.md`)
 - Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` (and `homeConfigurations."deadmade@<host>".activationPackage.drvPath`) must be unchanged; `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
 
 ## Architecture (short)
