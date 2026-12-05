@@ -187,7 +187,7 @@ The git hooks in `.git/hooks/` exec prek by absolute store path. Without a GC ro
 
 ## Private repo
 
-Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private`, `sops-nix` inputs), `modules/nixos/core/sops.nix`, `hosts/deadPi/default.nix`, `hosts/deadPi/monitoring.nix`, `hosts/deadMon/config.nix`, `hosts/deadMon/backend.nix`, `hosts/deadMon/alerting.nix`, nix-private's `settings.nix` and `deadMon/`. Runbook: nix-private's `README.md`.
+Files: `flake/modules/constants.nix`, `flake/modules/deploy.nix`, `flake.nix` (`nix-private`, `sops-nix` inputs), `modules/nixos/core/sops.nix`, `hosts/deadPi/default.nix`, `hosts/deadPi/monitoring.nix`, `hosts/deadMon/config.nix`, `hosts/deadMon/backend.nix`, `hosts/deadMon/alerting.nix`, nix-private's `settings.nix` and `deadMon/`. Runbook: nix-private's `README.md`. Grafana users besides `admin` are kept by the `grafana-users` oneshot through the admin API (Grafana has no user provisioning): the Viewer `harald`, password sops `grafana-harald-password`, reset only when it no longer logs in.
 
 Private data lives in the private GitHub repo `deadmade/nix-private` (clone at `~/projects/nix-private`), read here as the `git+ssh` flake input `nix-private`, so it stays out of this public repo. Three kinds:
 

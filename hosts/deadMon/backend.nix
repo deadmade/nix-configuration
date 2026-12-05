@@ -527,4 +527,50 @@ in {
       '')
     ];
   };
+
+  # Grafana has no user provisioning, so this unit keeps the Viewer `harald` in
+  # line with sops through the admin API after every Grafana start. The password
+  # is only reset when it no longer logs in, because a reset ends his sessions.
+  systemd.services.grafana-users = {
+    description = "Grafana users from sops";
+    after = ["grafana.service"];
+    requires = ["grafana.service"];
+    partOf = ["grafana.service"];
+    wantedBy = ["grafana.service"];
+    path = [pkgs.curl pkgs.jq];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      DynamicUser = true;
+      LoadCredential = [
+        "admin-password:/run/secrets/grafana-admin-password"
+        "harald-password:/run/secrets/grafana-harald-password"
+      ];
+    };
+    script = ''
+      set -euo pipefail
+      api=http://127.0.0.1:3000/api
+      login=harald
+      creds=$CREDENTIALS_DIRECTORY
+      # Credentials reach curl as a config file on a pipe (printf is a builtin), never in argv.
+      as() { printf 'header = "Authorization: Basic %s"\n' "$({ printf '%s:' "$1"; cat "$creds/$2"; } | base64 -w0)"; }
+      admin() { curl -sSf -K <(as admin admin-password) -H 'Content-Type: application/json' "$@"; }
+      password() { jq -n --rawfile p "$creds/harald-password" '{password: $p}'; }
+
+      for _ in $(seq 60); do
+        curl -sf "$api/health" > /dev/null && break
+        sleep 1
+      done
+
+      if id=$(admin "$api/users/lookup?loginOrEmail=$login" | jq -e .id); then
+        if ! curl -sf -K <(as "$login" harald-password) "$api/user" > /dev/null; then
+          password | admin -X PUT --data-binary @- "$api/admin/users/$id/password" > /dev/null
+        fi
+      else
+        id=$(password | jq --arg l "$login" '. + {login: $l, name: "Harald"}' \
+          | admin -X POST --data-binary @- "$api/admin/users" | jq -e .id)
+      fi
+      admin -X PATCH -d '{"role": "Viewer"}' "$api/orgs/1/users/$id" > /dev/null
+    '';
+  };
 }

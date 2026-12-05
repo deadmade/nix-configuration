@@ -80,6 +80,7 @@ in {
     push-password = for "deadmon-push-htpasswd";
     grafana-admin-password = for "grafana";
     grafana-secret-key = for "grafana";
+    grafana-harald-password = for "grafana-users";
     unraid-api-key = for "json-exporter";
     irmc-password = for "ipmi-exporter";
     varta-password = for "varta-exporter";
