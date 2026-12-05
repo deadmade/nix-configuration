@@ -622,11 +622,11 @@
         "systems": "systems_4"
       },
       "locked": {
-        "lastModified": 1795865950,
-        "narHash": "sha256-5VtqN+DzzKyeHknCwLcBwA+MrM9ASk19XHJadF0osPc=",
+        "lastModified": 1796478372,
+        "narHash": "sha256-8hMacI/bHZA+7v71LVDxNVp4mjsNcRZwY7arFEwVb7g=",
         "owner": "nix-community",
         "repo": "nix-jetbrains-plugins",
-        "rev": "30bca72af21cbee0acada0c7b2595b033fec6c15",
+        "rev": "ae23e844e9fb0a6968092492129635792800cd2d",
         "type": "github"
       },
       "original": {
@@ -659,11 +659,11 @@
     },
     "nix-private": {
       "locked": {
-        "lastModified": 1796336128,
-        "narHash": "sha256-/nGFNYGlsc4+pXirPa3jXnPh3EQ09+raVtHpYUEj7C0=",
+        "lastModified": 1796478892,
+        "narHash": "sha256-GKC7DkiAdEj+4o/ljUEWwdivOXZcsVRPIPJSEPVJO3g=",
         "ref": "refs/heads/main",
-        "rev": "925a943d4056c660ddc9ddc9b9e85b485c7f7a42",
-        "revCount": 30,
+        "rev": "586b6a66d9838665daca12aef1ab18ce53b923c9",
+        "revCount": 33,
         "type": "git",
         "url": "ssh://git@github.com/deadmade/nix-private"
       },
