@@ -106,6 +106,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    nix-jetbrains-plugins = {
+      url = "github:nix-community/nix-jetbrains-plugins";
+    };
+
     nixsecauditor = {
       url = "github:unnamed-systems/nixsecauditor";
       inputs.nixpkgs.follows = "nixpkgs";

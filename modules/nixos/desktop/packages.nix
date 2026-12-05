@@ -12,6 +12,7 @@
     pkgs.unstable.bubblewrap
     home-manager
     nautilus
+    pkgs.unstable.jq
   ];
 
   services.xserver.excludePackages = with pkgs; [xterm];

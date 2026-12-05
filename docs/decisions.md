@@ -125,6 +125,16 @@ Files: `pkgs/helium/default.nix`, `pkgs/helium/{update,check}.sh`, `flake/module
 
 Not in nixpkgs. Prebuilt AppImage via `appimageTools.wrapType2` (FHS sandbox, not patchelf). Bump `version` + hashes from imputnet/helium-linux releases (`helium-update`, which must run against the git worktree). `check.sh` is cached, 2s-timeout, always exits 0 — nix-direnv re-evals the hook on every `cd`. extraPkgs: libva, pipewire, vulkan-loader. Desktop `Exec=` is rewritten to the wrapper.
 
+## Rider
+
+Files: `modules/home-manager/coding/rider.nix`, `overlays/default.nix` (`unstable-packages`), input `nix-jetbrains-plugins`
+
+Rider is one long-lived process with one environment, and a second `rider <path>` hands off to the running instance, so a per-project devshell cannot give it an SDK. The module wraps Rider (`symlinkJoin` + `wrapProgram`) with `DOTNET_ROOT` and `PATH` pointing at one combined SDK set (8, 9, 10); `global.json` picks the SDK per project. Launching from the app menu, a terminal or a devshell therefore behaves the same. Devshells stay for other tooling. The wrapper wraps the plugin-built Rider, not the other way round (`addPlugins` builds a new derivation).
+
+Packages come from `pkgs.unstable`. nixpkgs marks Rider 2026.2.x `knownVulnerabilities` (fixed in 2026.3.0.1 and .2), so `permittedInsecurePackages` for `rider-<version>` and `rider-with-plugins-<version>` lives in the `unstable` import in `overlays/default.nix` (a module's `nixpkgs.config` does not reach it). Drop both entries once nixpkgs ships a fixed Rider.
+
+Plugins come from `nix-jetbrains-plugins`, indexed by the exact Rider version (`.rider.${version}`), so a Rider bump to a version the index lacks fails evaluation. The theme plugin only installs the theme; selecting it is stored in Rider's own config, which Rider rewrites, so pick it once in the UI. Stylix has no JetBrains target. Native NuGet binaries (Grpc.Tools protoc, SkiaSharp, SQLite) need `programs.nix-ld` on the host, which is not part of the module.
+
 ## Librewolf
 
 Files: `modules/home-manager/browser/librewolf.nix`

@@ -9,11 +9,5 @@
       providerPackages = pkgs.lib.remove agents.claude-code agents.t3code.providerPackages;
     }).desktop;
 in {
-  environment.systemPackages =
-    [t3code-desktop]
-    ++ (with agents; [
-      ccstatusline
-      codex
-      opencode2
-    ]);
+  environment.systemPackages = [t3code-desktop];
 }

@@ -34,6 +34,7 @@
       "nix-mineral"
       "llm-agents"
       "nixsecauditor"
+      "nix-jetbrains-plugins"
     ];
     nixosModules = [
       ./deadPc/config.nix

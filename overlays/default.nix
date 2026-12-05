@@ -30,6 +30,10 @@
     unstable = import inputs.nixpkgs-unstable {
       system = final.stdenv.hostPlatform.system;
       config.allowUnfree = true;
+      config.permittedInsecurePackages = [
+        "rider-2026.2.4"
+        "rider-with-plugins-2026.2.4"
+      ];
     };
   };
 }

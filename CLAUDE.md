@@ -53,6 +53,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - nix-mineral → `#nix-mineral`
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
+- rider / jetbrains plugins / dotnet SDK → `#rider`
 - librewolf prefs that won't stick → `#librewolf`
 - session variables / `DOCKER_HOST` / `claude` on PATH / `~/.local/bin` → `#session-environment` `#claude-code`
 - deadPc nvidia pin → `#nvidia`
