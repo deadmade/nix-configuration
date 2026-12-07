@@ -1,6 +1,11 @@
-let
+{config, ...}: let
   btrfsOptions = ["compress=zstd" "noatime"];
+  luksDevice = config.disko.devices.disk.main.content.partitions.luks.device;
 in {
+  system.preSwitchChecks.diskoLayout = ''
+    [ -e ${luksDevice} ] || { echo "${luksDevice} missing: this disk predates the disko layout; reinstall with docs/install-from-iso.md"; exit 1; }
+  '';
+
   disko.devices.disk.main = {
     type = "disk";
     device = "/dev/nvme0n1";
