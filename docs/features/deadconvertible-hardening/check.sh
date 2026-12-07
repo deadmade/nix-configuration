@@ -5,9 +5,18 @@ cd "${1:-.}" || exit 1
 nixos=$(
   cat <<'EOF'
 caches: c: let
-  inherit (builtins) all attrValues concatStringsSep elem match;
+  inherit (builtins) all any attrValues concatStringsSep elem match;
   ok = name: cond: (if cond then "PASS " else "FAIL ") + name;
+  has = re: s: match ".*${re}.*" s != null;
   fw = c.networking.firewall;
+  sysctl = c.boot.kernel.sysctl;
+  params = c.boot.kernelParams;
+  kmods = c.environment.etc."modprobe.d/nix-mineral_disable-kmodules.conf".text or "";
+  fsOpts = p: c.fileSystems.${p}.options or [];
+  execDirs = ["/home/deadmade/projects" "/home/deadmade/.t3" "/home/deadmade/.claude" "/home/deadmade/.local/share/zed"];
+  ownedDirs = execDirs ++ ["/home/deadmade/.local" "/home/deadmade/.local/share"];
+  gitText = c.environment.etc.gitconfig.text or null;
+  lockRoot = c.system.activationScripts.lockRoot or {};
   noPorts = f: (f.allowedTCPPorts or []) == [] && (f.allowedUDPPorts or []) == []
     && (f.allowedTCPPortRanges or []) == [] && (f.allowedUDPPortRanges or []) == [];
   nm = c.networking.networkmanager;
@@ -35,6 +44,32 @@ in
         && all (k: elem k (c.nix.settings.trusted-public-keys or [])) caches.extra-trusted-public-keys))
     (ok "G8 fwupd on" c.services.fwupd.enable)
     (ok "G6 lid close suspends when docked" ((c.services.logind.settings.Login.HandleLidSwitchDocked or null) == "suspend"))
+    (ok "G2 Ethernet MAC random" ((nm.ethernet.macAddress or null) == "random"))
+    (ok "G3 DNSSEC on" ((resolve.DNSSEC or null) == "true"))
+    (ok "G5 ptrace off" ((sysctl."kernel.yama.ptrace_scope" or null) == "3"))
+    (ok "G5 SysRq SAK only" ((sysctl."kernel.sysrq" or null) == "4"))
+    (ok "G5 /proc/<pid>/mem forced writes never" (elem "proc_mem.force_override=never" params))
+    (ok "G4 Bluetooth kernel modules disabled" (has "install btusb " kmods && has "install bluetooth " kmods))
+    (ok "G5 Intel ME kernel modules disabled" (has "install mei " kmods))
+    (ok "G4 Thunderbolt and FireWire modules disabled" (has "install thunderbolt " kmods && has "install firewire_core " kmods))
+    (ok "G4 IOMMU strict" (elem "iommu.strict=1" params && elem "amd_iommu=force_isolation" params))
+    (ok "G5 SMT off" (elem "mitigations=auto,nosmt" params))
+    (ok "G5 no panic parameters" (!any (p: elem p ["panic_on_warn=1" "oops=panic" "panic=-1"]) params))
+    (ok "G5 git keeps symlinks"
+      (all (g: (g.core.symlinks or true) != false) c.programs.git.config && (gitText == null || !has "symlinks = false" gitText)))
+    (ok "G5 home, tmp, var noexec" (all (p: elem "noexec" (fsOpts p)) ["/home" "/tmp" "/var"]))
+    (ok "G5 four exec folders, nofail"
+      (all (p: let o = fsOpts p; in all (x: elem x o) ["bind" "exec" "nosuid" "nodev" "nofail"] && !elem "noexec" o) execDirs))
+    (ok "G5 exec folders owned by deadmade"
+      (all (p: any (r: match "d ${p} :0755 deadmade [^ ]+ -" r != null) c.systemd.tmpfiles.rules) ownedDirs))
+    (ok "G5 bind mounts only bind their own path"
+      (all (f: !elem "bind" f.options || f.device == f.mountPoint) (attrValues c.fileSystems)))
+    (ok "G1 kernel ignores ping (IPv4 and IPv6)"
+      ((sysctl."net.ipv4.icmp_echo_ignore_all" or null) == "1" && (sysctl."net.ipv6.icmp.echo_ignore_all" or null) == "1"))
+    (ok "G7 root locked"
+      (c.users.users.root.hashedPassword == "!" && elem "users" (lockRoot.deps or [])
+        && has "usermod -p '!' root" (lockRoot.text or "")))
+    (ok "G7 Nix limited to wheel" (c.nix.settings.allowed-users == ["@wheel"]))
   ]
 EOF
 )
