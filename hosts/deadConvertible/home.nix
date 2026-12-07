@@ -65,17 +65,19 @@
   programs.noctalia.settings.idle = {
     pre_action_fade_seconds = lib.mkForce 2.0;
     behavior = {
-      lock.timeout = lib.mkForce 300.0;
+      lock.timeout = lib.mkForce 120.0;
       screen-off = {
         enabled = lib.mkForce true;
-        timeout = lib.mkForce 360.0;
+        timeout = lib.mkForce 150.0;
       };
       lock-and-suspend = {
         enabled = lib.mkForce true;
-        timeout = 900.0;
+        timeout = 600.0;
       };
     };
   };
+
+  programs.noctalia.settings.lockscreen.monitors = lib.mkForce ["eDP-1"];
 
   programs.noctalia.settings.lockscreen_widgets.widget = let
     onEdp = attrs:
@@ -161,4 +163,8 @@
   programs.noctalia.settings.plugin_settings."noctalia/mpvpaper" = {
     auto_pause = "max";
   };
+
+  home.file.".librewolf/librewolf.overrides.cfg".text = lib.mkForce ''
+    pref("devtools.debugger.remote-enabled", false);
+  '';
 }

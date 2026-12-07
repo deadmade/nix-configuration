@@ -42,10 +42,20 @@ EOF
 home=$(
   cat <<'EOF'
 h: let
-  inherit (builtins) concatStringsSep;
+  inherit (builtins) concatStringsSep match;
   ok = name: cond: (if cond then "PASS " else "FAIL ") + name;
+  n = h.programs.noctalia.settings;
+  idle = n.idle.behavior;
+  lwOverrides = h.home.file.".librewolf/librewolf.overrides.cfg".text or "";
 in
   concatStringsSep "\n" [
+    (ok "G6 idle lock 120 s, screen off 150 s, lock-and-suspend 600 s"
+      (idle.lock.timeout == 120.0 && idle.screen-off.enabled && idle.screen-off.timeout == 150.0
+        && idle.lock-and-suspend.enabled && idle.lock-and-suspend.timeout == 600.0))
+    (ok "G6 lock screen on eDP-1" (n.lockscreen.monitors == ["eDP-1"]))
+    (ok "G5 Librewolf remote debugging off"
+      (match ".*pref\\(\"devtools\\.debugger\\.remote-enabled\", false\\);.*" lwOverrides != null
+        && match ".*remote-enabled\", true\\).*" lwOverrides == null))
   ]
 EOF
 )
