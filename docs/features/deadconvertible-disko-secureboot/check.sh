@@ -25,6 +25,7 @@ in
     (ok "disk is /dev/nvme0n1" (disk.device or null == "/dev/nvme0n1"))
     (ok "ESP is a 2G EF00 vfat partition on /boot" (esp.size or null == "2G" && esp.type or null == "EF00"
       && esp.content.format or null == "vfat" && esp.content.mountpoint or null == "/boot"))
+    (ok "ESP is mounted root-only" (elem "umask=0077" ((fs "/boot").options or [])))
     (ok "root is btrfs subvol /root on /dev/mapper/crypted" (btrfsSubvol "/" "/root"))
     (ok "home and nix are btrfs subvolumes" (btrfsSubvol "/home" "/home" && btrfsSubvol "/nix" "/nix"))
     (ok "swapfile of 8G inside the LUKS volume" ((subvols."/swap".swap.swapfile.size or null) == "8G"
@@ -35,9 +36,12 @@ in
       && (lz.autoGenerateKeys.enable or false) && (enroll.enable or false) && (enroll.autoReboot or false)
       && (enroll.includeMicrosoftKeys or false)))
     (ok "ESP keeps 10 generations" (lz.configurationLimit or null == 10))
+    (ok "systemd-boot enrolls the prepared keys" (lz.settings.secure-boot-enroll or null == "force"))
     (ok "GRUB and systemd-boot off" (!c.boot.loader.grub.enable && !c.boot.loader.systemd-boot.enable))
     (ok "sbctl installed" (any (p: (p.pname or "") == "sbctl") c.environment.systemPackages))
     (ok "no by-uuid mounts left from hardware-configuration" (all (d: !hasPrefix "/dev/disk/by-uuid/" d) devices))
+    (ok "switch refused without the LUKS partition" (hasPrefix "[ -e /dev/disk/by-partlabel/disk-main-luks ]"
+      (c.system.preSwitchChecks.diskoLayout or "")))
     (ok "stateVersion is 24.11" (c.system.stateVersion == "24.11"))
   ]
 EOF
