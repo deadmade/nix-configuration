@@ -59,3 +59,4 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts / deploy access (sshd, sudo, SD image) / data mounts / rest-server auth → `#deadpi`
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`
+- disko / lanzaboote / secure boot / TPM unlock / install → `#disk-encryption-and-secure-boot`, `docs/install-from-iso.md`

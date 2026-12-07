@@ -11,6 +11,8 @@
       "noctalia"
       "llm-agents"
       "nixsecauditor"
+      "disko"
+      "lanzaboote"
     ];
     nixosModules = [
       ./deadConvertible/config.nix
