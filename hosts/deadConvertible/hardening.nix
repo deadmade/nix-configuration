@@ -81,7 +81,14 @@ in {
     };
   };
 
-  networking.networkmanager.wifi.macAddress = "stable-ssid";
+  networking.networkmanager = {
+    wifi.macAddress = "stable-ssid";
+    connectionConfig = {
+      "ipv4.dhcp-send-hostname" = false;
+      "ipv6.dhcp-send-hostname" = false;
+      "ipv6.dhcp-duid" = "stable-uuid";
+    };
+  };
 
   nix.settings = {
     trusted-users = lib.mkForce ["root"];

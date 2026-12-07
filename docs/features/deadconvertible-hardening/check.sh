@@ -33,6 +33,10 @@ in
     (ok "G1 firewall allowPing off" (!fw.allowPing))
     (ok "G1 Tailscale shields-up" (elem "--shields-up" c.services.tailscale.extraSetFlags))
     (ok "G2 Wi-Fi MAC per network" ((nm.wifi.macAddress or null) == "stable-ssid"))
+    (ok "G2 DHCP sends no hostname and no machine-wide DUID"
+      ((nm.connectionConfig."ipv4.dhcp-send-hostname" or true) == false
+        && (nm.connectionConfig."ipv6.dhcp-send-hostname" or true) == false
+        && (nm.connectionConfig."ipv6.dhcp-duid" or null) == "stable-uuid"))
     (ok "G3 resolved: strict DNS over TLS to Quad9 for all lookups"
       (c.services.resolved.enable && (resolve.DNSOverTLS or null) == "true"
         && dns != [] && all (d: match ".*#dns\\.quad9\\.net" d != null) dns
