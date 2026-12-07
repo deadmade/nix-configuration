@@ -10,7 +10,7 @@ Rebuild uses `nh`, aliased in `modules/home-manager/core/aliases.nix`:
 - `nhs` → `nh home switch .`
 - `nosf` / `nhsf` — same with `--update`
 
-Lower-level: `sudo nixos-rebuild switch --flake .#<host>` (needs the GitHub SSH key for `nix-private`; see `#private-repo`) and `home-manager switch --flake .#deadmade@<host>`. On nix-mineral hosts (`deadPc`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable.
+Lower-level: `sudo nixos-rebuild switch --flake .#<host>` (needs the GitHub SSH key for `nix-private`; see `#private-repo`) and `home-manager switch --flake .#deadmade@<host>`. On nix-mineral hosts (`deadPc`, `deadConvertible`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable.
 
 Checks and formatting:
 
@@ -51,6 +51,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 
 - noctalia / hyprland / stylix / theme / gtk / qt → `docs/decisions.md` `#desktop` `#noctalia-plugins` `#hyprland`
 - nix-mineral → `#nix-mineral`
+- deadConvertible hardening / nix-mineral on the laptop → `#deadconvertible-hardening`
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
 - rider / jetbrains plugins / dotnet SDK → `#rider`

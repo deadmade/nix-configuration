@@ -66,7 +66,7 @@ nm-applet is off (Noctalia's network widget). blueman and solaar stay — they p
 
 ## Nix-mineral
 
-File: `modules/nixos/core/nix-mineral.nix`. Host: `deadPc`.
+File: `modules/nixos/core/nix-mineral.nix`. Host: `deadPc`. deadConvertible imports nix-mineral separately with stricter settings; see `#deadconvertible-hardening`.
 
 `preset = "compatibility"` undoes desktop-hostile defaults (noexec on `/home`, hidepid, binfmt off, ptrace_scope=3, multilib off). Those broke the 2026-08-01 attempt. Overrides on top:
 
@@ -106,6 +106,35 @@ Data disks: `nofail` on the three XFS disks and on `/storage`, so a missing disk
 rest-server uses Basic auth from the sops secret `restic-htpasswd` (owner `restic`, restarts rest-server), over plain HTTP. `--prometheus-no-auth` keeps `/metrics` open so Alloy scrapes without credentials; accepted cost: its blob metrics carry `user` and `repo` labels, readable by anyone who reaches the port. A new sops key builds only once nix-private has it: `sops.validateSopsFiles` runs `sops-install-secrets -check-mode=sopsfile`, which fails on a key missing from the file.
 
 `nix.gc` runs weekly with `--delete-older-than 14d`, as on deadMon; the extlinux `configurationLimit` only trims boot entries.
+
+## DeadConvertible hardening
+
+File: `hosts/deadConvertible/hardening.nix`. Check: `docs/features/deadconvertible-hardening/check.sh`.
+
+The laptop travels to conventions and hotels: theft, tampering while unattended and hostile networks. Light use (writing, browser, T3 Code); only Tailscale must keep working. One configuration, no relaxed boot entry.
+
+nix-mineral is imported in `hardening.nix`, not through `core/nix-mineral.nix`, which stays deadPc's compatibility setup. `preset = "default"`, not `maximum` (it sets the deprecated `secure-chrony`, which warns on every eval, and `warn-panic`); maximum's useful items are set one by one (`proc-mem-force = "never"`, `sysrq = "sak"`, Bluetooth and Intel ME module disables, `lock-root`, `minimize-swapping`). Relaxed:
+
+- `oops-panic = false`, `panic-reboot = false` — a panic or reboot loses the owner's writing
+- `harden-gitconfig = false` — `core.symlinks = false` flattens symlinks on `git clone`
+- `tcp-window-scaling` left on — nix-mineral warns that turning it off harms high-latency links (hotel Wi-Fi, VPNs)
+
+Strict defaults kept on purpose: ptrace off (`yama` restricted), SMT off, strict IOMMU with AMD force isolation, `efi=disable_early_pci_dma` (`busmaster-bit`; recovery is the previous generation in GRUB's menu), `nix-wheel`, DNSSEC, random Ethernet MAC, no multilib, Thunderbolt/FireWire module disables, `icmp.ignore-all`. Ping: the NixOS firewall accepts ICMPv6 echo regardless of `allowPing`, and `ts-input` accepts `tailscale0`, so the `icmp_echo_ignore_all` sysctls are what stop echo replies.
+
+Filesystems: nix-mineral's `noexec` binds on `/home`, `/tmp` and `/var` stay. Four folders get `exec` binds (`nosuid`, `nodev`, `nofail`): `~/projects`, `~/.t3`, `~/.claude`, `~/.local/share/zed`. systemd creates a missing mount point root-owned, so `systemd.tmpfiles.rules` `d` entries hand these folders and `~/.local`, `~/.local/share` to deadmade; mode `:0755` applies only on creation, so an existing 0700 `~/.claude` stays. Accepted: no `./script` elsewhere in `/home`; `noexec` `/tmp` and `/var` (including `/var/lib`), so tools that run binaries from `/tmp` fail; moves and hard links across the exec binds hit EXDEV. An assertion fails the build when a `bind` entry in `fileSystems` has a device other than its own mount point: a separate `/home`, `/tmp` or `/var` (the disko run's btrfs subvolumes) collides with nix-mineral's bind, and the fix is `nix-mineral.filesystems.normal."<path>".options.bind = false` in whichever run merges second.
+
+Root: `lock-root` sets `hashedPassword` with `mkDefault "!"`, but with `users.mutableUsers = true` NixOS keeps an existing root password (`update-users-groups.pl`), so the `lockRoot` activation script runs `usermod -p '!' root` after `users` on every switch. No emergency root shell; recovery is the previous generation. Reinstall with `nixos-install --no-root-passwd`.
+
+Network:
+
+- Firewall on, only `lo` trusted, every inbound port forced empty (drops `desktop.vpn`'s 51820/udp; the WireGuard client tunnel is outbound). sshd, wayvnc, Bluetooth, Podman and VMs are not imported.
+- `tailscale set --shields-up`: tailscaled's `ts-input` chain accepts all of `tailscale0` ahead of the NixOS firewall, so only shields-up refuses inbound tailnet connections (Taildrop to the laptop too).
+- systemd-resolved with strict DNS over TLS to Quad9 for `~.`, DNSSEC on, LLMNR and mDNS off; NetworkManager hands DNS to resolved. Precondition: the tailnet's "Override local DNS" stays off (owner confirmed); with it on, tailscaled gives `tailscale0` a catch-all route with DoT and DNSSEC off. Captive portals, port-853 blocks and a reset clock need the escape `sudo resolvectl dnsovertls <iface> no; sudo resolvectl dnssec <iface> no; sudo resolvectl domain <iface> '~.'` (the last part adds the link as a catch-all next to Quad9, so its plaintext server is asked in parallel; unverified, test at the first portal). It reverts on reconnect.
+- Wi-Fi MAC `stable-ssid`: `random` means a new portal login on every reconnect.
+
+Nix: only root is a trusted user; the binary caches are system settings read from `flake.nix` `nixConfig`, because an untrusted user's flake `extra-substituters` are ignored. fwupd is forced on (the shared `desktop/packages.nix` turns it off). Lid close also suspends when docked. Home: idle lock 120 s, screen off 150 s, lock-and-suspend 600 s; noctalia's lock screen pinned to `eDP-1`; Librewolf remote debugging off.
+
+Deferred to a USB run: USBGuard rules from an inventory taken on the laptop, `kernel-modules.load = false`, and keeping or re-enabling Thunderbolt (nix-mineral warns suspend may draw abnormal power without its modules). Depends on the disko/Secure Boot run: kernel lockdown and signed modules (no-ops without Secure Boot and a lockdown kernel), hibernation vs `nohibernate`, the bind collision above, and `af_alg`/`algif_*` (disabled by nix-mineral's defaults; whether cryptsetup needs them in the booted system is unchecked).
 
 ## Claude-science
 
@@ -185,7 +214,7 @@ File: `modules/nixos/core/nixsecauditor.nix`, imported by deadPc and deadConvert
 ## Hosts
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
-- **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. wayvnc's port 5900 is open on `tailscale0` only.
+- **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. Travel hardening: `#deadconvertible-hardening`.
 - **deadPi** — see DeadPi. `enableHome = false`, `useSdImage` (SD image build without the installer profile).
 - **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
 
@@ -214,7 +243,7 @@ The boundary is CLAUDE.md's "Private data" rule: private values, secrets and hom
 - deadMon's rules and dashboards follow the same loop: edit in nix-private's `deadMon/`, commit, push, then `nix flake update nix-private` here; while iterating, build deadMon with `--override-input` as above.
 - A deploy host needs `<host>.ip` in nix-private: `flake/modules/deploy.nix` sets each node's `hostname` from it, and `hosts/<host>/deploy.nix` holds only the non-private fields.
 - deadMon needs `homelab.clusterNodeIps` in nix-private: Talos' log stream (Alloy tcplog, port 6050) can't authenticate, so the firewall accepts that port only from these addresses (`hosts/deadMon/config.nix`). An eval-time assert allows only IPv4 addresses or CIDRs: an entry `iptables -s` rejects (IPv6, a hostname) aborts the NixOS firewall script before it hooks `nixos-fw` into INPUT, which leaves the host unfiltered.
-- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3, deadMon and deadConvertible. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
+- The owner's SSH public key is one nix-private setting, `vars.ownerSshKey` (no comment), authorized on deadPi, deadT3 and deadMon. A public key is not a secret, so it sits in `settings.nix`, not sops; it moved out because it is a stable identifier and the host list maps which key reaches which home host.
 
 Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi and deadMon). Recipients per file are in nix-private's `.sops.yaml`: the operator key (also the recovery key, backed up offline) plus one key per host.
 
