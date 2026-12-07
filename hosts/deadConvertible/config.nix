@@ -29,6 +29,8 @@
     outputs.nixosModules.desktop.vpn
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.desktop.tailscale
+
+    ./hardening.nix
   ];
 
   networking.hostName = "deadConvertible";
