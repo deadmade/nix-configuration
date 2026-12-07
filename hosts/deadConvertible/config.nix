@@ -7,6 +7,9 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
+
+    inputs.disko.nixosModules.disko
 
     inputs.hardware.nixosModules.common-cpu-amd
     inputs.hardware.nixosModules.common-gpu-amd

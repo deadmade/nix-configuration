@@ -113,6 +113,11 @@
       url = "github:nix-community/nix-jetbrains-plugins";
     };
 
+    disko = {
+      url = "github:nix-community/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixsecauditor = {
       url = "github:unnamed-systems/nixsecauditor";
       inputs.nixpkgs.follows = "nixpkgs";
