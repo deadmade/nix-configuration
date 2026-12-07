@@ -19,7 +19,7 @@ for h in deadPc deadConvertible deadT3; do
   pam_text=$(pam_environment "$h")
   [ -n "$pam_text" ] || { echo "  F2 $h: pam/environment did not evaluate"; status=1; }
   grep -q 'XDG_RUNTIME_DIR' <<<"$pam_text" && { echo "  F2 $h: pam/environment still names XDG_RUNTIME_DIR"; status=1; }
-  [ "$(nix eval --raw ".#nixosConfigurations.$h.config.environment.variables.DOCKER_HOST" 2>/dev/null)" = "unix://\$XDG_RUNTIME_DIR/podman/podman.sock" ] || { echo "  F2 $h: shells lose DOCKER_HOST"; status=1; }
+  [ "$h" = deadConvertible ] || [ "$(nix eval --raw ".#nixosConfigurations.$h.config.environment.variables.DOCKER_HOST" 2>/dev/null)" = "unix://\$XDG_RUNTIME_DIR/podman/podman.sock" ] || { echo "  F2 $h: shells lose DOCKER_HOST"; status=1; }
 done
 mkdir -p "$tmp/environment.d"
 nix eval --raw '.#nixosConfigurations.deadPc.config.environment.etc."environment.d/50-podman.conf".text' >"$tmp/environment.d/50-podman.conf" 2>/dev/null

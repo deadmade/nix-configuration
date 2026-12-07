@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-# Prints PASS or FAIL per deadConvertible finding (1-6) and exits non-zero on any FAIL.
+# Prints PASS or FAIL per deadConvertible finding (2-5) and exits non-zero on any FAIL.
 cd "${1:-.}" || exit 1
 
-nixos='c: let
-  ssh = c.services.openssh.settings;
-  fw = c.networking.firewall;
-in {
-  "1 ssh key-only" = ssh.PasswordAuthentication == false && ssh.KbdInteractiveAuthentication == false
-    && c.users.users.deadmade.openssh.authorizedKeys.keys != [];
+nixos='c: {
   "3 no dead libinput touchpad options" = c.services.libinput.touchpad.clickMethod == null;
   "5 evdi not loaded without a module" = !(builtins.elem "evdi" c.boot.kernelModules)
     || builtins.any (p: builtins.match "evdi.*" p.name != null) c.boot.extraModulePackages;
-  "6 wayvnc only on tailscale0" = !(builtins.elem 5900 fw.allowedTCPPorts)
-    && builtins.elem 5900 (fw.interfaces.tailscale0.allowedTCPPorts or []);
 }'
 
 home='h: let

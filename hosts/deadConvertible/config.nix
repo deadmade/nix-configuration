@@ -2,7 +2,6 @@
   pkgs,
   outputs,
   inputs,
-  vars,
   ...
 }: {
   imports = [
@@ -25,16 +24,11 @@
     outputs.nixosModules.core.user
 
     outputs.nixosModules.desktop.base
-    outputs.nixosModules.desktop.bluetooth
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix
     outputs.nixosModules.desktop.vpn
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.desktop.tailscale
-    outputs.nixosModules.desktop.wayvnc
-
-    outputs.nixosModules.virtualization.podman
-    outputs.nixosModules.virtualization.vm
   ];
 
   networking.hostName = "deadConvertible";
@@ -64,20 +58,6 @@
     pkgs.unstable.ladybird
   ];
 
-  networking.firewall.allowedTCPPorts = [7236 7250];
-  networking.firewall.allowedUDPPorts = [7236 5353];
-
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
-    };
-  };
-
-  users.users.${vars.username}.openssh.authorizedKeys.keys = [vars.ownerSshKey];
-
   services.greetd = {
     enable = true;
 
@@ -91,7 +71,7 @@
 
   hardware = {
     graphics.enable = true;
-    graphics.enable32Bit = true;
+    graphics.enable32Bit = false;
   };
 
   system.stateVersion = "24.11";

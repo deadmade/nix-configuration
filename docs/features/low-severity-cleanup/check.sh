@@ -18,7 +18,7 @@ in {
   F4b-bat-hook = all (c: !(builtins.elem "bat cache --build" c.programs.noctalia.settings.hooks.colors_changed)) homes;
   F4c-librewolf = all (c: !(c.programs.librewolf.policies ? Bookmarks || c.programs.librewolf.policies ? InstallAddonsPermission)) homes;
   F4d-superfile = all (c: (c.programs.superfile.settings.zoxide_support or false) && !(c.programs.superfile.settings ? zoxide)) homes;
-  F4e-bluetooth = all (c: !(c.hardware.bluetooth.settings.General ? Enable)) sys;
+  F4e-bluetooth = all (c: !((c.hardware.bluetooth.settings.General or {}) ? Enable)) sys;
 }'
 
 if json=$(nix eval --impure --json --expr "$expr" 2>"$err"); then
