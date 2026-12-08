@@ -57,6 +57,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - lumo → `#lumo`
 - rider / jetbrains plugins / dotnet SDK → `#rider`
 - librewolf prefs that won't stick → `#librewolf`
+- brave / chromium policies / force-installed browser extensions → `#brave-origin`
 - session variables / `DOCKER_HOST` / `claude` on PATH / `~/.local/bin` → `#session-environment` `#claude-code`
 - deadPc nvidia pin → `#nvidia`
 - deadPi kernel / deploy timeouts / deploy access (sshd, sudo, SD image) / data mounts / rest-server auth → `#deadpi`
