@@ -39,6 +39,7 @@ in
     (ok "systemd-boot enrolls the prepared keys" (lz.settings.secure-boot-enroll or null == "force"))
     (ok "GRUB and systemd-boot off" (!c.boot.loader.grub.enable && !c.boot.loader.systemd-boot.enable))
     (ok "sbctl installed" (any (p: (p.pname or "") == "sbctl") c.environment.systemPackages))
+    (ok "enroll-tpm installed" (any (p: (p.name or "") == "enroll-tpm") c.environment.systemPackages))
     (ok "no by-uuid mounts left from hardware-configuration" (all (d: !hasPrefix "/dev/disk/by-uuid/" d) devices))
     (ok "switch refused without the LUKS partition" (hasPrefix "[ -e /dev/disk/by-partlabel/disk-main-luks ]"
       (c.system.preSwitchChecks.diskoLayout or "")))
