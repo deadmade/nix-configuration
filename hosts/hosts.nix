@@ -9,6 +9,7 @@
       "nix-index-database"
       "hyprsplit"
       "noctalia"
+      "nix-mineral"
       "llm-agents"
       "nixsecauditor"
       "disko"
