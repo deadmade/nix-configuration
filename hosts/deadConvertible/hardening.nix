@@ -20,7 +20,10 @@ in {
         sysrq = "sak";
         oops-panic = false;
       };
-      debug.panic-reboot = false;
+      debug = {
+        panic-reboot = false;
+        quiet-boot = false;
+      };
       etc.harden-gitconfig = false;
     };
     kernel-modules.disable = {

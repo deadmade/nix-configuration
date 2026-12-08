@@ -130,6 +130,7 @@ nix-mineral is imported in `hardening.nix`, not through `core/nix-mineral.nix`, 
 
 - `oops-panic = false`, `panic-reboot = false` — a panic or reboot loses the owner's writing
 - `harden-gitconfig = false` — `core.symlinks = false` flattens symlinks on `git clone`
+- `quiet-boot = false` — with `quiet` and `loglevel=0` the screen stayed black after the boot menu, with no sign of whether boot hung or waited at the LUKS prompt
 - `tcp-window-scaling` left on — nix-mineral warns that turning it off harms high-latency links (hotel Wi-Fi, VPNs)
 
 Strict defaults kept on purpose: ptrace off (`yama` restricted), SMT off, strict IOMMU with AMD force isolation, `efi=disable_early_pci_dma` (`busmaster-bit`; recovery is the previous generation in the boot menu), `nix-wheel`, DNSSEC, random Ethernet MAC, no multilib, Thunderbolt/FireWire module disables, `icmp.ignore-all`. Ping: the NixOS firewall accepts ICMPv6 echo regardless of `allowPing`, and `ts-input` accepts `tailscale0`, so the `icmp_echo_ignore_all` sysctls are what stop echo replies.
