@@ -125,6 +125,18 @@ Files: `pkgs/helium/default.nix`, `pkgs/helium/{update,check}.sh`, `flake/module
 
 Not in nixpkgs. Prebuilt AppImage via `appimageTools.wrapType2` (FHS sandbox, not patchelf). Bump `version` + hashes from imputnet/helium-linux releases (`helium-update`, which must run against the git worktree). `check.sh` is cached, 2s-timeout, always exits 0 — nix-direnv re-evals the hook on every `cd`. extraPkgs: libva, pipewire, vulkan-loader. Desktop `Exec=` is rewritten to the wrapper.
 
+## Lumo
+
+Files: `pkgs/lumo/default.nix`, `pkgs/lumo/{update,check}.sh`, `flake/modules/per-system.nix`
+
+Proton's Lumo Desktop (Tauri). Not in nixpkgs, and Proton has no GitHub releases. Repackages Proton's official `.deb` with `autoPatchelfHook` + `wrapGAppsHook3` against nixpkgs' `webkitgtk_4_1`; preferred over the third-party DigitalArchon AppImage. x86_64 only — Proton ships no arm64 build. Version comes from the Tauri updater manifest `lumo.protondownload.com/desktop/linux/latest.json` (`lumo-update`, against the git worktree; `check.sh` as for Helium). The tray icon library is `dlopen`ed, so `libayatana-appindicator` goes on `LD_LIBRARY_PATH` rather than `buildInputs`. Desktop `Exec=` is rewritten to the wrapper so the `proton-lumo://` sign-in callback resolves without PATH.
+
+## Proton Bridge
+
+Files: `hosts/deadPc/home.nix`
+
+nixpkgs `protonmail-bridge` via Home Manager's `services.protonmail-bridge`: a headless `--noninteractive` user service on `graphical-session.target` (Hyprland's HM `systemd.enable` provides it), not the GUI package — the GUI starts its own bridge and would fight the service for the lock. Credentials go to gnome-keyring over Secret Service (`core.security`), so no `extraPackages`. Login is a one-time manual step: stop the service, `protonmail-bridge --cli` → `login`, `info` for the IMAP/SMTP password, then start the service again.
+
 ## Rider
 
 Files: `modules/home-manager/coding/rider.nix`, `overlays/default.nix` (`unstable-packages`), input `nix-jetbrains-plugins`

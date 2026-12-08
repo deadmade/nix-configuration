@@ -16,7 +16,7 @@ Checks and formatting:
 
 - `nix flake check` — custom outputs (`nixosModules`, `homeManagerModules`, …) emit informational warnings; expected
 - `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after `direnv allow`, which each checkout and worktree needs once (without it, commits there fail on the missing `.pre-commit-config.yaml`), or run `nix develop`. Commit messages must be Conventional Commits
-- `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`
+- `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`, `lumo-update`
 - Hyprland runtime check: `bash docs/features/hyprland-reload-resize/check.sh .` runs deadPc's built `hyprland.lua` in a separate Hyprland nested in headless labwc (never the live session) and checks resize mode, reload and swallow; extend it when changing autostart, binds or submaps. Top-level Lua reruns on every reload (`docs/solutions/hyprland-reload-reruns-lua-config.md`)
 - Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` (and `homeConfigurations."deadmade@<host>".activationPackage.drvPath`) must be unchanged; `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
 - Host-config regression check (no NixOS test harness): a script printing PASS/FAIL lines from `nix eval --raw .#nixosConfigurations.<host>.config --apply '<expr>'`, e.g. `docs/features/deadpi-hardening/check.sh`. Prove a line bites by applying the same expression to `(nixosConfigurations.<host>.extendModules { modules = [<mutation>]; }).config`
@@ -53,6 +53,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - nix-mineral → `#nix-mineral`
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
+- lumo → `#lumo`
 - rider / jetbrains plugins / dotnet SDK → `#rider`
 - librewolf prefs that won't stick → `#librewolf`
 - session variables / `DOCKER_HOST` / `claude` on PATH / `~/.local/bin` → `#session-environment` `#claude-code`

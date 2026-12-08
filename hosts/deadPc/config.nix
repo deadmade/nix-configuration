@@ -64,6 +64,7 @@
     pkgs.unstable.vlc
     pkgs.unstable.telegram-desktop
     pkgs.element-desktop
+    pkgs.unstable.ladybird
   ];
 
   services.greetd = {

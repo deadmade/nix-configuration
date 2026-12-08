@@ -24,10 +24,15 @@
     helium-update = pkgs.writeShellScriptBin "helium-update" ''
       exec "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/pkgs/helium/update.sh" "$@"
     '';
+
+    lumo-update = pkgs.writeShellScriptBin "lumo-update" ''
+      exec "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/pkgs/lumo/update.sh" "$@"
+    '';
   in {
     formatter = pkgs.alejandra;
 
     packages.helium = pkgs.callPackage ../../pkgs/helium {};
+    packages.lumo = pkgs.callPackage ../../pkgs/lumo {};
 
     packages.claude-science =
       (import inputs.nixpkgs {
@@ -42,6 +47,7 @@
         pre-commit-check.shellHook
         + ''
           "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/pkgs/helium/check.sh" || true
+          "$(${pkgs.git}/bin/git rev-parse --show-toplevel)/pkgs/lumo/check.sh" || true
         '';
       buildInputs = pre-commit-check.enabledPackages;
       packages = with pkgs; [
@@ -49,6 +55,7 @@
         ripgrep
         curl
         helium-update
+        lumo-update
       ];
     };
   };

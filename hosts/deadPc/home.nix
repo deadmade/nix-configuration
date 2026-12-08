@@ -30,6 +30,7 @@
 
   home.packages = with pkgs; [
     pkgs.helium
+    pkgs.lumo
   ];
 
   wayland.windowManager.hyprland = {
