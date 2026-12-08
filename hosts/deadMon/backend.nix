@@ -373,6 +373,8 @@ in {
       limits_config = {
         retention_period = "720h";
         allow_structured_metadata = true;
+        # The limit applies per 1h query split, before topk; top-N panels pass the default 500.
+        max_query_series = 5000;
       };
       # gRPC listens on loopback only; without this the frontend advertises
       # the first interface address and queriers can never answer it.

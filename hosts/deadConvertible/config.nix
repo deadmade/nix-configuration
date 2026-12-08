@@ -6,6 +6,9 @@
 }: {
   imports = [
     ./hardware-configuration.nix
+    ./disko.nix
+
+    inputs.disko.nixosModules.disko
 
     inputs.hardware.nixosModules.common-cpu-amd
     inputs.hardware.nixosModules.common-gpu-amd
@@ -14,7 +17,7 @@
 
     outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
-    outputs.nixosModules.core.grub2-bootloader
+    outputs.nixosModules.core.lanzaboote-bootloader
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.network
     outputs.nixosModules.core.nixsecauditor
