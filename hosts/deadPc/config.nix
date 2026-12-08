@@ -30,6 +30,7 @@
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.desktop.base
     outputs.nixosModules.desktop.bluetooth
+    outputs.nixosModules.desktop.brave-origin
     outputs.nixosModules.desktop.logitech
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix

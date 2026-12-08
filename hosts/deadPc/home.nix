@@ -28,7 +28,6 @@
   ];
 
   home.packages = with pkgs; [
-    pkgs.helium
     pkgs.lumo
   ];
 

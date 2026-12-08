@@ -29,6 +29,7 @@
     outputs.nixosModules.core.user
 
     outputs.nixosModules.desktop.base
+    outputs.nixosModules.desktop.brave-origin
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix
     outputs.nixosModules.desktop.vpn
