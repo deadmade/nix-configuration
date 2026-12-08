@@ -26,19 +26,22 @@ in {
     kernel-modules.disable = {
       bluetooth-related = true;
       intelme-related = true;
+      algif-related = false;
     };
     extras.system = {
       lock-root = true;
       minimize-swapping = true;
     };
-    filesystems.normal = lib.genAttrs execDirs (_: {
-      enable = true;
-      options = {
-        noexec = false;
-        exec = true;
-        nofail = true;
-      };
-    });
+    filesystems.normal =
+      lib.genAttrs execDirs (_: {
+        enable = true;
+        options = {
+          noexec = false;
+          exec = true;
+          nofail = true;
+        };
+      })
+      // {"/home".options.bind = false;};
   };
 
   systemd.tmpfiles.rules =

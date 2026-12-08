@@ -75,6 +75,7 @@ in
     (ok "G7 root locked"
       (c.users.users.root.hashedPassword == "!" && elem "users" (lockRoot.deps or [])
         && has "usermod -p '!' root" (lockRoot.text or "")))
+    (ok "G7 TPM enrollment keeps af_alg and algif_skcipher" (!has "install af_alg " kmods && !has "install algif_skcipher " kmods))
     (ok "G7 Nix limited to wheel" (c.nix.settings.allowed-users == ["@wheel"]))
   ]
 EOF
