@@ -8,7 +8,7 @@ Personal NixOS + Home Manager flake for `deadPc`, `deadConvertible`, `deadT3`, `
 
 - `constants.nix` — `vars` (username, git identity, browser, terminal, keyboard layout, plus the private settings and `sopsFiles` merged in from the private input `nix-private`) and `hostDefinitions` from `hosts/hosts.nix`. Injected as `_module.args`.
 - `exports.nix` — builds the registries and exposes them both as flake outputs (`nixosModules`, `homeManagerModules`, `overlays`) and as `projectOutputs` for internal use.
-- `hosts.nix` / `home.nix` — iterate `hostDefinitions` to build `nixosConfigurations` and `homeConfigurations`. Both pass `{ inputs, vars, outputs }` from `flake/lib/host-args.nix`: `inputs` is filtered to the host's `inputs` allowlist in `hosts/hosts.nix` plus `self`, `nixpkgs`, `nixpkgs-unstable`, `home-manager`; `outputs` is `projectOutputs` with `overlays` rebuilt from those filtered inputs, so `pkgs.inputs.*` is scoped the same way. A host with `useSdImage` also gets nixpkgs' `sd-card/sd-image-aarch64.nix`, and `extraNixosModules` appends further modules. Inside any module, **`outputs` is this repo's registry**, not a flake-utils `outputs`.
+- `hosts.nix` — iterates `hostDefinitions` to build `nixosConfigurations`; there is no `homeConfigurations`. It passes `{ inputs, vars, outputs }` from `flake/lib/host-args.nix`: `inputs` is filtered to the host's `inputs` allowlist in `hosts/hosts.nix` plus `self`, `nixpkgs`, `nixpkgs-unstable`, `home-manager`; `outputs` is `projectOutputs` with `overlays` rebuilt from those filtered inputs, so `pkgs.inputs.*` is scoped the same way. A host with `useSdImage` also gets nixpkgs' `sd-card/sd-image-aarch64.nix`, and `extraNixosModules` appends further modules. Inside any module, **`outputs` is this repo's registry**, not a flake-utils `outputs`.
 - `per-system.nix` — formatter, dev shell, git hooks. Also exposes `packages.helium`, `packages.lumo` and `packages.claude-science` (unfree, so it uses a locally-configured nixpkgs rather than the shared `pkgs`).
 - `deploy.nix` — deploy-rs nodes for hosts that have `hosts/<name>/deploy.nix`. That file is a plain attrset, not a NixOS module. Each node's `hostname` comes from `vars.<host>.ip` (nix-private), so a deploy host needs that entry there.
 
@@ -21,13 +21,13 @@ Everything composes through plain NixOS / Home Manager modules. There are no cus
    - `bar/` with `default.nix` → imported as one module
    - `baz/` without `default.nix` → nested registry (omitted when empty)
    Only real module dirs (`windowManager/hyprland`, `kitty`, `starship`) keep a `default.nix`.
-2. **Hosts** (`hosts/<name>/config.nix`, `home.nix`): a flat `imports` list naming every module (`outputs.nixosModules.<domain>.<name>`, `outputs.homeManagerModules.<domain>.<name>`) plus host hardware and overrides. No bundles, no `builtins.attrValues`. `hosts/hosts.nix` maps host name → `{ system, inputs, nixosModules, homeModule, enableHome, ... }`.
+2. **Hosts** (`hosts/<name>/config.nix`, `home.nix`): a flat `imports` list naming every module (`outputs.nixosModules.<domain>.<name>`, `outputs.homeManagerModules.<domain>.<name>`) plus host hardware and overrides. No bundles, no `builtins.attrValues`. A host with Home Manager imports `outputs.nixosModules.core.home-manager` and sets `home-manager.users.deadmade = ./home.nix` in its `config.nix`. `hosts/hosts.nix` maps host name → `{ system, inputs, nixosModules, ... }`.
 
 **To add a module:** create the `.nix` file under the right domain directory (auto-discovered). Then add it to the `imports` of **each host** that should get it — nothing picks modules up automatically. If the module reads `inputs.<flake>`, add that input to the `inputs` list of each such host in `hosts/hosts.nix`, or evaluation fails with "attribute missing". It goes live on the next rebuild once it is `git add`ed. Untracked files are invisible to flake evaluation; keep WIP outside `modules/`.
 
 **To add a host:** add an entry to `hosts/hosts.nix` (including its `inputs` allowlist) and create `hosts/<name>/`. A host with `hosts/<name>/deploy.nix` also needs `<name>.ip` in nix-private (see `docs/decisions.md` `#private-repo`), then `nix flake update nix-private`.
 
-Home configurations are standalone (`flake.homeConfigurations`), so Stylix `homeManagerIntegration.followSystem` never applies. Shared Stylix values live in `flake/lib/theme.nix` and are imported by both the NixOS and Home Manager stylix modules.
+Home Manager is built inside each NixOS system by `modules/nixos/core/home-manager.nix` (`useGlobalPkgs`, `useUserPackages`, `extraSpecialArgs = { inputs, outputs, vars }`, so Home Manager modules see the same arguments as NixOS ones). Stylix's NixOS module adds its Home Manager module and copies the theme (`homeManagerIntegration.autoImport`, `followSystem`); `modules/home-manager/core/stylix.nix` only toggles Home Manager targets. Shared Stylix values live in `flake/lib/theme.nix`, imported by the NixOS stylix module. See `docs/decisions.md` `#home-manager`.
 
 ## Overlays
 
@@ -38,7 +38,7 @@ Home configurations are standalone (`flake.homeConfigurations`), so Stylix `home
 - `modifications` — patches (currently logiops)
 - `unstable-packages` — `pkgs.unstable.*` from the `nixpkgs-unstable` input
 
-NixOS applies `unstable-packages` and `modifications` (`modules/nixos/core/defaults.nix`); Home Manager applies all four (`modules/home-manager/core/nixConfig.nix`). nixpkgs stable is the default; pull individuals from unstable via `pkgs.unstable`.
+`modules/nixos/core/defaults.nix` applies all four; Home Manager uses that `pkgs` (`useGlobalPkgs`). nixpkgs stable is the default; pull individuals from unstable via `pkgs.unstable`.
 
 ## Custom packages
 

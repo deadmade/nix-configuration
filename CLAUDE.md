@@ -7,10 +7,9 @@ Personal NixOS + Home Manager flake (`deadPc`, `deadConvertible`, `deadT3`, `dea
 Rebuild uses `nh`, aliased in `modules/home-manager/core/aliases.nix`:
 
 - `nos` → `nh os switch .`
-- `nhs` → `nh home switch .`
-- `nosf` / `nhsf` — same with `--update`
+- `nosf` — same with `--update`
 
-Lower-level: `sudo nixos-rebuild switch --flake .#<host>` (needs the GitHub SSH key for `nix-private`; see `#private-repo`) and `home-manager switch --flake .#deadmade@<host>`. On nix-mineral hosts (`deadPc`, `deadConvertible`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable.
+Home Manager is a NixOS module (`#home-manager`), so `nos` applies system and home together; there is no `homeConfigurations` output. Lower-level: `sudo nixos-rebuild switch --flake .#<host>` (needs the GitHub SSH key for `nix-private`; see `#private-repo`). On nix-mineral hosts (`deadPc`, `deadConvertible`) prefer `nixos-rebuild boot` + reboot so the prior generation stays bootable; a dotfile-only change may use `nos`.
 
 Checks and formatting:
 
@@ -18,7 +17,7 @@ Checks and formatting:
 - `nix fmt` / `alejandra` — formatter. Git hooks (alejandra, deadnix, convco, trufflehog, merge-conflict, large-file, end-of-file) install when the dev shell loads: `.envrc` does that on `cd` after `direnv allow`, which each checkout and worktree needs once (without it, commits there fail on the missing `.pre-commit-config.yaml`), or run `nix develop`. Commit messages must be Conventional Commits
 - `nix develop` — `lazygit`, `ripgrep`, `curl`, `helium-update`, `lumo-update`
 - Hyprland runtime check: `bash docs/features/hyprland-reload-resize/check.sh .` runs deadPc's built `hyprland.lua` in a separate Hyprland nested in headless labwc (never the live session) and checks resize mode, reload and swallow; extend it when changing autostart, binds or submaps. Top-level Lua reruns on every reload (`docs/solutions/hyprland-reload-reruns-lua-config.md`)
-- Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` (and `homeConfigurations."deadmade@<host>".activationPackage.drvPath`) must be unchanged; `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
+- Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` must be unchanged (it contains Home Manager); `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
 - Host-config regression check (no NixOS test harness): a script printing PASS/FAIL lines from `nix eval --raw .#nixosConfigurations.<host>.config --apply '<expr>'`, e.g. `docs/features/deadpi-hardening/check.sh`. Prove a line bites by applying the same expression to `(nixosConfigurations.<host>.extendModules { modules = [<mutation>]; }).config`
 
 ## Architecture (short)
@@ -29,7 +28,7 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 **Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`. A deploy host also needs `<name>.ip` in nix-private (`#private-repo`).
 
-Overlays: `pkgs.unstable.*` and `modifications` everywhere; `pkgs.inputs.<flake>` and custom `pkgs/` via `additions` only in Home Manager. Shared Stylix base: `flake/lib/theme.nix`.
+Overlays: all four (`additions` for custom `pkgs/`, `flake-inputs` for `pkgs.inputs.<flake>`, `modifications`, `unstable-packages` for `pkgs.unstable.*`) are applied once in `modules/nixos/core/defaults.nix`; Home Manager uses the system `pkgs` and must not set `nixpkgs.*`. Shared Stylix base: `flake/lib/theme.nix`.
 
 Private data comes from the private flake input `nix-private` via `vars` (`flake/modules/constants.nix`); see `#private-repo`.
 
@@ -51,6 +50,7 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 
 - noctalia / hyprland / stylix / theme / gtk / qt → `docs/decisions.md` `#desktop` `#noctalia-plugins` `#hyprland`
 - nix-mineral → `#nix-mineral`
+- home-manager / `useGlobalPkgs` / stylix home-manager integration → `#home-manager`
 - deadConvertible hardening / nix-mineral on the laptop → `#deadconvertible-hardening`
 - `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`

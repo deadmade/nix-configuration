@@ -2,7 +2,7 @@
 
 - **Seen:** 2026-12-04, review finding on `modules/home-manager/windowManager/hyprland/config.nix`; reproduced with
   `docs/features/hyprland-reload-resize/check.sh` (`reload does not launch the browser again: expected 1, got 2`).
-- **Cause:** a reload (`hyprctl reload`, `nhs` with a changed `hyprland.lua`) runs `cleanTimers()` and
+- **Cause:** a reload (`hyprctl reload`, `nos` with a changed `hyprland.lua`) runs `cleanTimers()` and
   `clearEvents()`, rebuilds the Lua state and reruns the whole file (Hyprland 0.57.2
   `src/config/lua/ConfigManager.cpp:609-730`). The browser autostart's `layer.opened` subscription and 15 s fallback
   timer sat at top level, so each reload armed them again; the bar was already mapped, and the fallback launched the

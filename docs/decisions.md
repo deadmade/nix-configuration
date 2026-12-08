@@ -10,7 +10,7 @@ Noctalia owns the desktop background and the runtime palette (`theme.source = "w
 
 Stylix `image` is **not** the wallpaper. mpvpaper draws a video. The image is still set because `stylix/palette.nix` throws if both `image` and `base16Scheme` are null. Do not enable Stylix hyprland/hyprpaper/grub wallpaper targets; hyprpaper was painting a second layer under Noctalia.
 
-`base16Scheme` is Catppuccin Mocha, for the handful of apps Noctalia cannot template. Wallpaper-derived base16 was tried: Stylix assigns dominant colours without regard to slot meaning, so git diff +/- and error/success text collapse. Fonts and cursor stay Stylix's job. Both NixOS and Home Manager stylix modules import `flake/lib/theme.nix` so they cannot drift. Do not wrap the NixOS stylix attrset in a blanket `lib.mkDefault` — a host setting `stylix.<anything>` would then replace the whole set.
+`base16Scheme` is Catppuccin Mocha, for the handful of apps Noctalia cannot template. Wallpaper-derived base16 was tried: Stylix assigns dominant colours without regard to slot meaning, so git diff +/- and error/success text collapse. Fonts and cursor stay Stylix's job. The theme is set once, in the NixOS stylix module from `flake/lib/theme.nix`; Home Manager inherits it (`#home-manager`). Do not wrap the NixOS stylix attrset in a blanket `lib.mkDefault` — a host setting `stylix.<anything>` would then replace the whole set.
 
 Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia target (Stylix master) forces its own opacities and colours onto a shell that already themes itself from the wallpaper. Those files are either rewritten by Noctalia `apply.sh` (EACCES on a store symlink) or already themed elsewhere. GTK theme name, icons, and fonts live in `desktop/gtk.nix` (`adw-gtk3-dark`, `gtk4.theme = null` so HM does not write `gtk.css`). `GTK_THEME` in `modules/nixos/desktop/base.nix` repeats the name for the whole session (`#session-environment`) and overrides `settings.ini`, so change both together. Qt: Noctalia's qt template writes only a palette file; `desktop/qt.nix` points qt5ct/qt6ct at it. Builtin starship id is not used — its `apply.sh` cats onto a store symlink. A user template renders the palette into a path we choose; layout stays in `terminal/starship/starship.toml`. Tmux: `source-file -q "$HOME/.config/tmux/themes/noctalia.conf"` must be byte-exact and the last line of `extraConfig`, or Noctalia's apply.sh dies EACCES rewriting the store symlink.
 
@@ -82,6 +82,19 @@ File: `modules/nixos/core/nix-mineral.nix`. Host: `deadPc`. deadConvertible impo
 - `multilib = true` — PipeWire 32-bit + Wine
 
 Prefer `nixos-rebuild boot` + reboot on this host so the prior generation stays bootable.
+
+## Home Manager
+
+Files: `modules/nixos/core/home-manager.nix`, `modules/nixos/core/defaults.nix`, `modules/home-manager/core/stylix.nix`, `hosts/{deadPc,deadConvertible}/config.nix`
+
+Home Manager runs as a NixOS module, one output and one switch per host. The standalone `homeConfigurations` had to be switched separately and drifted from the system; it bought nothing on single-user hosts.
+
+- `useGlobalPkgs`: Home Manager uses the system `pkgs`. A Home Manager module that sets `nixpkgs.config` or `nixpkgs.overlays` fails evaluation (home-manager 26.11), so overlays go in `core/defaults.nix`, which applies all four.
+- Stylix: the NixOS stylix module adds the Home Manager stylix module to every user (`homeManagerIntegration.autoImport`) and copies the theme as defaults (`followSystem`). Never import `inputs.stylix.homeModules.stylix` in a Home Manager module as well; the second copy clashes. `followSystem` copies no `targets.*` (only `qt.platform`), so Home Manager targets stay in `core/stylix.nix`.
+- `useUserPackages`: Home Manager's profile is `/etc/profiles/per-user/deadmade`, not `~/.nix-profile`. Home Manager follows NixOS for `fonts.fontconfig.enable` (so it writes its own fontconfig files) and for `i18n.glibcLocales` (the trimmed NixOS locale archive).
+- A dotfile-only change may use `nos`; system changes on nix-mineral hosts stay `nixos-rebuild boot` + reboot.
+- Migration from standalone, once per machine: the first switch moves files in the way to `*.hm-backup` (`backupFileExtension`; a second collision on the same path fails the `home-manager-deadmade` unit). It also removes the standalone `home-manager-path` from the user profile, and Hyprland and noctalia come from there, so booting a pre-change generation starts no desktop. Recover from a TTY with `nix profile rollback` on the user profile, or `nh home switch` from a checkout of the pre-change commit; the profile rollback exists only while `programs.nh.clean`'s timer (`--keep-since 4d --keep 3`) keeps that generation. Old standalone generations under `~/.local/state/nix/profiles/home-manager*` are removed by hand.
+- deadConvertible gets Home Manager inside NixOS with its disko reinstall: its pre-switch check refuses `nos` on the old disk layout, so until then its standalone Home Manager stays as it was.
 
 ## Nvidia
 
@@ -242,8 +255,8 @@ Files: `hosts/deadConvertible/disko.nix`, `modules/nixos/core/lanzaboote-bootloa
 
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
 - **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. Disk via disko (LUKS2 + btrfs), boot via lanzaboote; see Disk encryption and Secure Boot. Travel hardening: `#deadconvertible-hardening`.
-- **deadPi** — see DeadPi. `enableHome = false`, `useSdImage` (SD image build without the installer profile).
-- **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo). `enableHome = false`.
+- **deadPi** — see DeadPi. `useSdImage` (SD image build without the installer profile).
+- **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo).
 
 Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.
 
@@ -276,6 +289,6 @@ Secrets use sops-nix with age (`modules/nixos/core/sops.nix`, imported by deadPi
 
 - deadPi decrypts with a dedicated age key at `/var/lib/sops-nix/key.txt`, placed by hand (nix-private README), not its SSH host key: on a fresh flash the host key is created after activation, and a reflash would change it. A missing key file makes `sops-install-secrets` report `cannot read keyfile`, a key that is not a recipient `failed to decrypt`; either way `switch-to-configuration` exits 2 and deploy-rs rolls back, and `--dry-activate` shows it only on stderr, so grep that for `sops-install-secrets: ` (the error prefix; `nix copy` also prints the package name).
 - deadPi's `admin` and `nixos` read `hashedPasswordFile` from the `neededForUsers` secret `login-password-hash`. With `users.mutableUsers = true` that applies only to users not yet in `/etc/shadow`; to change a password on an existing install, use `mutableUsers = false` (handle root first) or `passwd`.
-- sops-nix is pinned by rev in its URL, so `nosf`/`nhsf` (`--update`) cannot move it. A bump means editing the URL and re-running the deadPi build (`nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`), since upstream CI does not cover this NixOS release.
+- sops-nix is pinned by rev in its URL, so `nosf` (`--update`) cannot move it. A bump means editing the URL and re-running the deadPi build (`nix build .#nixosConfigurations.deadPi.config.system.build.toplevel`), since upstream CI does not cover this NixOS release.
 
 The public git history was squashed into one commit on 2026-12-03 (`main` force-pushed, every other remote branch deleted), so commit SHAs in older run notes no longer resolve. The merged PRs' commits stay readable under GitHub's `refs/pull/*` until GitHub Support removes them; that request is tracked in nix-private's README (`## History inventory`), not here. Open follow-ups are tracked in nix-private's README (`## Open follow-ups`).
