@@ -27,7 +27,7 @@ Everything composes through plain NixOS / Home Manager modules. There are no cus
 
 **To add a host:** add an entry to `hosts/hosts.nix` (including its `inputs` allowlist) and create `hosts/<name>/`. A host with `hosts/<name>/deploy.nix` also needs `<name>.ip` in nix-private (see `docs/decisions.md` `#private-repo`), then `nix flake update nix-private`.
 
-Home Manager is built inside each NixOS system by `modules/nixos/core/home-manager.nix` (`useGlobalPkgs`, `useUserPackages`, `extraSpecialArgs = { inputs, outputs, vars }`, so Home Manager modules see the same arguments as NixOS ones). Stylix's NixOS module adds its Home Manager module and copies the theme (`homeManagerIntegration.autoImport`, `followSystem`); `modules/home-manager/core/stylix.nix` only toggles Home Manager targets. Shared Stylix values live in `flake/lib/theme.nix`, imported by the NixOS stylix module. See `docs/decisions.md` `#home-manager`.
+Home Manager is built inside the NixOS systems of hosts that import `core.home-manager` (deadPc, deadConvertible), by `modules/nixos/core/home-manager.nix` (`useGlobalPkgs`, `useUserPackages`, `extraSpecialArgs = { inputs, outputs, vars }`, so Home Manager modules see the same arguments as NixOS ones). Stylix's NixOS module adds its Home Manager module and copies the theme (`homeManagerIntegration.autoImport`, `followSystem`); `modules/home-manager/core/stylix.nix` only toggles Home Manager targets. Shared Stylix values live in `flake/lib/theme.nix`, imported by the NixOS stylix module. See `docs/decisions.md` `#home-manager`.
 
 ## Overlays
 

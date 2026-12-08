@@ -9,7 +9,7 @@ report() { if [ "$1" = 0 ]; then echo "PASS $2"; else echo "FAIL $2"; fail=1; fi
 ev() { nix eval "$@" 2>/dev/null </dev/null; }
 base_root=${XDG_CACHE_HOME:-$HOME/.cache}/home-manager-nixos-module
 norm() { sed -E 's|/nix/store/[a-z0-9]{32}-|/nix/store/HASH-|g; s|/home/deadmade/\.nix-profile|/etc/profiles/per-user/deadmade|g; /LOCALE_ARCHIVE/d' "$1"; }
-session_vars() { echo "$(grep -oE '/nix/store/[a-z0-9]{32}-hm-session-vars.sh' "$1/.zshenv" | head -1)/etc/profile.d/hm-session-vars.sh"; }
+session_vars_file() { echo "$(grep -oE '/nix/store/[a-z0-9]{32}-hm-session-vars.sh' "$1/.zshenv" | head -1)/etc/profile.d/hm-session-vars.sh"; }
 
 [ "$(ev --impure --expr '(builtins.getFlake (toString ./.)).outputs ? homeConfigurations')" = false ]
 report $? "homeConfigurations is gone"
@@ -51,7 +51,7 @@ for h in deadPc deadConvertible; do
 
   status=1
   if [ -n "$new" ] && [ -d "$base" ]; then
-    cmp -s <(norm "$(session_vars "$base")") <(norm "$(session_vars "$new")") && status=0
+    cmp -s <(norm "$(session_vars_file "$base")") <(norm "$(session_vars_file "$new")") && status=0
   fi
   report $status "$h session variables unchanged"
 
