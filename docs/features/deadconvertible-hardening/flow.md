@@ -1,7 +1,7 @@
 ---
 flow: feature
-phase: finish
-now: Waiting for you: pick how the branch ends.
+phase: done
+now: Done: merged into main.
 ---
 
 # deadConvertible hardening: flow
@@ -158,6 +158,12 @@ Status: decided 2026-12-08: keep. confirmed at Decide
 
 The final review's Important 1 (the laptop sends its hostname and a machine-wide DHCPv6 DUID to every network, undoing G2's per-network MAC) was fixed in 77d5eb7 with three NetworkManager keys (`ipv4.dhcp-send-hostname = false`, `ipv6.dhcp-send-hostname = false`, `ipv6.dhcp-duid = "stable-uuid"`) and a G2 check line. No plan task's `Adds:` names them (deviation class 5), so the fix should have gone to the owner before it was made. Options: keep (recommended: it is what G2 asks for, three lines, rendered conf verified) or revert 77d5eb7's NetworkManager half.
 
+### Integration with main's disko and Secure Boot run
+
+Status: decided 2026-12-08: integrate all three
+
+Close found main already carrying the disko/Secure Boot run, so this branch merged second. A trial merge showed the `## Hosts` conflict, the bind assertion firing on disko's btrfs `/home`, and `enroll-tpm` needing `algif_skcipher` in the booted system. The owner picked: merge main in (5287b3b), `/home` bind off, `algif-related = false` with a new G7 check line, boot-menu wording (5a0200c); merged into main as a3cac3b after the owner committed main's own work.
+
 ## Walkthrough
 
 | goal | plan task | file:line | test |
@@ -184,3 +190,4 @@ The final review's Important 1 (the laptop sends its hostname and a machine-wide
 ## Run verdict
 
 - Worked as a whole: yes; clean: yes (owner, 2026-12-08).
+- Merged into main (a3cac3b). Merged result: check.sh 40 PASS, disko check 17 PASS, earlier scripts as on main, only deadConvertible drvPaths changed against 7e51519, builds and `nix flake check` green.
