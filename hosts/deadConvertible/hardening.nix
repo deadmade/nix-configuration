@@ -19,6 +19,9 @@ in {
       kernel = {
         sysrq = "sak";
         oops-panic = false;
+        strict-iommu = false;
+        amd-iommu-force-isolation = false;
+        busmaster-bit = true;
       };
       debug = {
         panic-reboot = false;

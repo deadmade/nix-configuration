@@ -56,7 +56,7 @@ in
     (ok "G4 Bluetooth kernel modules disabled" (has "install btusb " kmods && has "install bluetooth " kmods))
     (ok "G5 Intel ME kernel modules disabled" (has "install mei " kmods))
     (ok "G4 Thunderbolt and FireWire modules disabled" (has "install thunderbolt " kmods && has "install firewire_core " kmods))
-    (ok "G4 IOMMU strict" (elem "iommu.strict=1" params && elem "amd_iommu=force_isolation" params))
+    (ok "G4 IOMMU and early PCI DMA parameters off" (!any (p: elem p ["iommu=force" "iommu.strict=1" "amd_iommu=force_isolation" "efi=disable_early_pci_dma"]) params))
     (ok "G5 SMT off" (elem "mitigations=auto,nosmt" params))
     (ok "G5 no panic parameters" (!any (p: elem p ["panic_on_warn=1" "oops=panic" "panic=-1"]) params))
     (ok "G5 git keeps symlinks"
