@@ -42,7 +42,7 @@
         }
         {
           name = "Amazon";
-          shortcut = "a";
+          shortcut = "amz";
           url = "https://www.amazon.de/s?k={searchTerms}";
         }
         {
