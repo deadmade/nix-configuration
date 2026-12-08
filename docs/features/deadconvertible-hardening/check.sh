@@ -105,7 +105,7 @@ EOF
 
 caches=$(nix eval --json --file flake.nix nixConfig) || exit 1
 out=$(nix eval --raw .#nixosConfigurations.deadConvertible.config --apply "($nixos) (builtins.fromJSON ''$caches'')") || exit 1
-hout=$(nix eval --raw '.#homeConfigurations."deadmade@deadConvertible".config' --apply "$home") || exit 1
+hout=$(nix eval --raw '.#nixosConfigurations.deadConvertible.config.home-manager.users.deadmade' --apply "$home") || exit 1
 out=$(printf '%s\n%s' "$out" "$hout")
 printf '%s\n' "$out" | grep -v '^$'
 [[ $'\n'$out != *$'\n'FAIL* ]]

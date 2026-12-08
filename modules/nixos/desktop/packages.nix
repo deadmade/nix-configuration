@@ -10,7 +10,6 @@
     pkgs.unstable.obs-studio
     pkgs.unstable.legcord
     pkgs.unstable.bubblewrap
-    home-manager
     nautilus
     pkgs.unstable.jq
   ];

@@ -7,7 +7,7 @@ The steps below use deadConvertible; for another host pass its name to `install.
 ## 1. Before
 
 - Do not `nos` the old install onto this config: its root is `/dev/mapper/crypted`, which the old disk does not have. The switch refuses with `disk-main-luks missing` before it changes anything.
-- Copy off anything you still need: step 2 wipes the whole disk. Keep the GitHub SSH key off it too (a USB stick), since steps 2 and 7 need it.
+- Copy off anything you still need: step 2 wipes the whole disk. Keep the GitHub SSH key off it too (a USB stick), since step 2 needs it.
 - Firmware:
   - set an admin password;
   - put Secure Boot in Setup Mode ("Reset to Setup Mode" or clear the platform key; not "Clear All Keys", which also drops the revocation list);
@@ -36,6 +36,8 @@ It stops before touching the disk unless the agent holds a key and `bootctl stat
 3. Runs `nixos-install --flake`, which asks for a root password.
 4. Asks for a password for each normal user (`deadmade`; the config sets none).
 5. Copies the clone to `programs.nh.flake` (`~/projects/nix-configuration`) on the new disk.
+
+The system it installs includes Home Manager; `home-manager-deadmade.service` activates it on first boot.
 
 Expect two prompts on the way: nix asks whether to accept the flake's `nixConfig` substituters (yes), and root's first SSH connection asks to trust GitHub's host key during `nixos-install` (compare it with GitHub's published fingerprints). lanzaboote's tools follow this flake's nixpkgs, so they are not in any cache and build on the ISO, which takes a few minutes. Evaluating the flake fetches `nix-private` over SSH, so the script keeps the agent for root with `--preserve-env=SSH_AUTH_SOCK`.
 
@@ -68,17 +70,6 @@ lanzaboote creates no firmware boot entry: the laptop boots the ESP's fallback `
 nix shell nixpkgs#efibootmgr   # not installed on the system
 efibootmgr                     # list entries
 sudo efibootmgr -b <n> -B      # delete the old GRUB entry
-```
-
-## 7. Home Manager
-
-The clone is already in `~/projects/nix-configuration`, where `programs.nh.flake` points; the `nhs` alias only exists after the first Home Manager run:
-
-```sh
-eval "$(ssh-agent)"
-ssh-add <path to the GitHub key>
-cd ~/projects/nix-configuration
-nh home switch .
 ```
 
 ## Later

@@ -15,7 +15,6 @@ Personal NixOS + Home Manager flake configuration for multiple hosts.
 - `nix flake show --all-systems`
 - `nix flake check`
 - `sudo nixos-rebuild switch --flake .#<host>`
-- `home-manager switch --flake .#deadmade@<host>`
 
 Every host needs the private flake input `nix-private`, fetched over GitHub SSH, so these work only with that key loaded (`nh os switch .`, or sudo keeping `SSH_AUTH_SOCK`). See [`docs/decisions.md#private-repo`](docs/decisions.md#private-repo).
 

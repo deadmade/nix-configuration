@@ -1,9 +1,6 @@
 {outputs, ...}: {
   nixpkgs = {
-    overlays = [
-      outputs.overlays.unstable-packages
-      outputs.overlays.modifications
-    ];
+    overlays = builtins.attrValues outputs.overlays;
     config.allowUnfree = true;
   };
 

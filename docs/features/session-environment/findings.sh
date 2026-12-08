@@ -7,11 +7,11 @@ pam_environment() { nix eval --raw ".#nixosConfigurations.$1.config.environment.
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-home_files=$(nix build --no-link --print-out-paths '.#homeConfigurations."deadmade@deadPc".config.home-files')
+home_files=$(nix build --no-link --print-out-paths '.#nixosConfigurations.deadPc.config.home-manager.users.deadmade.home-files')
 claude_resolution=$(env -i HOME="$HOME" TERM=dumb PATH="$HOME/.local/bin:/run/current-system/sw/bin" ZDOTDIR="$home_files" zsh -ic 'whence -v claude' 2>/dev/null)
 echo "  F1 zsh: $claude_resolution"
 status=1
-[[ $claude_resolution == *"alias for /run/current-system/sw/bin/claude" ]] && status=0
+[[ $claude_resolution == "claude is /run/current-system/sw/bin/claude" ]] && status=0
 report $status "F1 interactive zsh resolves claude to the node wrapper"
 
 status=0
