@@ -35,7 +35,7 @@
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.desktop.tailscale
 
-    ./hardening.nix
+    #./hardening.nix
   ];
 
   home-manager.users.${vars.username} = ./home.nix;
