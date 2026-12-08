@@ -40,7 +40,7 @@ in
     (ok "G3 resolved: strict DNS over TLS to Quad9 for all lookups"
       (c.services.resolved.enable && (resolve.DNSOverTLS or null) == "true"
         && dns != [] && all (d: match ".*#dns\\.quad9\\.net" d != null) dns
-        && elem "~." (resolve.Domains or []) && nm.dns == "systemd-resolved"))
+        && elem "~." (resolve.Domains or []) && nm.dns == "none" && (nm.settings.main.systemd-resolved or true) == false))
     (ok "G3 no LLMNR or multicast DNS" ((resolve.LLMNR or null) == "false" && (resolve.MulticastDNS or null) == "false"))
     (ok "G7 only root is a trusted Nix user" (c.nix.settings.trusted-users == ["root"]))
     (ok "G7 flake caches are system settings"
@@ -61,11 +61,13 @@ in
     (ok "G5 no panic parameters" (!any (p: elem p ["panic_on_warn=1" "oops=panic" "panic=-1"]) params))
     (ok "G5 git keeps symlinks"
       (all (g: (g.core.symlinks or true) != false) c.programs.git.config && (gitText == null || !has "symlinks = false" gitText)))
-    (ok "G5 home, tmp, var noexec" (all (p: elem "noexec" (fsOpts p)) ["/home" "/tmp" "/var"]))
+    (ok "G5 home, tmp, var noexec" (all (p: elem "noexec" (fsOpts p)) ["/home" "/tmp" "/var"] && !c.boot.tmp.useTmpfs))
     (ok "G5 four exec folders, nofail"
       (all (p: let o = fsOpts p; in all (x: elem x o) ["bind" "exec" "nosuid" "nodev" "nofail"] && !elem "noexec" o) execDirs))
     (ok "G5 exec folders owned by deadmade"
       (all (p: any (r: match "d ${p} :0755 deadmade [^ ]+ -" r != null) c.systemd.tmpfiles.rules) ownedDirs))
+    (ok "G5 bind-mount assertion present" (any (a: has "nix-mineral\\.filesystems\\.normal" a.message) c.assertions))
+    (ok "G5 swappiness minimal" ((sysctl."vm.swappiness" or null) == "1"))
     (ok "G5 bind mounts only bind their own path"
       (all (f: !elem "bind" f.options || f.device == f.mountPoint) (attrValues c.fileSystems)))
     (ok "G1 kernel ignores ping (IPv4 and IPv6)"
@@ -89,7 +91,8 @@ h: let
 in
   concatStringsSep "\n" [
     (ok "G6 idle lock 120 s, screen off 150 s, lock-and-suspend 600 s"
-      (idle.lock.timeout == 120.0 && idle.screen-off.enabled && idle.screen-off.timeout == 150.0
+      (idle.lock.enabled && idle.lock.action == "lock" && idle.lock-and-suspend.action == "lock_and_suspend"
+        && idle.lock.timeout == 120.0 && idle.screen-off.enabled && idle.screen-off.timeout == 150.0
         && idle.lock-and-suspend.enabled && idle.lock-and-suspend.timeout == 600.0))
     (ok "G6 lock screen on eDP-1" (n.lockscreen.monitors == ["eDP-1"]))
     (ok "G5 Librewolf remote debugging off"
