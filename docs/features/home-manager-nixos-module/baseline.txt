@@ -1,0 +1,3 @@
+deadPi /nix/store/dsymdy1zkq38azfjlprdv0mgyz1fyw49-nixos-system-deadpi-sd-card-26.11.20261203.dd3cfca.drv
+deadMon /nix/store/vg4swdclsn2x6c3jmpqry59gppxjjxyk-nixos-system-deadMon-26.11.20261203.dd3cfca.drv
+deadT3 /nix/store/6iif5f4vyq12rfd671zkiyblq934jplx-nixos-system-deadT3-26.11.20261203.dd3cfca.drv
