@@ -114,4 +114,6 @@ in {
   services.fwupd.enable = lib.mkForce true;
 
   services.logind.settings.Login.HandleLidSwitchDocked = "suspend";
+
+  programs.chromium.extraOpts.RemoteDebuggingAllowed = false;
 }

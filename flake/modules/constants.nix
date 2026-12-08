@@ -10,7 +10,7 @@
         gitUsername = "deadmade";
         username = "deadmade";
 
-        browser = "librewolf";
+        browser = "brave-origin";
         terminal = "ghostty";
         keyboardLayout = "de";
         consoleKeyMap = "de";

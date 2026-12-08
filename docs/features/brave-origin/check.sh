@@ -26,10 +26,16 @@ in
         && (x.DefaultSearchProviderSearchURL or "") == "https://duckduckgo.com/?q={searchTerms}"))
       (ok "site search entries valid" (map (e: e.shortcut) sites == ["np" "hm" "sx" "a" "yt"]
         && all (e: match ".*[{]searchTerms[}].*" e.url != null && substring 0 1 e.shortcut != "@") sites))
+      (ok "LibreWolf not enabled" (!hm.programs.librewolf.enable))
+      (ok "Hyprland browser variable is brave-origin"
+        (match ".*local browser = \"brave-origin\".*" (hm.xdg.configFile."hypr/hyprland.lua".text or "") != null))
     ]
     ++ (
       if host == "deadPc"
-      then [(ok "Helium not installed" (!hasPkg "helium" hm.home.packages))]
+      then [
+        (ok "Helium not installed" (!hasPkg "helium" hm.home.packages))
+        (ok "remote debugging not restricted" (!(x ? RemoteDebuggingAllowed)))
+      ]
       else []
     ))
 EOF

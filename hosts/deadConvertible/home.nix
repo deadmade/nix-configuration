@@ -6,7 +6,6 @@
 }: {
   imports = [
     outputs.homeManagerModules.windowManager.hyprland
-    outputs.homeManagerModules.browser.librewolf
     outputs.homeManagerModules.desktop.gtk
     outputs.homeManagerModules.desktop.qt
 

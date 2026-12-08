@@ -70,6 +70,7 @@ in
     (ok "G5 swappiness minimal" ((sysctl."vm.swappiness" or null) == "1"))
     (ok "G5 bind mounts only bind their own path"
       (all (f: !elem "bind" f.options || f.device == f.mountPoint) (attrValues c.fileSystems)))
+    (ok "G5 Brave remote debugging off" (((builtins.fromJSON (c.environment.etc."brave/policies/managed/extra.json".text or "{}")).RemoteDebuggingAllowed or true) == false))
     (ok "G1 kernel ignores ping (IPv4 and IPv6)"
       ((sysctl."net.ipv4.icmp_echo_ignore_all" or null) == "1" && (sysctl."net.ipv6.icmp.echo_ignore_all" or null) == "1"))
     (ok "G7 root locked"
