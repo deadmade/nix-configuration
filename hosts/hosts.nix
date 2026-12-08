@@ -18,8 +18,6 @@
     nixosModules = [
       ./deadConvertible/config.nix
     ];
-    homeModule = ./deadConvertible/home.nix;
-    enableHome = true;
   };
 
   deadPc = {
@@ -42,8 +40,6 @@
     nixosModules = [
       ./deadPc/config.nix
     ];
-    homeModule = ./deadPc/home.nix;
-    enableHome = true;
   };
 
   deadPi = {
@@ -55,7 +51,6 @@
     nixosModules = [
       ./deadPi
     ];
-    enableHome = false;
     useSdImage = true;
     extraNixosModules = [
       {
@@ -72,7 +67,6 @@
     nixosModules = [
       ./deadMon/config.nix
     ];
-    enableHome = false;
   };
 
   deadT3 = {
@@ -83,6 +77,5 @@
     nixosModules = [
       ./deadT3/config.nix
     ];
-    enableHome = false;
   };
 }

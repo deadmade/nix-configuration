@@ -13,7 +13,6 @@
     outputs.homeManagerModules.core.btop
     outputs.homeManagerModules.core.git
     outputs.homeManagerModules.core.homeConfig
-    outputs.homeManagerModules.core.nixConfig
     outputs.homeManagerModules.core.stylix
 
     outputs.homeManagerModules.terminal.fastfetch

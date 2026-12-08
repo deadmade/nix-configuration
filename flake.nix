@@ -154,7 +154,6 @@
         ./flake/modules/constants.nix
         ./flake/modules/exports.nix
         ./flake/modules/hosts.nix
-        ./flake/modules/home.nix
         ./flake/modules/per-system.nix
         ./flake/modules/deploy.nix
       ];

@@ -2,6 +2,7 @@
   pkgs,
   outputs,
   inputs,
+  vars,
   ...
 }: {
   imports = [
@@ -17,6 +18,7 @@
 
     outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
+    outputs.nixosModules.core.home-manager
     outputs.nixosModules.core.lanzaboote-bootloader
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.network
@@ -35,6 +37,8 @@
 
     ./hardening.nix
   ];
+
+  home-manager.users.${vars.username} = ./home.nix;
 
   networking.hostName = "deadConvertible";
   networking.networkmanager.enable = true;

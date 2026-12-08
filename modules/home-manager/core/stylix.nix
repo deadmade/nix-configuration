@@ -1,34 +1,19 @@
 {
-  pkgs,
-  inputs,
-  ...
-}: {
-  imports = [
-    inputs.stylix.homeModules.stylix
-  ];
+  stylix.targets = {
+    hyprland.enable = false;
+    hyprland.hyprpaper.enable = false;
 
-  stylix =
-    (import ../../../flake/lib/theme.nix {inherit pkgs;})
-    // {
-      enable = true;
-      autoEnable = true;
+    starship.enable = false;
+    librewolf.profileNames = ["Default"];
 
-      targets = {
-        hyprland.enable = false;
-        hyprland.hyprpaper.enable = false;
+    gtk.enable = false;
+    qt.enable = false;
 
-        starship.enable = false;
-        librewolf.profileNames = ["Default"];
+    bat.enable = false;
+    tmux.enable = false;
+    zed.enable = false;
 
-        gtk.enable = false;
-        qt.enable = false;
-
-        bat.enable = false;
-        tmux.enable = false;
-        zed.enable = false;
-
-        fzf.enable = false;
-        noctalia.enable = false;
-      };
-    };
+    fzf.enable = false;
+    noctalia.enable = false;
+  };
 }

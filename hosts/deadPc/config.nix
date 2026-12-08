@@ -3,6 +3,7 @@
   pkgs,
   outputs,
   inputs,
+  vars,
   ...
 }: {
   imports = [
@@ -15,6 +16,7 @@
 
     outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
+    outputs.nixosModules.core.home-manager
     outputs.nixosModules.core.grub2-bootloader
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.network
@@ -35,6 +37,8 @@
 
     outputs.nixosModules.virtualization.podman
   ];
+
+  home-manager.users.${vars.username} = ./home.nix;
 
   boot.binfmt.emulatedSystems = [
     "aarch64-linux"
