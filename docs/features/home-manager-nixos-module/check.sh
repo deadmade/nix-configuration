@@ -37,6 +37,9 @@ for h in deadPc deadConvertible; do
             .zshenv | .zprofile | .config/environment.d/10-home-manager.conf)
               cmp -s <(norm "$base/$rel") <(norm "$new/$rel") || { echo "  $h: $rel differs beyond the accepted normalisation"; status=1; }
               ;;
+            .zshrc)
+              cmp -s <(grep -vE "^alias -- nhsf?='nh home switch" "$base/$rel") "$new/$rel" || { echo "  $h: .zshrc differs beyond the removed nhs/nhsf aliases"; status=1; }
+              ;;
             *) echo "  $h: $line"; status=1 ;;
           esac
           ;;
