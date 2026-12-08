@@ -5,7 +5,7 @@
 set -euo pipefail
 
 flake=$(realpath "${1:-.}")
-hm='homeConfigurations."deadmade@deadPc".config'
+hm='nixosConfigurations.deadPc.config.home-manager.users.deadmade'
 
 build() { nix build --no-link --print-out-paths "$@" | tail -1; }
 files=$(build "$flake#$hm.home-files")

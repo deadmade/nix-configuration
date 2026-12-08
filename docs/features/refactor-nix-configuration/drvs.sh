@@ -14,9 +14,6 @@ names='a: let un = v: if builtins.isAttrs v && builtins.removeAttrs v ["_class" 
 for h in deadPc deadConvertible deadPi deadT3 deadMon; do
   printf '%s %s\n' "$h" "$(ev --raw ".#nixosConfigurations.$h.config.system.build.toplevel.drvPath")"
 done
-for h in deadPc deadConvertible; do
-  printf 'home@%s %s\n' "$h" "$(ev --raw ".#homeConfigurations.\"deadmade@$h\".activationPackage.drvPath")"
-done
 printf 'devShell %s\n' "$(ev --raw .#devShells.x86_64-linux.default.drvPath)"
 printf 'nixosModules %s\n' "$(ev --json .#nixosModules --apply "$names")"
 printf 'homeManagerModules %s\n' "$(ev --json .#homeManagerModules --apply "$names")"
