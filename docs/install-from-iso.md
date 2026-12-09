@@ -35,6 +35,16 @@ install-host deadConvertible
 
 Type the LUKS passphrase and the passwords under the `de` layout: under the `us` layout a `z`, `y` or most symbols end up as different characters, and boot 1 rejects the passphrase. The stick's console is already `de`.
 
+### Ventoy: an ISO with the secrets inside
+
+`make-iso` builds the same installer with the key and the Wi-Fi profile inside, as an `.iso` to copy onto a Ventoy stick:
+
+```sh
+nix run .#make-iso -- ~/.ssh/<key> /run/media/$USER/Ventoy/nixos-installer.iso
+```
+
+It asks for the Wi-Fi SSID and password like `make-stick`. Boot the ISO from Ventoy's menu and run `install-host deadConvertible` as above; Wi-Fi, the key and the profile copied to the new disk work the same. **The ISO file holds the key and the Wi-Fi password in plain text, and so does the Nix store on deadPc until the next `nix store gc`.** If the stick is lost, rotate both. For the key copy after install, mount the Ventoy stick's ISO (`sudo mount --mkdir -o ro,loop <iso> /mnt/iso`) and read the key from the `*-stick-secrets` folder inside its `nix-store.squashfs`, or bring the key on another stick.
+
 ### Without the secrets partition
 
 The same stick without its `STICK-SECRETS` partition still boots and installs: get online with `nmtui` and pass the path of a key you brought on another USB stick, `install-host <host> <key path>`.

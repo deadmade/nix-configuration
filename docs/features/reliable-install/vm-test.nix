@@ -9,6 +9,12 @@
     };
     security.sudo.wheelNeedsPassword = false;
   };
+  testSecrets = pkgs.runCommand "test-stick-secrets" {nativeBuildInputs = [pkgs.openssh pkgs.networkmanager];} ''
+    mkdir $out
+    ssh-keygen -q -t ed25519 -N "" -f $out/github-key
+    rm $out/github-key.pub
+    nmcli --offline connection add type wifi con-name test-wifi ssid test-ssid wifi-sec.key-mgmt wpa-psk wifi-sec.psk test-pass > $out/wifi.nmconnection
+  '';
 in
   pkgs.testers.runNixOSTest {
     name = "reliable-install-installer";
@@ -19,6 +25,7 @@ in
         virtualisation.emptyDiskImages = [64];
       };
       bare = installerNode;
+      fromIso.imports = [installerNode (import ../../../installer/iso-secrets.nix testSecrets)];
     };
 
     testScript = ''
@@ -45,5 +52,13 @@ in
       bare.start()
       bare.wait_for_unit("NetworkManager.service", timeout=60)
       bare.succeed("journalctl -u stick-wifi-profile | grep -q 'unmet condition'")
+
+      fromIso.start()
+      fromIso.wait_for_unit("multi-user.target")
+      assert fromIso.succeed("stat -c '%a %U' /stick-secrets/github-key").strip() == "600 root"
+      fromIso.succeed("nmcli -t -f NAME connection show | grep -qx test-wifi")
+      status, out = fromIso.execute("su - nixos -c 'install-host test 2>&1'")
+      print(out)
+      assert "Identity added" in out, "install-host did not load the key from the ISO"
     '';
   }

@@ -22,5 +22,10 @@ in {
         runtimeInputs = with pkgs; [util-linux e2fsprogs networkmanager coreutils openssh];
         text = "iso=${installer.config.system.build.image}/${installer.config.image.filePath}\n" + builtins.readFile ../../installer/make-stick.sh;
       };
+      packages.make-iso = pkgs.writeShellApplication {
+        name = "make-iso";
+        runtimeInputs = with pkgs; [coreutils networkmanager openssh];
+        text = "flake=${inputs.self}\ninstaller=${../../installer}\nimageFile=${installer.config.image.filePath}\n" + builtins.readFile ../../installer/make-iso.sh;
+      };
     };
 }
