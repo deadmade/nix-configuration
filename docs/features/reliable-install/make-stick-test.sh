@@ -92,6 +92,15 @@ no_wifi_profile() {
   return "$ok"
 }
 
+remade_stick() {
+  attempt "$disk" "$key" $'yes\ntest-ssid\ntest-pass\n'
+  [ "$rc" = 0 ] || return 1
+  attempt "$disk" "$key" $'yes\n\n'
+  [ "$rc" = 0 ] \
+    && [ "$(blkid -p -s LABEL -o value "${disk}3")" = STICK-SECRETS ] \
+    && ! grep -aq test-pass "${disk}3"
+}
+
 bad_key_or_password() {
   refused 'private key' || return 1
   attempt "$disk" "$key" $'yes\nsome-ssid\n1234567\n'
@@ -147,5 +156,8 @@ check "G1 empty SSID writes no Wi-Fi profile" no_wifi_profile
 newdisk 1
 attempt "$disk" "$key" $'yes\ntest-ssid\ntest-pass\n'
 check "G1 writes image and secrets" wrote_all
+
+newdisk 1
+check "G1 re-made stick keeps no old secrets" remade_stick
 
 exit $((fails > 0))

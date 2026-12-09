@@ -41,6 +41,8 @@ for entry in /sys/class/block/"$name"/*/partition; do
   if [ "$(<"$entry")" = 3 ]; then part=/dev/$(basename "$(dirname "$entry")"); fi
 done
 
+dd if=/dev/zero of="$part" bs=1M count=64 conv=fsync status=none
+
 stage=$(mktemp -d -p /dev/shm)
 trap 'rm -rf "$stage"' EXIT
 install -m600 "$key" "$stage/github-key"
