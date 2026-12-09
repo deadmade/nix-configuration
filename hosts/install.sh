@@ -46,4 +46,4 @@ if [ -n "$flake" ]; then
   sudo nixos-enter --root /mnt -c "chown -R $owner: $home"
 fi
 
-echo "installed $host; remove the USB stick, then reboot"
+echo "installed $host; reboot, and remove the USB stick when the laptop powers off"

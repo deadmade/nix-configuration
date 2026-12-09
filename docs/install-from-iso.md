@@ -27,7 +27,7 @@ It asks you to type `yes` to erase the device, then for the Wi-Fi SSID (empty: n
 
 **The stick holds the GitHub key and the Wi-Fi password in plain text. If it is lost, rotate both:** remove the key from GitHub and change the Wi-Fi password.
 
-Boot the stick on the laptop (Secure Boot off, Setup Mode as in step 1). If the stick's own screen is black, pick its "No modesetting" menu entry. Wi-Fi comes up from the stick. Then:
+Boot the stick on the laptop (Secure Boot off, Setup Mode as in step 1). If the stick's own screen is black, pick "Options" → "No modesetting" in its boot menu. Wi-Fi comes up from the stick. Then:
 
 ```sh
 install-host deadConvertible

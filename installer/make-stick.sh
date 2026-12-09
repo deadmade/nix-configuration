@@ -23,9 +23,9 @@ lsblk -o NAME,SIZE,MODEL,TRAN "$dev"
 read -rp "type yes to erase $dev: " answer
 [ "$answer" = yes ] || refuse 'not confirmed'
 
-read -rp 'Wi-Fi SSID (empty: none): ' ssid
+IFS= read -rp 'Wi-Fi SSID (empty: none): ' ssid
 if [ -n "$ssid" ]; then
-  read -rsp 'Wi-Fi password: ' psk
+  IFS= read -rsp 'Wi-Fi password: ' psk
   echo >&2
   { [ "${#psk}" -ge 8 ] && [ "${#psk}" -le 63 ]; } || refuse 'Wi-Fi password must be 8 to 63 characters'
 fi

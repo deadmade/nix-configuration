@@ -17,7 +17,7 @@ let
   githubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 in
   concatStringsSep "\n" [
-    (ok "G4 deadConvertible initrd has no amdgpu" (!elem "amdgpu" c.boot.initrd.kernelModules))
+    (ok "G4 deadConvertible initrd has no amdgpu" (!elem "amdgpu" (c.boot.initrd.kernelModules ++ c.boot.initrd.availableKernelModules)))
     (ok "G5 safe-display adds nomodeset" (elem "nomodeset" (s.boot.kernelParams or [])))
     (ok "G5 safe-display has no greetd" ((s.services.greetd.enable or true) == false))
     (ok "G2 installer kernel equals deadConvertible's" (has && (i.boot.kernelPackages.kernel.version or null) == c.boot.kernelPackages.kernel.version))
@@ -35,7 +35,7 @@ in
       && elem "nofail" (splitString "," (m.options or ""))
       && (m.unitConfig.JobTimeoutSec or null) == "15s") (i.systemd.mounts or [])))
     (ok "G1 ISO mounts intact" (has && (i.fileSystems or {}) ? "/iso" && (i.fileSystems or {}) ? "/nix/.ro-store"))
-    (ok "G3 installer gets no vars" (has && !(inst._module.specialArgs ? vars)))
+    (ok "G3 installer gets no vars, inputs or outputs" (has && !(any (n: inst._module.specialArgs ? ${n}) ["vars" "inputs" "outputs"])))
   ]
 EOF
 )
