@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   outputs,
   inputs,
@@ -82,6 +83,12 @@
   hardware = {
     graphics.enable = true;
     graphics.enable32Bit = false;
+    amdgpu.initrd.enable = false;
+  };
+
+  specialisation.safe-display.configuration = {
+    boot.kernelParams = ["nomodeset"];
+    services.greetd.enable = lib.mkForce false;
   };
 
   system.stateVersion = "24.11";

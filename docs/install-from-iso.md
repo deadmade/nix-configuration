@@ -47,9 +47,18 @@ Then `reboot`, and remove the USB stick when the laptop powers off.
 
 ## 4. Secure Boot keys (three boots)
 
-1. **Boot 1:** enter the passphrase. lanzaboote generates the keys under `/var/lib/sbctl`, prepares their enrollment on the ESP, re-signs the boot files and reboots by itself.
-2. **Boot 2:** systemd-boot shows an enrollment warning (about 15 s), enrolls your keys and Microsoft's into the firmware, and reboots. No warning means nothing was enrolled: the firmware was not in Setup Mode.
-3. **Boot 3:** a normal boot. Turn Secure Boot on in the firmware if it is not on, and boot.
+1. **Boot 1:** the passphrase prompt, then an automatic reboot. After the passphrase, lanzaboote generates the keys under `/var/lib/sbctl`, prepares their enrollment on the ESP and re-signs the boot files.
+2. **Boot 2:** systemd-boot's enrollment warning (about 15 s), then a reboot. It enrolls your keys and Microsoft's into the firmware. No warning means nothing was enrolled: the firmware was not in Setup Mode.
+3. **Boot 3:** the passphrase prompt, then the login. A normal boot: turn Secure Boot on in the firmware if it is not on, and boot.
+
+### Screen black
+
+- The passphrase prompt comes before `nomodeset` matters, so if it is dark on either entry, type the passphrase blind.
+- Use `safe-display` only from boot 3 on: on boot 1 lanzaboote's key setup reboots any entry mid-login.
+- Reboot, hold Space for the boot menu, pick `safe-display` and log in on the text console.
+- Run `journalctl --list-boots`, then `journalctl -b <the failing boot> -p warning`.
+
+Remove `specialisation.safe-display` from `hosts/deadConvertible/config.nix` once boots are fine.
 
 ## 5. TPM2 + PIN
 
