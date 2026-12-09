@@ -43,7 +43,7 @@ Type the LUKS passphrase and the passwords under the `de` layout: under the `us`
 nix run .#make-iso -- ~/.ssh/<key> /run/media/$USER/Ventoy/nixos-installer.iso
 ```
 
-It asks for the Wi-Fi SSID and password like `make-stick`. Boot the ISO from Ventoy's menu and run `install-host deadConvertible` as above; Wi-Fi, the key and the profile copied to the new disk work the same. **The ISO file holds the key and the Wi-Fi password in plain text, and so does the Nix store on deadPc until the next `nix store gc`.** If the stick is lost, rotate both. For the key copy after install, mount the Ventoy stick's ISO (`sudo mount --mkdir -o ro,loop <iso> /mnt/iso`) and read the key from the `*-stick-secrets` folder inside its `nix-store.squashfs`, or bring the key on another stick.
+It asks for the Wi-Fi SSID and password like `make-stick`, and returns only once the file is flushed to the stick; still eject before unplugging. A boot that ends in emergency mode with `Failed to mount /sysroot/nix/.ro-store` means the copy on the stick is incomplete: run `make-iso` again. Boot the ISO from Ventoy's menu and run `install-host deadConvertible` as above; Wi-Fi, the key and the profile copied to the new disk work the same. **The ISO file holds the key and the Wi-Fi password in plain text, and so does the Nix store on deadPc until the next `nix store gc`.** If the stick is lost, rotate both. For the key copy after install, mount the Ventoy stick's ISO (`sudo mount --mkdir -o ro,loop <iso> /mnt/iso`) and read the key from the `*-stick-secrets` folder inside its `nix-store.squashfs`, or bring the key on another stick.
 
 ### Without the secrets partition
 

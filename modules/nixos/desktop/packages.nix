@@ -3,10 +3,6 @@
     pkgs.unstable.protonmail-desktop
     pkgs.unstable.kdePackages.okular
     pkgs.unstable.spotify
-    pkgs.unstable.libreoffice-stable
-    pkgs.unstable.thunderbird
-    pkgs.unstable.obsidian
-    pkgs.unstable.signal-desktop
     pkgs.unstable.obs-studio
     pkgs.unstable.legcord
     pkgs.unstable.bubblewrap

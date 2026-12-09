@@ -25,4 +25,5 @@ fi
 
 image=$(nix build --no-link --print-out-paths --impure --file "$installer/with-secrets.nix" --arg flake "builtins.getFlake \"$flake\"" --argstr secrets "$stage")
 install -m600 "$image/$imageFile" "$out"
+sync "$out"
 echo "wrote $out: it holds the GitHub key and the Wi-Fi password in plain text, and so does the Nix store until the next 'nix store gc'"

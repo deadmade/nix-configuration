@@ -64,9 +64,6 @@
 
     brightnessctl
     glab
-    pkgs.unstable.vscode
-    pkgs.unstable.remnote
-    pkgs.unstable.ladybird
   ];
 
   services.greetd = {

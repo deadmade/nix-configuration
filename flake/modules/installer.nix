@@ -3,7 +3,7 @@
   installer = lib.nixosSystem {
     system = "x86_64-linux";
     modules = [
-      "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal-new-kernel-no-zfs.nix"
+      "${inputs.nixpkgs}/nixos/modules/installer/cd-dvd/installation-cd-minimal.nix"
       ../../installer/config.nix
     ];
   };
