@@ -1,19 +1,45 @@
 # Install from ISO (disko + LUKS2 + lanzaboote)
 
-Runbook for a host whose disk is a disko config and whose bootloader is `core.lanzaboote-bootloader`: today only deadConvertible. It takes a stock NixOS ISO to an encrypted btrfs disk, Secure Boot with the host's own keys, and a TPM2 + PIN unlock. Why it is built this way: [`decisions.md#disk-encryption-and-secure-boot`](decisions.md#disk-encryption-and-secure-boot).
+Runbook for a host whose disk is a disko config and whose bootloader is `core.lanzaboote-bootloader`: today only deadConvertible. It takes a USB installer stick (or a stock NixOS ISO) to an encrypted btrfs disk, Secure Boot with the host's own keys, and a TPM2 + PIN unlock. Why it is built this way: [`decisions.md#disk-encryption-and-secure-boot`](decisions.md#disk-encryption-and-secure-boot).
 
-The steps below use deadConvertible; for another host pass its name to `install.sh` instead.
+The steps below use deadConvertible; for another host pass its name to `install-host` (or `install.sh`) instead.
 
 ## 1. Before
 
 - Do not `nos` the old install onto this config: its root is `/dev/mapper/crypted`, which the old disk does not have. The switch refuses with `disk-main-luks missing` before it changes anything.
-- Copy off anything you still need: step 2 wipes the whole disk. Keep the GitHub SSH key off it too (a USB stick), since step 2 needs it.
+- Copy off anything you still need: step 2 wipes the whole disk. The stick gets the GitHub key from deadPc, so the laptop needs no copy (a stock ISO needs the key on a separate USB stick).
 - Firmware:
   - set an admin password;
   - put Secure Boot in Setup Mode ("Reset to Setup Mode" or clear the platform key; not "Clear All Keys", which also drops the revocation list);
-  - turn Secure Boot off so the stock ISO boots.
+  - turn Secure Boot off so the installer boots.
 
 ## 2. Installer
+
+The stick installs GitHub's `main`, not your working tree: merge and push first. `install-host` shows the commit it will install and waits for Enter.
+
+On deadPc, write the stick (`/dev/sdX` is the USB stick; `make-stick` refuses anything that is not a removable or USB whole disk, and asks for `sudo` itself):
+
+```sh
+nix run .#make-stick -- /dev/sdX ~/.ssh/<key>
+```
+
+It asks you to type `yes` to erase the device, then for the Wi-Fi SSID (empty: no Wi-Fi profile) and password. The key must have no passphrase.
+
+**The stick holds the GitHub key and the Wi-Fi password in plain text. If it is lost, rotate both:** remove the key from GitHub and change the Wi-Fi password.
+
+Boot the stick on the laptop (Secure Boot off, Setup Mode as in step 1). If the stick's own screen is black, pick its "No modesetting" menu entry. Wi-Fi comes up from the stick. Then:
+
+```sh
+install-host deadConvertible
+```
+
+Type the LUKS passphrase and the passwords under the `de` layout: under the `us` layout a `z`, `y` or most symbols end up as different characters, and boot 1 rejects the passphrase. The stick's console is already `de`.
+
+### Without the secrets partition
+
+The same stick without its `STICK-SECRETS` partition still boots and installs: get online with `nmtui` and pass the key path, `install-host <host> <key path>`.
+
+### On a stock ISO
 
 Boot the stock NixOS ISO and get online (`nmtui` for Wi-Fi). Then:
 
@@ -25,11 +51,13 @@ git clone git@github.com:deadmade/nix-configuration.git
 nix-configuration/hosts/install.sh deadConvertible
 ```
 
-Type the LUKS passphrase and the passwords under the `de` layout: under the ISO's default `us` layout a `z`, `y` or most symbols end up as different characters, and boot 1 rejects the passphrase.
+The `de` layout matters here too: under the ISO's default `us` layout the passphrase is typed wrong.
 
-## 3. What `install.sh` does
+## 3. What `install-host` and `install.sh` do
 
-It stops before touching the disk unless the agent holds a key and `bootctl status` shows `Secure Boot: disabled (setup)` (enrollment in step 4 only happens in Setup Mode). Then:
+`install-host` loads the stick's key into an agent, clones or updates `~/nix-configuration`, shows the commit and waits for Enter, then runs `hosts/install.sh <host>`. When that finishes it copies the stick's Wi-Fi profile (if it has one) to the new disk.
+
+`install.sh` stops before touching the disk unless the agent holds a key and `bootctl status` shows `Secure Boot: disabled (setup)` (enrollment in step 4 only happens in Setup Mode). Then:
 
 1. Prints `lsblk`: check that the internal NVMe is `/dev/nvme0n1` (the disko config names that path).
 2. Runs the locked disko's `destroyFormatMount`. It lists the disks it will wipe and asks you to type `yes`, then twice for the LUKS passphrase. That passphrase is the recovery key: keep it.
@@ -50,6 +78,16 @@ Then `reboot`, and remove the USB stick when the laptop powers off.
 1. **Boot 1:** the passphrase prompt, then an automatic reboot. After the passphrase, lanzaboote generates the keys under `/var/lib/sbctl`, prepares their enrollment on the ESP and re-signs the boot files.
 2. **Boot 2:** systemd-boot's enrollment warning (about 15 s), then a reboot. It enrolls your keys and Microsoft's into the firmware. No warning means nothing was enrolled: the firmware was not in Setup Mode.
 3. **Boot 3:** the passphrase prompt, then the login. A normal boot: turn Secure Boot on in the firmware if it is not on, and boot.
+
+### GitHub key for `nos`
+
+After the first login on the installed laptop (Wi-Fi is already set up from the stick), plug the stick back in (step 3 had you remove it before the reboot) and copy the key, so `nos` can fetch `nix-private`:
+
+```sh
+mkdir -p ~/.ssh && sudo mount --mkdir -o ro LABEL=STICK-SECRETS /mnt/stick && sudo install -m600 -o "$USER" /mnt/stick/github-key ~/.ssh/id_ed25519 && sudo umount /mnt/stick
+```
+
+The key file is root-owned, and there is no pipe, so a failed read leaves no empty key.
 
 ### Screen black
 

@@ -19,6 +19,7 @@ Checks and formatting:
 - Hyprland runtime check: `bash docs/features/hyprland-reload-resize/check.sh .` runs deadPc's built `hyprland.lua` in a separate Hyprland nested in headless labwc (never the live session) and checks resize mode, reload and swallow; extend it when changing autostart, binds or submaps. Top-level Lua reruns on every reload (`docs/solutions/hyprland-reload-reruns-lua-config.md`)
 - Refactor check: every host's `nix eval --raw .#nixosConfigurations.<host>.config.system.build.toplevel.drvPath` must be unchanged (on deadPc and deadConvertible it contains Home Manager); `docs/features/refactor-nix-configuration/drvs.sh` prints them all. When one changes, `nix-diff old new` names the leaf derivation, but `nix derivation show` (`.derivations[].structuredAttrs`) is needed to see what inside it changed
 - Host-config regression check (no NixOS test harness): a script printing PASS/FAIL lines from `nix eval --raw .#nixosConfigurations.<host>.config --apply '<expr>'`, e.g. `docs/features/deadpi-hardening/check.sh`. Prove a line bites by applying the same expression to `(nixosConfigurations.<host>.extendModules { modules = [<mutation>]; }).config`. To test whether a flake output exists, use `nix eval --impure --expr '(builtins.getFlake (toString ./.)).outputs ? <name>'` (about 1 s); `nix eval .#<name>` evaluates the whole value (minutes) and fails for any reason. In `<expr>`, `builtins.tryEval` doesn't catch a missing attribute (use `or` fallbacks) and a regex can't contain `\{` (use `[{]`)
+- Installer stick: `nix run .#make-stick -- <device> <key>`; the guide is `docs/install-from-iso.md`. Checks in `docs/features/reliable-install/`: `check.sh` (config), `make-stick-test.sh` (needs root), and the VM test, `nix build --impure --expr 'import ./docs/features/reliable-install/vm-test.nix { flake = builtins.getFlake (toString ./.); }'`
 
 ## Architecture (short)
 
@@ -26,7 +27,7 @@ Wiring lives in `flake/modules/`. `exports.nix` builds registries from `modules/
 
 **Add a module:** create the `.nix` under the right domain, then add `outputs.nixosModules.<domain>.<name>` (or home-manager equivalent) to **each host** that should get it. If it reads `inputs.<flake>`, add that input to those hosts' `inputs` list in `hosts/hosts.nix`. Untracked files are invisible to flake evaluation.
 
-**Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`. A deploy host also needs `<name>.ip` in nix-private (`#private-repo`).
+**Add a host:** entry in `hosts/hosts.nix` (with its `inputs` allowlist) plus `hosts/<name>/`. (`installer` in `nixosConfigurations` is not a host.) A deploy host also needs `<name>.ip` in nix-private (`#private-repo`).
 
 Overlays: all four (`additions` for custom `pkgs/`, `flake-inputs` for `pkgs.inputs.<flake>`, `modifications`, `unstable-packages` for `pkgs.unstable.*`) are applied once in `modules/nixos/core/defaults.nix`; Home Manager uses the system `pkgs` and must not set `nixpkgs.*`. Shared Stylix base: `flake/lib/theme.nix`.
 
@@ -63,3 +64,4 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - deadPi kernel / deploy timeouts / deploy access (sshd, sudo, SD image) / data mounts / rest-server auth → `#deadpi`
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`
 - disko / lanzaboote / secure boot / TPM unlock / install → `#disk-encryption-and-secure-boot`, `docs/install-from-iso.md`
+- installer / make-stick → `#disk-encryption-and-secure-boot`
