@@ -65,4 +65,4 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - sops / nix-private / deadPi password / home network, deadMon, IPs, domains → `#private-repo`
 - disko / lanzaboote / secure boot / TPM unlock / install → `#disk-encryption-and-secure-boot`, `docs/install-from-iso.md`
 - installer / make-stick → `#disk-encryption-and-secure-boot`
-- deadConvertible black screen / amdgpu in the initrd / `safe-display` → `#disk-encryption-and-secure-boot`
+- deadConvertible black screen / amdgpu in the initrd / `safe-display` → `#disk-encryption-and-secure-boot` `#deadconvertible-hardening`

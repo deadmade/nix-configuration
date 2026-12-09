@@ -7,7 +7,7 @@ refuse() {
   exit 1
 }
 
-ssh-keygen -y -P '' -f "$key" >/dev/null 2>&1 || refuse "$key is not a passphrase-free private key"
+ssh-keygen -y -P '' -f "$key" >/dev/null || refuse "$key is not a passphrase-free private key"
 [ "$(id -u)" = 0 ] || exec sudo "$0" "$dev" "$key"
 
 [ "$(lsblk -dno TYPE "$dev")" = disk ] || refuse 'not a whole disk'
@@ -28,6 +28,7 @@ if [ -n "$ssid" ]; then
   IFS= read -rsp 'Wi-Fi password: ' psk
   echo >&2
   { [ "${#psk}" -ge 8 ] && [ "${#psk}" -le 63 ]; } || refuse 'Wi-Fi password must be 8 to 63 characters'
+  profile=$(nmcli --offline connection add type wifi con-name wifi ssid "$ssid" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$psk")
 fi
 
 exec 9<"$dev"
@@ -47,7 +48,7 @@ stage=$(mktemp -d -p /dev/shm)
 trap 'rm -rf "$stage"' EXIT
 install -m600 "$key" "$stage/github-key"
 if [ -n "$ssid" ]; then
-  nmcli --offline connection add type wifi con-name wifi ssid "$ssid" wifi-sec.key-mgmt wpa-psk wifi-sec.psk "$psk" >"$stage/wifi.nmconnection"
+  printf '%s\n' "$profile" >"$stage/wifi.nmconnection"
   chmod 600 "$stage/wifi.nmconnection"
 fi
 mkfs.ext4 -q -L STICK-SECRETS -d "$stage" "$part"

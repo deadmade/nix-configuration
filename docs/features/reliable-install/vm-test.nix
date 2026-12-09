@@ -36,6 +36,7 @@ in
       withSecrets.wait_for_unit("multi-user.target")
       withSecrets.succeed("findmnt -n -o OPTIONS /stick-secrets | grep -Eq '(^|,)ro(,|$)'")
       assert withSecrets.succeed("stat -c %a /etc/NetworkManager/system-connections/wifi.nmconnection").strip() == "600"
+      withSecrets.succeed("nmcli -t -f NAME connection show | grep -qx test-wifi")
       status, out = withSecrets.execute("su - nixos -c 'install-host test 2>&1'")
       print(out)
       assert status != 0, "install-host reached GitHub without a route"

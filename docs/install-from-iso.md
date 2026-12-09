@@ -96,7 +96,7 @@ The key file is root-owned, and there is no pipe, so a failed read leaves no emp
 - Reboot, hold Space for the boot menu, pick `safe-display` and log in on the text console.
 - Run `journalctl --list-boots`, then `journalctl -b <the failing boot> -p warning`.
 
-Remove `specialisation.safe-display` from `hosts/deadConvertible/config.nix` once boots are fine.
+Remove `specialisation.safe-display` from `hosts/deadConvertible/config.nix` once boots are fine, and the G5 lines from `docs/features/reliable-install/check.sh`.
 
 ## 5. TPM2 + PIN
 

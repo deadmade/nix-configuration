@@ -89,6 +89,7 @@
   specialisation.safe-display.configuration = {
     boot.kernelParams = ["nomodeset"];
     services.greetd.enable = lib.mkForce false;
+    environment.etc.specialisation.text = "safe-display";
   };
 
   system.stateVersion = "24.11";

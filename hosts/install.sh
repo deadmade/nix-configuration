@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Steps 3 and 4 of docs/install-from-iso.md, run from the stock ISO inside this clone: wipes and installs <host>, sets its users' passwords and copies the clone to programs.nh.flake.
+# Step 3 of docs/install-from-iso.md, run inside this clone on the installer stick (by install-host) or a stock ISO: wipes and installs <host>, sets its users' passwords and copies the clone to programs.nh.flake.
 set -euo pipefail
 
 host=${1:?usage: hosts/install.sh <host>}

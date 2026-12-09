@@ -103,8 +103,14 @@ remade_stick() {
 
 bad_key_or_password() {
   refused 'private key' || return 1
+  chmod 644 "$key"
+  attempt "$disk" "$key" $'yes\n'
+  chmod 600 "$key"
+  refused 'bad permissions' || return 1
   attempt "$disk" "$key" $'yes\nsome-ssid\n1234567\n'
-  refused 'password'
+  refused 'password' || return 1
+  attempt "$disk" "$key" $'yes\nan-ssid-longer-than-thirty-two-bytes\ntest-pass\n'
+  refused 'not valid'
 }
 
 echo 'building make-stick' >&2

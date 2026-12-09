@@ -20,6 +20,7 @@ in
     (ok "G4 deadConvertible initrd has no amdgpu" (!elem "amdgpu" (c.boot.initrd.kernelModules ++ c.boot.initrd.availableKernelModules)))
     (ok "G5 safe-display adds nomodeset" (elem "nomodeset" (s.boot.kernelParams or [])))
     (ok "G5 safe-display has no greetd" ((s.services.greetd.enable or true) == false))
+    (ok "G5 nos from safe-display stays in it" ((s.environment.etc.specialisation.text or null) == "safe-display"))
     (ok "G2 installer kernel equals deadConvertible's" (has && (i.boot.kernelPackages.kernel.version or null) == c.boot.kernelPackages.kernel.version))
     (ok "G2 keymap de, no sshd, flakes on, accept-flake-config" (has
       && (i.console.keyMap or null) == "de"
