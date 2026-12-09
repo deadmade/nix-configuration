@@ -156,6 +156,7 @@
         ./flake/modules/hosts.nix
         ./flake/modules/per-system.nix
         ./flake/modules/deploy.nix
+        ./flake/modules/installer.nix
       ];
     };
 }
