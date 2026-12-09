@@ -37,7 +37,7 @@ Type the LUKS passphrase and the passwords under the `de` layout: under the `us`
 
 ### Without the secrets partition
 
-The same stick without its `STICK-SECRETS` partition still boots and installs: get online with `nmtui` and pass the key path, `install-host <host> <key path>`.
+The same stick without its `STICK-SECRETS` partition still boots and installs: get online with `nmtui` and pass the path of a key you brought on another USB stick, `install-host <host> <key path>`.
 
 ### On a stock ISO
 
@@ -67,7 +67,7 @@ The `de` layout matters here too: under the ISO's default `us` layout the passph
 
 The system it installs includes Home Manager; `home-manager-deadmade.service` activates it on first boot.
 
-Expect two prompts on the way: nix asks whether to accept the flake's `nixConfig` substituters (yes), and root's first SSH connection asks to trust GitHub's host key during `nixos-install` (compare it with GitHub's published fingerprints). lanzaboote's tools follow this flake's nixpkgs, so they are not in any cache and build on the ISO, which takes a few minutes. Evaluating the flake fetches `nix-private` over SSH, so the script keeps the agent for root with `--preserve-env=SSH_AUTH_SOCK`.
+On the stick neither of two prompts appears: it accepts the flake's `nixConfig` and pins GitHub's host key. On a stock ISO, nix asks whether to accept the flake's `nixConfig` substituters (yes), and root's first SSH connection asks to trust GitHub's host key during `nixos-install` (compare it with GitHub's published fingerprints). lanzaboote's tools follow this flake's nixpkgs, so they are not in any cache and build on the ISO, which takes a few minutes. Evaluating the flake fetches `nix-private` over SSH, so the script keeps the agent for root with `--preserve-env=SSH_AUTH_SOCK`.
 
 If it stops halfway, run it again: disko wipes and starts over.
 
@@ -81,10 +81,10 @@ Then `reboot`, and remove the USB stick when the laptop powers off.
 
 ### GitHub key for `nos`
 
-After the first login on the installed laptop (Wi-Fi is already set up from the stick), plug the stick back in (step 3 had you remove it before the reboot) and copy the key, so `nos` can fetch `nix-private`:
+After the first login on the installed laptop (Wi-Fi is already set up if you gave `make-stick` an SSID), plug the stick back in (you removed it when the laptop powered off) and copy the key, so `nos` can fetch `nix-private`:
 
 ```sh
-mkdir -p ~/.ssh && sudo mount --mkdir -o ro LABEL=STICK-SECRETS /mnt/stick && sudo install -m600 -o "$USER" /mnt/stick/github-key ~/.ssh/id_ed25519 && sudo umount /mnt/stick
+mkdir -p -m 700 ~/.ssh && sudo mount --mkdir -o ro LABEL=STICK-SECRETS /mnt/stick && sudo install -m600 -o "$USER" /mnt/stick/github-key ~/.ssh/id_ed25519 && sudo umount /mnt/stick
 ```
 
 The key file is root-owned, and there is no pipe, so a failed read leaves no empty key.
