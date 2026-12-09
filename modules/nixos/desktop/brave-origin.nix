@@ -7,6 +7,7 @@
     extensions = [
       "eimadpbcbfnmbkopoojfekhnkhdbieeh" # Dark Reader
       "ghmbeldphafepmbegfdlkpapadhbakde" # Proton Pass
+      "jplgfhpmjnbigmhklmmbgecoobifkmpa" # Proton VPN
       "mnjggcdmjocbbbhaepdhchncahnbgone" # SponsorBlock
     ];
 

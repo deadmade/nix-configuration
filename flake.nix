@@ -3,7 +3,7 @@
 
   nixConfig = {
     extra-substituters = [
-      "https://cache.nixos.org"
+      "https://cache.nixos.org?priority=10"
       "https://noctalia.cachix.org"
       "https://cache.numtide.com"
     ];
@@ -84,6 +84,10 @@
 
     noctalia = {
       url = "github:noctalia-dev/noctalia/cachix";
+    };
+
+    luciole = {
+      url = "github:noctalia-dev/luciole/cachix";
     };
 
     hyprsplit = {

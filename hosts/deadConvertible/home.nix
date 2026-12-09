@@ -21,7 +21,6 @@
     outputs.homeManagerModules.terminal.nix-index
     outputs.homeManagerModules.terminal.starship
     outputs.homeManagerModules.terminal.tmux
-    outputs.homeManagerModules.terminal.yazi
     outputs.homeManagerModules.terminal.zsh
 
     outputs.homeManagerModules.coding.direnv

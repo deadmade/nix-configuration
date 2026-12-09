@@ -5,7 +5,7 @@
       terminal._var = vars.terminal;
       browser._var = vars.browser;
 
-      fileManager._var = "${vars.terminal} -e yazi";
+      fileManager._var = "luciole";
 
       config = {
         input = {
@@ -469,7 +469,6 @@
       hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal), { description = "Open terminal" })
       hl.bind(mainMod .. " + W", hl.dsp.exec_cmd(browser), { description = "Open browser" })
       hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager), { description = "Open file manager" })
-      hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd("nautilus"), { description = "Open Nautilus" })
       hl.bind(mainMod .. " + C", hl.dsp.window.close(), { description = "Close window" })
 
       -- 2. Noctalia surfaces

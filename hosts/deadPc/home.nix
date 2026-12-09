@@ -1,8 +1,4 @@
-{
-  outputs,
-  pkgs,
-  ...
-}: {
+{outputs, ...}: {
   imports = [
     outputs.homeManagerModules.windowManager.hyprland
     outputs.homeManagerModules.desktop.gtk
@@ -19,15 +15,10 @@
     outputs.homeManagerModules.terminal.nix-index
     outputs.homeManagerModules.terminal.starship
     outputs.homeManagerModules.terminal.tmux
-    outputs.homeManagerModules.terminal.yazi
     outputs.homeManagerModules.terminal.zsh
 
     outputs.homeManagerModules.coding.direnv
     outputs.homeManagerModules.coding.zed
-  ];
-
-  home.packages = with pkgs; [
-    pkgs.lumo
   ];
 
   wayland.windowManager.hyprland = {

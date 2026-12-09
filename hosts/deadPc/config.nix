@@ -70,6 +70,7 @@
     pkgs.unstable.telegram-desktop
     pkgs.element-desktop
     pkgs.unstable.ladybird
+    pkgs.lumo
   ];
 
   services.greetd = {

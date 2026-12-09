@@ -17,7 +17,10 @@
 in {
   imports = [
     inputs.noctalia.homeModules.default
+    inputs.luciole.homeModules.default
   ];
+
+  programs.luciole.enable = true;
 
   home.file.".config/wallpapers" = {
     source = ../../../../wallpapers;
@@ -179,6 +182,7 @@ in {
             "qt"
             "ghostty"
             "btop"
+            "luciole"
           ];
 
           enable_community_templates = true;

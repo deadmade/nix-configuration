@@ -10,15 +10,6 @@
     ];
   };
 
-  programs.superfile = {
-    enable = true;
-    package = pkgs.unstable.superfile;
-    settings = {
-      metadata = true;
-      zoxide_support = true;
-    };
-  };
-
   home.sessionPath = [
     "$HOME/.local/bin"
   ];

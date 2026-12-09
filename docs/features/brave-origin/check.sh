@@ -19,7 +19,7 @@ in
       (ok "policy files present" (etc ? "brave/policies/managed/extra.json" && etc ? "brave/policies/managed/default.json"))
       (ok "brave-origin installed" (hasPkg "brave-origin" c.environment.systemPackages))
       (ok "extensions forced" (sort lessThan (d.ExtensionInstallForcelist or [])
-        == sort lessThan ["eimadpbcbfnmbkopoojfekhnkhdbieeh" "ghmbeldphafepmbegfdlkpapadhbakde" "mnjggcdmjocbbbhaepdhchncahnbgone"]))
+        == sort lessThan ["eimadpbcbfnmbkopoojfekhnkhdbieeh" "ghmbeldphafepmbegfdlkpapadhbakde" "jplgfhpmjnbigmhklmmbgecoobifkmpa" "mnjggcdmjocbbbhaepdhchncahnbgone"]))
       (ok "Stylix colour kept" (x ? BrowserThemeColor))
       (ok "DuckDuckGo group in extra.json" ((x.DefaultSearchProviderEnabled or false)
         && (x.DefaultSearchProviderName or "") == "DuckDuckGo"

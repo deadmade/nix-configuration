@@ -10,7 +10,6 @@
     pkgs.unstable.obs-studio
     pkgs.unstable.legcord
     pkgs.unstable.bubblewrap
-    nautilus
     pkgs.unstable.jq
   ];
 

@@ -54,7 +54,7 @@ hyprsplit is a Lua library (`flake = false`). The C++ plugin is deprecated and d
 
 `extraConfig` **must** contain the literal substring `require("noctalia")` so Noctalia's hyprland `apply.sh` greps it and no-ops (it cannot append to a store symlink). Do not rewrite as `pcall(require, "noctalia")`. Numbered `-- N. Title` comments in `extraConfig` are parsed by the keybind cheatsheet; keep that exact form. A host's binds go under their own numbered heading (otherwise they fall under the shared block's last one) and need descriptions distinct from the shared ones, since the cheatsheet maps a description to one category. Hyprland keysyms are case-insensitive and fire every match — do not bind `SUPER+L` alongside `SUPER+l`.
 
-File manager is yazi in the terminal (thunar was never installed). Nautilus stays on SHIFT+E. `dim_inactive` stays off on a three-monitor desktop. Spring `speed` on animation leaves is dead config — retime by changing mass/stiffness/damping. Layer rules are required for bar/panel blur; do not blur `noctalia-wallpaper`.
+The only desktop file manager is Luciole (SUPER+E, themed by Noctalia's builtin `luciole` template, needs `services.gvfs` for Trash and remote folders); yazi, superfile and Nautilus were removed. `dim_inactive` stays off on a three-monitor desktop. Spring `speed` on animation leaves is dead config — retime by changing mass/stiffness/damping. Layer rules are required for bar/panel blur; do not blur `noctalia-wallpaper`.
 
 `screen_shader` (`grade.frag`) is a deliberately gentle grade: if it reads as an effect, it is too strong. It must not use `time` or the `pointer_*` uniforms: Hyprland shows an error for `time` and most of them unless `debug:damage_tracking = 0`, a full repaint of every output every frame. Screen shaders were reported to do nothing on a 10-bit, wide-colour output (Hyprland #14679: 0.55, NVIDIA; auto-closed by the issue template, never triaged); keep monitors at 8-bit sRGB or the grade may disappear without an error. No vignette: the shader runs per monitor, so it would darken the inner edges too and draw seams between monitors.
 
@@ -88,6 +88,8 @@ Prefer `nixos-rebuild boot` + reboot on this host so the prior generation stays 
 Files: `modules/nixos/core/home-manager.nix`, `modules/nixos/core/defaults.nix`, `modules/home-manager/core/stylix.nix`, `hosts/{deadPc,deadConvertible}/config.nix`
 
 Home Manager runs as a NixOS module, one output and one switch per host. The standalone `homeConfigurations` had to be switched separately and drifted from the system; it bought nothing on single-user hosts.
+
+The `pkgs/` package `lumo` is installed by NixOS (`environment.systemPackages`), not `home.packages`.
 
 - `useGlobalPkgs`: Home Manager uses the system `pkgs`. A Home Manager module that sets `nixpkgs.config` or `nixpkgs.overlays` fails evaluation (home-manager 26.11), so overlays go in `core/defaults.nix`, which applies all four.
 - Stylix: the NixOS stylix module adds the Home Manager stylix module to every user (`homeManagerIntegration.autoImport`) and copies the theme as defaults (`followSystem`). Never import `inputs.stylix.homeModules.stylix` in a Home Manager module as well; the second copy clashes. `followSystem` copies no `targets.*` (only `qt.platform`), so Home Manager targets stay in `core/stylix.nix`.
