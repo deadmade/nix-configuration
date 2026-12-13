@@ -16,6 +16,8 @@ Stylix gtk/qt/bat/tmux/zed/fzf/starship/noctalia targets are off. The noctalia t
 
 Enabled Noctalia builtin templates: hyprland, gtk3, gtk4, qt, ghostty, btop. Community: zed, tmux, fzf, bat, discord. Not neovim (external nvim flake never loads the generated file), not vscode (extension not installed). Discord needs the "noctalia" theme ticked once in Vesktop.
 
+The bar is a 26 px edge strip without an outline. `shell.screen_corners` is off: its overlay clipped the full-width bar's top corners (measured 2026-12-13). The four `capsule_group`s stay at `opacity = 0.0` instead of being dissolved, so the media accordion keeps working. Workspaces are `minimal` with only the focused one in `primary`: Noctalia's default `secondary` for occupied ones made the focused one hard to find. Bar glyphs and tray icons stay untinted; tints were tried live and dropped.
+
 Cursor size is 24 — Bibata does not ship 25. Sans is Adwaita Sans, not Montserrat.
 
 ## Noctalia plugins

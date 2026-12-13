@@ -151,8 +151,7 @@ in {
         };
 
         screen_corners = {
-          enabled = true;
-          size = 32;
+          enabled = false;
         };
 
         panel = {
@@ -217,16 +216,18 @@ in {
           position = "top";
           margin_ends = 0;
 
-          background_opacity = 0.4;
+          thickness = 26;
+          scale = 0.85;
 
-          capsule = true;
-          capsule_fill = "surface_container";
-          capsule_opacity = 0.55;
-          capsule_padding = 8;
-          capsule_thickness = 0.78;
+          background_opacity = 0.88;
+
+          radius_top_left = 0;
+          radius_top_right = 0;
+
+          capsule = false;
 
           padding = 12;
-          widget_spacing = 8;
+          widget_spacing = 7;
 
           start = ["workspaces" "scratchpads" "group:sys"];
           center = ["active_window"];
@@ -243,14 +244,14 @@ in {
             {
               id = "sys";
               members = ["cpu" "temp" "ram" "gpu" "gpu_temp" "network_rx" "network_tx"];
-              padding = 8.0;
-              opacity = 0.55;
+              padding = 4.0;
+              opacity = 0.0;
             }
             {
               id = "media";
               members = ["audio_vis" "media"];
-              padding = 8.0;
-              opacity = 0.55;
+              padding = 4.0;
+              opacity = 0.0;
 
               accordion = true;
               accordion_direction = "end";
@@ -258,14 +259,14 @@ in {
             {
               id = "status";
               members = ["privacy" "caffeine" "nightlight" "network" "volume"];
-              padding = 8.0;
-              opacity = 0.55;
+              padding = 4.0;
+              opacity = 0.0;
             }
             {
               id = "time";
               members = ["clock" "notifications" "rss" "ai_usage"];
-              padding = 8.0;
-              opacity = 0.55;
+              padding = 4.0;
+              opacity = 0.0;
             }
           ];
         };
@@ -305,16 +306,47 @@ in {
         vendor = "anthropic";
       };
 
+      widget.cpu = {
+        visualization = "none";
+      };
+
+      widget.temp = {
+        visualization = "none";
+      };
+
+      widget.ram = {
+        visualization = "none";
+      };
+
       widget.gpu = {
         type = "sysmon";
         stat = "gpu_usage";
         glyph = "badge-3d";
+        visualization = "none";
       };
 
       widget.gpu_temp = {
         type = "sysmon";
         stat = "gpu_temp";
         glyph = "thermometer";
+        visualization = "none";
+      };
+
+      widget.network_rx = {
+        visualization = "none";
+        network_speed_compact = true;
+      };
+
+      widget.network_tx = {
+        visualization = "none";
+        network_speed_compact = true;
+      };
+
+      widget.workspaces = {
+        style = "minimal";
+        focused_color = "primary";
+        occupied_color = "on_surface";
+        empty_color = "outline_variant";
       };
 
       widget.audio_vis = {
