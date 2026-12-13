@@ -12,7 +12,7 @@
     };
 
     iconTheme = {
-      package = pkgs.papirus-icon-theme;
+      package = pkgs.catppuccin-papirus-folders;
       name = "Papirus-Dark";
     };
 

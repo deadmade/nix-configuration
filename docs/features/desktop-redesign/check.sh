@@ -13,6 +13,8 @@ c: let
   w = s.widget;
   t = s.theme;
   act = hm.home.activation.noctaliaThemeOverride or null;
+  h = hm.wayland.windowManager.hyprland.settings;
+  flat = x: replaceStrings ["\n"] [" "] x;
 in
   concatStringsSep "\n" [
     (ok "R1 no pills: capsule off and every group at opacity 0"
@@ -45,6 +47,15 @@ in
       ((t.source or "") == "builtin" && (t.builtin or "") == "Catppuccin" && !(t ? wallpaper_scheme)))
     (ok "R4 theme-override cleanup runs after writeBoundary and before reloadSystemd"
       (act != null && elem "writeBoundary" (act.after or []) && elem "reloadSystemd" (act.before or [])))
+    (ok "R5 border loop off"
+      (any (a: (a.leaf or "") == "borderangle") (h.animation or [])
+        && all (a: (a.leaf or "") != "borderangle" || (a.enabled or true) == false) (h.animation or [])))
+    (ok "R6 Papirus Dark with Catppuccin folders"
+      ((hm.gtk.iconTheme.name or "") == "Papirus-Dark"
+        && match "catppuccin-papirus-folders.*" (hm.gtk.iconTheme.package.name or "") != null))
+    (ok "keep: require(\"noctalia\") literal and the static gradient hook"
+      (match ".*require\\(\"noctalia\"\\).*active_border = [{] colors = [{] c.primary, c.secondary [}], angle = 45 [}].*"
+        (flat (hm.wayland.windowManager.hyprland.extraConfig or "")) != null))
   ]
 EOF
 )

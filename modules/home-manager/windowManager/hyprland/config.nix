@@ -24,7 +24,7 @@
           layout = "dwindle";
           gaps_in = 4;
           gaps_out = 8;
-          border_size = 2;
+          border_size = 1;
 
           gaps_workspaces = 24;
         };
@@ -83,7 +83,7 @@
 
           glow = {
             enabled = true;
-            range = 8;
+            range = 5;
 
             render_power = 4;
 
@@ -247,10 +247,7 @@
 
         {
           leaf = "borderangle";
-          enabled = true;
-          speed = 100.0;
-          bezier = "linear";
-          style = "loop";
+          enabled = false;
         }
 
         {
