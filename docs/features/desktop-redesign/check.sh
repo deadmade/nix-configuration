@@ -11,6 +11,8 @@ c: let
   s = hm.programs.noctalia.settings;
   b = s.bar.default;
   w = s.widget;
+  t = s.theme;
+  act = hm.home.activation.noctaliaThemeOverride or null;
 in
   concatStringsSep "\n" [
     (ok "R1 no pills: capsule off and every group at opacity 0"
@@ -39,6 +41,10 @@ in
     (ok "keep: template ids unchanged"
       ((s.theme.templates.builtin_ids or null) == ["hyprland" "gtk3" "gtk4" "qt" "ghostty" "btop" "luciole"]
         && (s.theme.templates.community_ids or null) == ["zed" "tmux" "fzf" "bat" "discord"]))
+    (ok "R3 built-in Catppuccin, no wallpaper palette"
+      ((t.source or "") == "builtin" && (t.builtin or "") == "Catppuccin" && !(t ? wallpaper_scheme)))
+    (ok "R4 theme-override cleanup runs after writeBoundary and before reloadSystemd"
+      (act != null && elem "writeBoundary" (act.after or []) && elem "reloadSystemd" (act.before or [])))
   ]
 EOF
 )
@@ -54,6 +60,55 @@ for host in deadPc deadConvertible; do
   validate=PASS
   [[ $("$noct/bin/noctalia" config validate "$cfg" 2>&1) == *"unknown setting"* ]] && validate=FAIL
   out+="$validate $host R1 Noctalia config has no unknown settings"$'\n'
+done
+
+# name, settings.toml before ("ABSENT" = no file), expected after; printf %b expands the escapes.
+fixtures=(
+  "middle"
+  'config_version = 20\n[lockscreen]\nenabled = false\n[theme]\nsource = "wallpaper"\n[wallpaper.last]\npath = "/x.jpg"\n'
+  'config_version = 20\n[lockscreen]\nenabled = false\n[wallpaper.last]\npath = "/x.jpg"\n'
+  "last+subtable"
+  '[lockscreen]\nenabled = false\n[theme]\nmode = "dark"\n[theme.templates]\nbuiltin_ids = []\n'
+  '[lockscreen]\nenabled = false\n'
+  "array table"
+  '[lockscreen]\nenabled = false\n[[theme.templates.user]]\nid = "x"\n'
+  '[lockscreen]\nenabled = false\n'
+  "real shape"
+  '[lockscreen]\nenabled = false\n\n[theme]\nbuiltin = "Catppuccin"\ncustom_palette = "X"\nsource = "custom"\n\n[wallpaper.last]\npath = "/x.jpg"'
+  '[lockscreen]\nenabled = false\n\n[wallpaper.last]\npath = "/x.jpg"\n'
+  "toml++ shape"
+  '[lockscreen]\nenabled = false\n\n[theme]\nsource = "custom"\n\n    [theme.templates]\n    builtin_ids = [ "a" ]\n\n        [theme.templates.user.starship]\n        input_path = "/x"\n\n[wallpaper.last]\npath = "/x.jpg"'
+  '[lockscreen]\nenabled = false\n\n[wallpaper.last]\npath = "/x.jpg"\n'
+  "no theme"
+  '[lockscreen]\nenabled = false'
+  '[lockscreen]\nenabled = false'
+  "absent"
+  'ABSENT'
+  'ABSENT'
+)
+
+data=""
+if nix build --no-link .#nixosConfigurations.deadPc.pkgs.gawk .#nixosConfigurations.deadPc.pkgs.gnugrep; then
+  data=$(nix eval --raw .#nixosConfigurations.deadPc.config.home-manager.users.deadmade.home.activation.noctaliaThemeOverride.data) || data=""
+fi
+for ((i = 0; i < ${#fixtures[@]}; i += 3)); do
+  name=${fixtures[i]}
+  result=FAIL
+  if [[ -n $data ]]; then
+    home=$(mktemp -d)
+    state=$home/.local/state/noctalia/settings.toml
+    [[ ${fixtures[i + 1]} != ABSENT ]] && mkdir -p "${state%/*}" && printf '%b' "${fixtures[i + 1]}" >"$state"
+    if HOME=$home NOCTALIA_STATE_HOME=$home/.local/state XDG_STATE_HOME=$home/.local/state \
+      bash -c 'set -eu -o pipefail; run() { "$@"; }; warnEcho() { echo "$@" >&2; }; '"$data"; then
+      if [[ ${fixtures[i + 2]} == ABSENT ]]; then
+        [[ ! -e $state ]] && result=PASS
+      else
+        cmp -s "$state" <(printf '%b' "${fixtures[i + 2]}") && result=PASS
+      fi
+    fi
+    rm -rf "$home"
+  fi
+  out+="$result deadPc R4 fixture $name"$'\n'
 done
 
 printf '%s' "$out"

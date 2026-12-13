@@ -165,9 +165,8 @@ in {
       };
 
       theme = {
-        source = "wallpaper";
-
-        wallpaper_scheme = "vibrant";
+        source = "builtin";
+        builtin = "Catppuccin";
 
         mode = "dark";
 
@@ -608,6 +607,14 @@ in {
         launchedAsSystemd = {};
       }
     } "$target"
+    fi
+  '';
+
+  home.activation.noctaliaThemeOverride = lib.hm.dag.entryBetween ["reloadSystemd"] ["writeBoundary"] ''
+    state="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia/settings.toml"
+    if [ -f "$state" ] && ${pkgs.gnugrep}/bin/grep -Eq '^[[:space:]]*\[\[?theme[].]' "$state"; then
+      run ${lib.getExe pkgs.gawk} -i inplace '/^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[\[?theme([.][^]]*)?\]\]?[[:space:]]*$/) } !skip' "$state" \
+        || warnEcho "noctaliaThemeOverride: could not rewrite $state"
     fi
   '';
 
