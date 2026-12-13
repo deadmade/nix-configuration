@@ -17,7 +17,6 @@
     inputs.hardware.nixosModules.common-pc-laptop
     inputs.hardware.nixosModules.common-pc-ssd
 
-    outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.home-manager
     outputs.nixosModules.core.lanzaboote-bootloader
@@ -57,6 +56,17 @@
   services.power-profiles-daemon.enable = true;
 
   services.libinput.enable = true;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+      AllowUsers = [vars.username];
+    };
+  };
+  users.users.${vars.username}.openssh.authorizedKeys.keys = [vars.ownerSshKey];
 
   environment.systemPackages = with pkgs; [
     tuigreet

@@ -4,6 +4,7 @@
   outputs,
   vars,
   modulesPath,
+  options,
   ...
 }: let
   agents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
@@ -12,10 +13,10 @@ in {
   imports = [
     (modulesPath + "/virtualisation/proxmox-image.nix")
 
-    outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
+    outputs.nixosModules.desktop.ai
     outputs.nixosModules.virtualization.podman
   ];
 
@@ -64,7 +65,31 @@ in {
     openssh.authorizedKeys.keys = sshKeys;
   };
 
-  programs.nix-ld.enable = true;
+  programs.nix-ld = {
+    enable = true;
+    libraries =
+      options.programs.nix-ld.libraries.default
+      ++ (with pkgs; [
+        glib
+        nspr
+        nss
+        at-spi2-core
+        dbus
+        libx11
+        libxcomposite
+        libxdamage
+        libxext
+        libxfixes
+        libxrandr
+        libxcb
+        libxkbcommon
+        libgbm
+        expat
+        alsa-lib
+      ]);
+  };
+
+  fonts.packages = [pkgs.liberation_ttf];
 
   programs.direnv = {
     enable = true;
@@ -102,36 +127,6 @@ in {
       mold
       sccache
     ]);
-
-  environment.etc."claude-code/managed-settings.json".text = builtins.toJSON {
-    extraKnownMarketplaces = {
-      dead-claude-skills = {
-        source = {
-          source = "github";
-          repo = "deadmade/dead-agent-skills";
-          ref = "release";
-        };
-        autoUpdate = true;
-      };
-      claude-plugins-official = {
-        source = {
-          source = "github";
-          repo = "anthropics/claude-plugins-official";
-        };
-      };
-    };
-    enabledPlugins = {
-      "dead-skills@dead-claude-skills" = true;
-      "flows@dead-claude-skills" = true;
-      "web-mcp@dead-claude-skills" = true;
-      "rust-skills@dead-claude-skills" = true;
-      "headroom-trim@dead-claude-skills" = true;
-      "agent-review@dead-claude-skills" = true;
-      "serena@dead-claude-skills" = true;
-      "skill-creator@claude-plugins-official" = true;
-      "claude-md-management@claude-plugins-official" = true;
-    };
-  };
 
   environment.variables = {
     RUSTC_WRAPPER = "sccache";

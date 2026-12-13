@@ -58,7 +58,7 @@ The only desktop file manager is Luciole (SUPER+E, themed by Noctalia's builtin 
 
 `screen_shader` (`grade.frag`) is a deliberately gentle grade: if it reads as an effect, it is too strong. It must not use `time` or the `pointer_*` uniforms: Hyprland shows an error for `time` and most of them unless `debug:damage_tracking = 0`, a full repaint of every output every frame. Screen shaders were reported to do nothing on a 10-bit, wide-colour output (Hyprland #14679: 0.55, NVIDIA; auto-closed by the issue template, never triaged); keep monitors at 8-bit sRGB or the grade may disappear without an error. No vignette: the shader runs per monitor, so it would darken the inner edges too and draw seams between monitors.
 
-The browser autostart (wait for `noctalia-bar-default`, 15 s fallback) lives inside `hl.on("hyprland.start", …)`: a reload clears timers and events and reruns the whole file, and `hyprland.start` fires once per process. A string second argument to `hl.define_submap` is a reset target copied onto every bind in it, so a modal submap like resize takes only the name and the function. `misc:enable_swallow` does nothing without `misc:swallow_regex`.
+The browser autostart (wait for `noctalia-bar-default`, 15 s fallback) lives inside `hl.on("hyprland.start", …)`: a reload clears timers and events and reruns the whole file, and `hyprland.start` fires once per process. Other autostart apps are commands in the `settings.autostart._var` list (empty in the shared module, merged by concatenation), launched at the same moment; a host adds its own in its `home.nix`, so deadPc alone starts `element-desktop --hidden` (to the tray, Noctalia's `tray` widget; `minimizeToTray` defaults on) and deadConvertible, which does not install Element, does not. A string second argument to `hl.define_submap` is a reset target copied onto every bind in it, so a modal submap like resize takes only the name and the function. `misc:enable_swallow` does nothing without `misc:swallow_regex`.
 
 hypr-dynamic-cursors builds against this Hyprland and still throws in `PLUGIN_INIT`. hyprexpo/hyprtrails/hyprwinwrap were deleted upstream; hyprspace 404s from the cache. No workspace overview on 0.56.2. `Hyprland --verify-config` segfaulted (exit 139) on deadPc for deadConvertible's config with and without a change (2026-12-04), so it proved nothing; eval the generated `hypr/hyprland.lua` instead.
 
@@ -195,6 +195,14 @@ Packages come from `pkgs.unstable`. nixpkgs marks Rider 2026.2.x `knownVulnerabi
 
 Plugins come from `nix-jetbrains-plugins`, indexed by the exact Rider version (`.rider.${version}`), so a Rider bump to a version the index lacks fails evaluation. The theme plugin only installs the theme; selecting it is stored in Rider's own config, which Rider rewrites, so pick it once in the UI. Stylix has no JetBrains target. Native NuGet binaries (Grpc.Tools protoc, SkiaSharp, SQLite) need `programs.nix-ld` on the host, which is not part of the module.
 
+## Nixcord
+
+Files: `modules/home-manager/desktop/nixcord.nix`, input `nixcord`
+
+Discord Phoenix (Discord's native Rust/GPUI client) with Sunbird, next to the Electron `pkgs.unstable.discord` from `desktop/packages.nix`. Sunbird is an `LD_PRELOAD` library that hooks Phoenix and runs plugins. nixcord's `nixpkgs.config.allowUnfreePackages` from its README is left out: the system sets `allowUnfree`, and Home Manager must not set `nixpkgs.*` (see Home Manager).
+
+Almost every Sunbird plugin is Rust compiled to `.wasm`; only `show-me-your-name` is JS. nixcord's `sunbird.plugins` always writes `<name>.js`, so the WASM plugins go in through `home.file` at nixcord's `sunbird.pluginsDir`. Sunbird starts any plugin file it finds unless the plugin defaults to off or was toggled off in its settings. Plugins come from the Sunbird GitHub release's `site.tar.gz` for nixcord's Sunbird version, so they match the runtime. `postFetch` keeps only `plugins/*.{wasm,js}` (3.7 MB of a 121 MB tarball), and the fetch name carries the version, so a nixcord bump that changes Sunbird refetches and fails on the old hash instead of silently reusing old plugins; update the hash then. The plugin files are read-only store symlinks: update them by bumping nixcord, not from Sunbird's settings. Plugin settings are not declarative; set them in Phoenix under Settings → Sunbird.
+
 ## Librewolf
 
 Files: `modules/home-manager/browser/librewolf.nix`
@@ -227,7 +235,7 @@ Not in nixpkgs. Two plain ELFs; `autoPatchelfHook` + `libgcc` (libgcc_s is not i
 
 ## Claude-code
 
-Files: `modules/nixos/core/claude-code.nix` (the wrapper, imported by deadPc, deadConvertible, deadT3), `modules/nixos/desktop/ai.nix`
+Files: `modules/nixos/desktop/ai.nix` (the wrapper, T3 Code and `/etc/claude-code/managed-settings.json`, imported by deadPc, deadConvertible, deadT3)
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
@@ -249,6 +257,23 @@ greetd starts Hyprland from `sh -c` after sourcing `/etc/profile` (there is no `
 `DOCKER_HOST` needs `$XDG_RUNTIME_DIR`, so it is `environment.variables` plus `environment.d/50-podman.conf`, never `sessionVariables`. Braces do not rescue the pam route: pam_env runs before pam_systemd sets `XDG_RUNTIME_DIR`, so it would expand to empty. `docs/features/session-environment/findings.sh` checks all three by eval.
 
 A changed session variable reaches a running session only after the next login: Hyprland carries `__NIXOS_SET_ENVIRONMENT_DONE=1`, so new terminals skip `set-environment`.
+
+## Jujutsu
+
+File: `modules/home-manager/core/jujutsu.nix` (deadPc, deadConvertible)
+
+jj runs colocated with git (`jj git init` in an existing clone colocates by default in 0.47), so `.git` stays the source of truth and `rm -rf .jj` reverts to plain git. jj stages new files in git's index, so flake evaluation sees them without `git add`.
+
+jj never runs git hooks, so alejandra, deadnix, convco and trufflehog would silently stop. The `jj push` alias puts them back. In a repo with `.pre-commit-config.yaml` or an installed `pre-commit` git hook, it:
+
+- fails closed unless both the config and `pre-commit` (prek) are present. Both come from the dev shell, so a fresh clone or a new jj workspace needs `direnv allow` first.
+- refuses a non-empty `@`. The hooks read the working copy, so a fixer's edit lands in `@` and would let an unformatted `@-` pass on the next push. Fold such edits in with `jj squash`, or run `jj fix` (alejandra) first.
+- reads the bookmarks `jj git push --dry-run` with the same arguments would move, and refuses any that are not in `::@`. Otherwise `-b`, `--change` or `--all` would push a line the hooks never saw.
+- runs the file hooks on the files that differ between `trunk()` and `@` (prek diffs two-dot, tree to tree), and the commit-msg hooks on every commit in `trunk()..<pushed>`, empty messages included. Then it runs `jj git push` with the same arguments.
+
+The file hooks see only the final tree, not each commit, so an intermediate commit that a later one fixes still reaches the remote. If `trunk()` resolves to the root commit (no `main`/`master`/`trunk` on the remote), prek fails on the zero ref and nothing is pushed.
+
+In a colocated checkout HEAD is detached at `@-`, so `git commit` there does not move `main`. Commit and push with jj there. `jj workspace add` makes a git worktree that is also detached and has its own `.jj/`; only `git worktree add` worktrees keep a branch and run git hooks on commit.
 
 ## NixSecAuditor
 
@@ -282,6 +307,7 @@ Files: `hosts/deadConvertible/disko.nix`, `modules/nixos/core/lanzaboote-bootloa
 - **deadPc** — nix-mineral (boot + reboot). `upower` + `power-profiles-daemon` enabled directly (see Desktop). greetd + tuigreet, not SDDM/Plasma. 32-bit graphics for Wine. The `gitluxe` input is a private GitHub repo, so it is fetched as `git+ssh` (works wherever the GitHub SSH key is loaded); `github:` would need an access token.
 - **deadConvertible** — overrides idle `lock-and-suspend` and `screen-off` on; do not set `behavior_order` in the shared module. Disk via disko (LUKS2 + btrfs), boot via lanzaboote; see Disk encryption and Secure Boot. Travel hardening: `#deadconvertible-hardening`.
 - **deadPi** — see DeadPi. `useSdImage` (SD image build without the installer profile).
+- **deadT3** — T3 Code agent server (user `t3`), Proxmox image. T3's headless browser (`~/.t3/tools/chrome-headless-shell`) is an FHS binary run through nix-ld; `programs.nix-ld.libraries` extends the default list with what `ldd` reports missing for it, plus `liberation_ttf` (Chrome's `fonts-liberation`). `t3 browser setup`, which T3's error message suggests, only knows `apt-get`, so it changes nothing here. After a T3 update, rerun `ldd` on the new `chrome-headless-shell` and add any newly missing library.
 - **deadMon** — observability host built as a Proxmox image: Alloy, Prometheus, Loki, Grafana and Alertmanager. Deployed with deploy-rs as root (`hosts/deadMon/deploy.nix`, magic and auto rollback). Its alert rules and dashboards come from nix-private (see Private repo).
 
 Each host lists the flake inputs it may see (`inputs` in `hosts/hosts.nix`, applied by `flake/lib/host-args.nix`). Nix already fetches inputs lazily, so this is about scope, not download size: a shared module reaching for an input its host did not opt into fails loudly instead of silently pulling it in. The per-host overlay rebuild exists so `pkgs.inputs.*` cannot bypass the filter. The exported `overlays` flake output stays unfiltered. Builders in `flake/modules/` (sd-image path, deploy-rs) read the unfiltered top-level `inputs` on purpose.

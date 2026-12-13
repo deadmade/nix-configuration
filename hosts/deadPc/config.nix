@@ -14,7 +14,6 @@
     inputs.hardware.nixosModules.common-gpu-nvidia-nonprime
     inputs.hardware.nixosModules.common-pc-ssd
 
-    outputs.nixosModules.core.claude-code
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.home-manager
     outputs.nixosModules.core.grub2-bootloader
@@ -32,6 +31,7 @@
     outputs.nixosModules.desktop.bluetooth
     outputs.nixosModules.desktop.brave-origin
     outputs.nixosModules.desktop.logitech
+    outputs.nixosModules.desktop.platformio
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix
     outputs.nixosModules.desktop.vpn

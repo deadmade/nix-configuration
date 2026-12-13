@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the built deadPc hyprland.lua in a separate headless Hyprland and checks
-# resize mode and the reload behaviour of the browser autostart.
+# resize mode and the reload behaviour of the browser and Element autostart.
 # Usage: check.sh [flake-dir]   (default: the current directory)
 set -euo pipefail
 
@@ -42,6 +42,12 @@ fi
 }
 sed -i "s|^local browser = .*|local browser = \"echo launch >> $work/browser.log\"|" "$cfg"
 touch "$work/browser.log"
+sed -n '/^local autostart = {$/,/^}$/p' "$cfg" | grep -q 'element-desktop --hidden"' || {
+  echo "abort: element-desktop --hidden not in the autostart list" >&2
+  exit 2
+}
+sed -i "/^local autostart = {\$/,/^}\$/c\\local autostart = { \"echo launch >> $work/element.log\" }" "$cfg"
+touch "$work/element.log"
 
 hctl() { "$hypr/bin/hyprctl" "$@"; }
 
@@ -84,6 +90,7 @@ check() { # name expected actual
 submap() { hctl submap | head -1; }
 config_errors() { hctl configerrors | tr -d '[:space:]'; }
 launches() { wc -l <"$work/browser.log"; }
+element_launches() { wc -l <"$work/element.log"; }
 
 check "config loads without errors" "" "$(config_errors)"
 swallow=$(hctl getoption misc:enable_swallow | head -1)
@@ -109,9 +116,11 @@ for _ in $(seq 60); do
   sleep 0.5
 done
 check "browser launches once at startup (no bar)" 1 "$(launches)"
+check "element launches once at startup (no bar)" 1 "$(element_launches)"
 hctl reload >/dev/null
 sleep 18
 check "reload loads without errors" "" "$(config_errors)"
 check "reload does not launch the browser again" 1 "$(launches)"
+check "reload does not launch element again" 1 "$(element_launches)"
 
 exit $fail

@@ -6,6 +6,7 @@
       browser._var = vars.browser;
 
       fileManager._var = "luciole";
+      autostart._var = [];
 
       config = {
         input = {
@@ -449,18 +450,23 @@
       hs.config({ num_workspaces = 10 })
 
       hl.on("hyprland.start", function()
+        local function startApps()
+          hl.exec_cmd(browser)
+          for _, app in ipairs(autostart) do hl.exec_cmd(app) end
+        end
+
         local autostartSub
         autostartSub = hl.on("layer.opened", function(data)
           local ns = data and (data.namespace or data.nameSpace)
           if ns ~= "noctalia-bar-default" then return end
           if autostartSub then autostartSub:remove() end
-          hl.exec_cmd(browser)
+          startApps()
         end)
 
         hl.timer(function()
           if autostartSub and autostartSub:is_active() then
             autostartSub:remove()
-            hl.exec_cmd(browser)
+            startApps()
           end
         end, { timeout = 15000, type = "oneshot" })
       end)

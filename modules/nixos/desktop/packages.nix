@@ -4,7 +4,7 @@
     pkgs.unstable.kdePackages.okular
     pkgs.unstable.spotify
     pkgs.unstable.obs-studio
-    pkgs.unstable.legcord
+    pkgs.unstable.discord
     pkgs.unstable.bubblewrap
     pkgs.unstable.jq
   ];

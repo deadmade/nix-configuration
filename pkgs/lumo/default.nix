@@ -13,11 +13,11 @@
 }:
 stdenv.mkDerivation rec {
   pname = "lumo";
-  version = "0.5.11";
+  version = "0.5.12";
 
   src = fetchurl {
     url = "https://lumo.protondownload.com/linux/${version}/Lumo_${version}_amd64.deb";
-    hash = "sha256-BuH2+BFeqI1419UZwTr3/apKb4fZfq++jGeBoUmgG+A=";
+    hash = "sha256-VpgXo8a1hCkreDESbfbba1HxKcgpMnwjxf4NhK0LToE=";
   };
 
   nativeBuildInputs = [
