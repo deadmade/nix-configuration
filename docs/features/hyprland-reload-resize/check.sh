@@ -55,9 +55,17 @@ instances_before=$(hctl instances -j | "$jq" -r '.[].instance')
 # Hyprland cannot take the DRM seat the live session holds, and its headless backend needs a parent's
 # allocator, so it runs nested in a headless labwc (xdg_wm_base v6; sway and weston offer 5) that draws nowhere.
 # HYPRLAND_NO_SD_VARS keeps it from starting/stopping the user's session targets should libseat ever grant a session.
-mkdir "$work/labwc" && : >"$work/labwc/rc.xml"
+# Both compositors still push their DISPLAY, WAYLAND_DISPLAY, HYPRLAND_INSTANCE_SIGNATURE and PATH into the
+# user's systemd and D-Bus activation environment (Hyprland 0.57 despite HYPRLAND_NO_SD_VARS), which strands
+# services restarted later on the test sockets. Stubs first on PATH swallow those calls.
+mkdir "$work/labwc" "$work/stubs" && : >"$work/labwc/rc.xml"
+for stub in systemctl dbus-update-activation-environment; do
+  printf '#!/bin/sh\necho "%s $*" >>%s\n' "$stub" "$work/stubs.log" >"$work/stubs/$stub"
+  chmod +x "$work/stubs/$stub"
+done
+sd_env_before=$(systemctl --user show-environment)
 env -u WAYLAND_DISPLAY -u DISPLAY -u HYPRLAND_INSTANCE_SIGNATURE WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 \
-  "$labwc" -C "$work/labwc" -s "env -u HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_NO_SD_VARS=1 $hypr/bin/Hyprland --config $cfg" >"$work/parent.out" 2>&1 &
+  PATH="$work/stubs:$PATH" "$labwc" -C "$work/labwc" -s "env -u HYPRLAND_INSTANCE_SIGNATURE HYPRLAND_NO_SD_VARS=1 $hypr/bin/Hyprland --config $cfg" >"$work/parent.out" 2>&1 &
 labwc_pid=$!
 
 sig=
@@ -122,5 +130,7 @@ sleep 18
 check "reload loads without errors" "" "$(config_errors)"
 check "reload does not launch the browser again" 1 "$(launches)"
 check "reload does not launch element again" 1 "$(element_launches)"
+[[ $(systemctl --user show-environment) == "$sd_env_before" ]] && sd_env=unchanged || sd_env=changed
+check "session systemd environment left alone" unchanged "$sd_env"
 
 exit $fail
