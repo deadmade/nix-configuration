@@ -33,6 +33,8 @@ in {
 
     systemd.enable = true;
 
+    customPalettes = lib.mapAttrs' (file: _: lib.nameValuePair (lib.removeSuffix ".json" file) (./palettes + "/${file}")) (builtins.readDir ./palettes);
+
     settings = {
       plugins = {
         auto_update = "none";
