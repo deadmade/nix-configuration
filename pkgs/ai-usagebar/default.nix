@@ -6,7 +6,7 @@
   libgcc,
 }: let
   pname = "ai-usagebar";
-  version = "1.16.0";
+  version = "1.59.0";
 
   suffix =
     {
@@ -19,8 +19,8 @@
     or (throw "${pname}: unsupported system ${stdenv.hostPlatform.system}");
 
   hashes = {
-    x86_64-linux = "sha256-lT8FRZJozi//GX0JZ6pyovq6Is2z7qGYJiiAgcTGHnI=";
-    aarch64-linux = "sha256-87Hb1/6V2sVQxmqYac6CabS7RdAFPQix8c4N4EY6Y8E=";
+    x86_64-linux = "sha256-TaqDIbOr4iX3Hfk/C+FniB6Gqh9rgzuxLUJWIUNWKRE=";
+    aarch64-linux = "sha256-d2EPeTFyc/SWjOxt69H98q9SYO66VpkhwRhYyHe3z2M=";
   };
 in
   stdenv.mkDerivation {

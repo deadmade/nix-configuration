@@ -18,6 +18,7 @@ with lib; {
     socat
 
     ffmpeg-headless
+    matugen
 
     sqlite
 

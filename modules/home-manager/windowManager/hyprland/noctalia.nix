@@ -66,17 +66,28 @@ in {
           "nilsonlinux/rss-notifier"
 
           "felipeartur/ai-usagebar"
+
+          "ishan0121/wallpaper-deck"
         ];
 
         source = [
           {
             name = "community-pinned";
             kind = "path";
-            location = "${pkgs.fetchFromGitHub {
-              owner = "noctalia-dev";
-              repo = "community-plugins";
-              rev = "ea86850b8c21f9f8f3663021163b8f071040986d";
-              hash = "sha256-7I7A4EuxiRTRZycDOErPP8oSdtAcv7zhJEpQU+S2mq0=";
+            location = "${pkgs.applyPatches {
+              name = "community-plugins";
+              src = pkgs.fetchFromGitHub {
+                owner = "noctalia-dev";
+                repo = "community-plugins";
+                rev = "724de6139ee0e8eaf382a03f10e29dfe6ebcf7e3";
+                hash = "sha256-qQTphqKO+uhjFCxQqlrIX1VoQ21RQT1DaotlgMqrNOM=";
+              };
+              postPatch = ''
+                substituteInPlace wallpaper-deck/service.luau \
+                  --replace-fail 'local isHidden = (string.find(filePath, "/%.") ~= nil)' 'local isHidden = false'
+                substituteInPlace keybind-cheatsheet/service.luau \
+                  --replace-fail $'local function luaCommentStart(line)\n' $'local function luaCommentStart(line)\n  if string.find(line, "--", 1, true) == nil then return nil end\n'
+              '';
             }}";
             enabled = true;
           }
@@ -670,8 +681,12 @@ in {
       video_directory = "/home/${vars.username}/.config/wallpapers/video";
     };
 
+    "ishan0121/wallpaper-deck" = {
+      wallpaper_dir = "/home/${vars.username}/.config/wallpapers";
+    };
+
     "nilsonlinux/rss-notifier" = {
-      feed_urls = [
+      feeds = [
         "https://tldr.tech/api/rss/tech"
         "https://tldr.tech/api/rss/dev"
       ];
