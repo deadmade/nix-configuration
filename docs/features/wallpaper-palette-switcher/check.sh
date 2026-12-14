@@ -55,6 +55,11 @@ result=FAIL
 node docs/features/wallpaper-palette-switcher/palette-check.mjs modules/home-manager/windowManager/hyprland/palettes/*.json >/dev/null && result=PASS
 out+="$result R5 R7 R10 palettes readable, ANSI hues kept, family base set"$'\n'
 
+prompt=FAIL
+t=modules/home-manager/terminal/starship/noctalia-palette.tmpl
+grep -Eq '^peach +=.*colors\.primary\.' $t && grep -Eq '^mauve +=.*colors\.primary\.' $t && grep -Eq '^green +=.*colors\.secondary\.' $t && grep -Eq '^blue +=.*colors\.secondary\.' $t && grep -Eq '^teal +=.*colors\.tertiary\.' $t && prompt=PASS
+out+="$prompt R6 prompt segments use the accent roles"$'\n'
+
 tracked=FAIL
 [[ $(git ls-files wallpapers | wc -l) == 29 ]] && tracked=PASS
 out+="$tracked G4 no paired image is tracked"$'\n'
