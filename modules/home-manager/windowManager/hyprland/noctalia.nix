@@ -204,7 +204,6 @@ in {
             "zed"
             "tmux"
             "fzf"
-            "bat"
 
             "discord"
           ];
@@ -212,6 +211,17 @@ in {
           user.starship = {
             input_path = "${starshipPromptTemplate}";
             output_path = starshipRenderedConfig;
+          };
+
+          user.bat = {
+            input_path = "${pkgs.fetchFromGitHub {
+              owner = "noctalia-dev";
+              repo = "community-templates";
+              rev = "14349fc22bac47dcce24c1c0eba0511e8cbfbbd6";
+              hash = "sha256-TxQf0S7kwVWGSdIBwBD6DTvcrQXK+W5DrSVDHb3VBRM=";
+            }}/bat/bat.tmTheme";
+            output_path = "${config.xdg.configHome}/bat/themes/noctalia.tmTheme";
+            post_hook = "${lib.getExe config.programs.bat.package} cache --build";
           };
         };
       };

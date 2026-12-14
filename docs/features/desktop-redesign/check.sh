@@ -42,7 +42,7 @@ in
     (ok "R2 glyphs and tray untinted" (!(b ? icon_color) && (w.tray.colorize_icons or false) == false))
     (ok "keep: template ids unchanged"
       ((s.theme.templates.builtin_ids or null) == ["hyprland" "gtk3" "gtk4" "qt" "ghostty" "btop" "luciole"]
-        && (s.theme.templates.community_ids or null) == ["zed" "tmux" "fzf" "bat" "discord"]))
+        && (s.theme.templates.community_ids or null) == ["zed" "tmux" "fzf" "discord"]))
     (ok "R3 built-in Catppuccin, no wallpaper palette"
       ((t.source or "") == "builtin" && (t.builtin or "") == "Catppuccin" && !(t ? wallpaper_scheme)))
     (ok "R4 theme-override cleanup runs after writeBoundary and before reloadSystemd"

@@ -35,6 +35,12 @@ in
              + replaceStrings ["/" "." "-"] ["_" "_" "_"] "/home/deadmade/.config/wallpapers/video/${file}" + ".jpg";
        in all (v: any (f: f.path == thumbPath v.file && f.custom_palette == v.palette) fav)
             [{file = "anime-girl-near-car.mp4"; palette = "RiceCarAtDusk";} {file = "kaneki-abyss.mp4"; palette = "RiceKanekiAbyss";}]))
+    (ok "R6 bat theme from a pinned user template that rebuilds bat's cache"
+      (let t = s.theme.templates; b = t.user.bat or {};
+       in !(builtins.elem "bat" (t.community_ids or []))
+          && match ".*-source/bat/bat\\.tmTheme" (b.input_path or "") != null
+          && match ".*/bat/themes/noctalia\\.tmTheme" (b.output_path or "") != null
+          && match ".*/bin/bat cache --build" (b.post_hook or "") != null))
   ]
 EOF
 )
