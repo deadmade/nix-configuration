@@ -6,7 +6,7 @@ in {
 
   programs.nixcord = {
     enable = true;
-    discord.enable = false;
-    discord.phoenix.enable = true;
+    discord.enable = true;
+    discord.phoenix.enable = false;
   };
 }
