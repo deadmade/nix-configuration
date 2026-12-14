@@ -9,7 +9,8 @@
     paths = [agents.claude-code];
     nativeBuildInputs = [pkgs.makeWrapper];
     postBuild = ''
-      wrapProgram $out/bin/claude --suffix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]}
+      wrapProgram $out/bin/claude --suffix PATH : ${pkgs.lib.makeBinPath [pkgs.nodejs]} \
+        --set-default WEB_MCP_CHROME ${pkgs.lib.getExe pkgs.chromium}
     '';
   };
   t3code-desktop =

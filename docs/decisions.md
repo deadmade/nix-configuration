@@ -245,6 +245,8 @@ Files: `modules/nixos/desktop/ai.nix` (the wrapper, T3 Code and `/etc/claude-cod
 
 The `llm-agents` `claude` is wrapped with `nodejs` suffixed onto its PATH. Plugin hooks run `node …` as children of `claude`, so they work without putting node on the global PATH. Suffix, not prefix, so a project's own node wins. Shells Claude spawns see this node too.
 
+The wrapper also sets `WEB_MCP_CHROME` to nixpkgs' `chromium` (`--set-default`, so an exported value wins). Without it, web-mcp's search, `rows` and `browser` pick the Chrome for Testing that `agent-browser install` downloads, which cannot start on NixOS (no libglib, libnss3, libnspr4). Fetch, lookup and paper search need no browser.
+
 `home.sessionPath` puts `~/.local/bin` first, where the native installer (`claude install`) keeps a self-updating `claude` with no node, so a native binary shadows the wrapper for shells, scripts and T3 Code alike. Do not keep one; there is no alias to step around it, so `which claude` shows a stray copy instead of hiding it. Dropping `~/.local/bin` from `sessionPath` would also drop whatever else is installed there.
 
 T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included, as long as no native install shadows it.
