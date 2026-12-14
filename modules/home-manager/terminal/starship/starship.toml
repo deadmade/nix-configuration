@@ -6,10 +6,10 @@ $os\
 $username\
 [](bg:peach fg:surface0)\
 $directory\
-[](fg:peach bg:green)\
+[](fg:peach bg:blue)\
 $git_branch\
 $git_status\
-[](fg:green bg:teal)\
+[](fg:blue bg:teal)\
 $c\
 $rust\
 $golang\
@@ -102,12 +102,12 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol $branch ](fg:base bg:green)]($style)'
+style = "bg:blue"
+format = '[[ $symbol $branch ](fg:base bg:blue)]($style)'
 
 [git_status]
-style = "bg:green"
-format = '[[($all_status$ahead_behind )](fg:base bg:green)]($style)'
+style = "bg:blue"
+format = '[[($all_status$ahead_behind )](fg:base bg:blue)]($style)'
 
 [nodejs]
 symbol = ""

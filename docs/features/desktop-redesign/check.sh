@@ -96,6 +96,9 @@ fixtures=(
   "favorites unstarred all"
   '[wallpaper]\nfavorite = []\n\n    [wallpaper.last]\n    path = "/x.jpg"\n'
   '[wallpaper]\n\n    [wallpaper.last]\n    path = "/x.jpg"\n'
+  "favorites indented"
+  '[lockscreen]\nenabled = false\n\n[wallpaper]\nenabled = true\n\n    [wallpaper.last]\n    path = "/x.jpg"\n\n    [[wallpaper.favorite]]\n    path = "/a.jpg"\n'
+  '[lockscreen]\nenabled = false\n\n[wallpaper]\nenabled = true\n\n    [wallpaper.last]\n    path = "/x.jpg"\n\n'
   "favorites and theme"
   '[theme]\nsource = "custom"\n\n[wallpaper.monitors.DP-3]\npath = "/m.jpg"\n\n[[wallpaper.favorite]]\npath = "/a.jpg"\n'
   '[wallpaper.monitors.DP-3]\npath = "/m.jpg"\n\n'

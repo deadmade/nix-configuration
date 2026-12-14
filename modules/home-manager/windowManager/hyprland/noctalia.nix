@@ -221,7 +221,7 @@ in {
               hash = "sha256-TxQf0S7kwVWGSdIBwBD6DTvcrQXK+W5DrSVDHb3VBRM=";
             }}/bat/bat.tmTheme";
             output_path = "${config.xdg.configHome}/bat/themes/noctalia.tmTheme";
-            post_hook = "${lib.getExe config.programs.bat.package} cache --build";
+            post_hook = "cd ${pkgs.emptyDirectory} && ${lib.getExe config.programs.bat.package} cache --build";
           };
         };
       };
