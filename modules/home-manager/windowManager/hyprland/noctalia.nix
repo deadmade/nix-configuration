@@ -8,6 +8,8 @@
   starshipRenderedConfig,
   ...
 }: let
+  pairs = import ./wallpaper-pairs.nix;
+
   videoWallpaper = "/home/${vars.username}/.config/wallpapers/video/anime-girl-near-car.mp4";
 
   mangleCacheName = lib.stringAsChars (c:
@@ -22,10 +24,22 @@ in {
 
   programs.luciole.enable = true;
 
-  home.file.".config/wallpapers" = {
-    source = ../../../../wallpapers;
-    recursive = true;
-  };
+  home.file =
+    {
+      ".config/wallpapers" = {
+        source = ../../../../wallpapers;
+        recursive = true;
+      };
+    }
+    // lib.listToAttrs (map (img:
+      lib.nameValuePair ".config/wallpapers/${img.path}" {
+        source = pkgs.fetchurl {
+          inherit (img) url hash;
+          curlOptsList = img.curlOptsList or [];
+          name = "wallpaper-" + baseNameOf img.path;
+        };
+      })
+    pairs.images);
 
   programs.noctalia = {
     enable = true;
@@ -595,6 +609,14 @@ in {
         automation.enabled = false;
 
         default.path = "/home/${vars.username}/.config/wallpapers/misty-boat.jpg";
+
+        favorite =
+          map (img: {
+            path = "/home/${vars.username}/.config/wallpapers/${img.path}";
+            palette_source = "custom";
+            custom_palette = img.palette;
+          })
+          pairs.images;
       };
     };
   };

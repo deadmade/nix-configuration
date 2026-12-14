@@ -5,7 +5,7 @@ cd "${1:-.}" || exit 1
 expr=$(
   cat <<'EOF'
 c: let
-  inherit (builtins) attrNames concatStringsSep;
+  inherit (builtins) all attrNames concatStringsSep filter length match;
   ok = label: cond: (if cond then "PASS " else "FAIL ") + label;
   hm = c.home-manager.users.deadmade;
   s = hm.programs.noctalia.settings;
@@ -18,6 +18,17 @@ in
     (ok "keep: global palette built-in Catppuccin, dark"
       ((s.theme.source or "") == "builtin" && (s.theme.builtin or "") == "Catppuccin" && (s.theme.mode or "") == "dark"))
     (ok "keep: transitions fade only" ((s.wallpaper.transition or null) == ["fade"]))
+    (ok "R1 nine images under their family folders"
+      (filter (n: match "\\.config/wallpapers/(red|green|dusk)/.*" n != null) (attrNames hm.home.file) == [
+        ".config/wallpapers/dusk/diner-dusk.webp" ".config/wallpapers/dusk/late-night.jpg" ".config/wallpapers/dusk/rocket-dusk.jpg"
+        ".config/wallpapers/green/colour-flow.jpg" ".config/wallpapers/green/decay-green.png" ".config/wallpapers/green/garden.png"
+        ".config/wallpapers/red/darkest-knight.jpg" ".config/wallpapers/red/mardu.png" ".config/wallpapers/red/the-ghost.png"]))
+    (ok "R2 every image has a favorite with a custom palette"
+      (let fav = s.wallpaper.favorite or [];
+       in length (filter (f: match ".*/\\.config/wallpapers/(red|green|dusk)/.*" f.path != null) fav) == 9
+          && all (f: (f.palette_source or "") == "custom") fav))
+    (ok "R2 every favorite names a registered palette"
+      (all (f: hm.programs.noctalia.customPalettes ? ${f.custom_palette or ""}) (s.wallpaper.favorite or [])))
   ]
 EOF
 )
@@ -31,6 +42,10 @@ done
 result=FAIL
 node docs/features/wallpaper-palette-switcher/palette-check.mjs modules/home-manager/windowManager/hyprland/palettes/*.json >/dev/null && result=PASS
 out+="$result R5 R7 R10 palettes readable, ANSI hues kept, family base set"$'\n'
+
+tracked=FAIL
+[[ $(git ls-files wallpapers | wc -l) == 29 ]] && tracked=PASS
+out+="$tracked G4 no paired image is tracked"$'\n'
 
 printf '%s' "$out"
 [[ $'\n'$out != *$'\n'FAIL* ]]

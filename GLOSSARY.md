@@ -5,3 +5,5 @@
 - **Device:** the block device `make-stick` writes (the USB stick, e.g. `/dev/sdX`).
 - **Target:** the machine being installed (deadConvertible), where the stick is booted and `install-host` runs. Not the device.
 - **Safe-display entry:** deadConvertible's `safe-display` specialisation, a boot-menu entry with `nomodeset`, for getting to a text login when the normal entry is black.
+- **Wallpaper pair:** one wallpaper (an image, or a video through its thumbnail path) bound to its own custom Noctalia palette by a Nix-declared wallpaper favorite; picking the wallpaper applies the palette. Declared in `modules/home-manager/windowManager/hyprland/wallpaper-pairs.nix`.
+- **Palette family:** red, green or dusk. A pair's palette has `base` = `Rice Red`, `Rice Green` or `Rice Dusk`; its image sits in `~/.config/wallpapers/red/`, `green/` or `dusk/`; videos stay in `video/`.
