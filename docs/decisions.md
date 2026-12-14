@@ -207,7 +207,9 @@ Plugins come from `nix-jetbrains-plugins`, indexed by the exact Rider version (`
 
 Files: `modules/home-manager/desktop/nixcord.nix`, input `nixcord`
 
-Discord Phoenix (Discord's native Rust/GPUI client) with Sunbird, next to the Electron `pkgs.unstable.discord` from `desktop/packages.nix`. Sunbird is an `LD_PRELOAD` library that hooks Phoenix and runs plugins. nixcord's `nixpkgs.config.allowUnfreePackages` from its README is left out: the system sets `allowUnfree`, and Home Manager must not set `nixpkgs.*` (see Home Manager).
+The Electron Discord comes from nixcord (`discord.enable`), not from `desktop/packages.nix`. nixcord's `nixpkgs.config.allowUnfreePackages` from its README is left out: the system sets `allowUnfree`, and Home Manager must not set `nixpkgs.*` (see Home Manager).
+
+Discord Phoenix (Discord's native Rust/GPUI client) with Sunbird is off for now (`discord.phoenix.enable = false`, 2026-12-14): Discord logged the account out of Phoenix. It is meant to come back; the notes below apply when it does. Sunbird is an `LD_PRELOAD` library that hooks Phoenix and runs plugins.
 
 Almost every Sunbird plugin is Rust compiled to `.wasm`; only `show-me-your-name` is JS. nixcord's `sunbird.plugins` always writes `<name>.js`, so the WASM plugins go in through `home.file` at nixcord's `sunbird.pluginsDir`. Sunbird starts any plugin file it finds unless the plugin defaults to off or was toggled off in its settings. Plugins come from the Sunbird GitHub release's `site.tar.gz` for nixcord's Sunbird version, so they match the runtime. `postFetch` keeps only `plugins/*.{wasm,js}` (3.7 MB of a 121 MB tarball), and the fetch name carries the version, so a nixcord bump that changes Sunbird refetches and fails on the old hash instead of silently reusing old plugins; update the hash then. The plugin files are read-only store symlinks: update them by bumping nixcord, not from Sunbird's settings. Plugin settings are not declarative; set them in Phoenix under Settings → Sunbird.
 
