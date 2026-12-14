@@ -5,7 +5,7 @@ cd "${1:-.}" || exit 1
 expr=$(
   cat <<'EOF'
 c: let
-  inherit (builtins) all attrNames concatStringsSep filter length match;
+  inherit (builtins) all any attrNames concatStringsSep filter length match replaceStrings;
   ok = label: cond: (if cond then "PASS " else "FAIL ") + label;
   hm = c.home-manager.users.deadmade;
   s = hm.programs.noctalia.settings;
@@ -29,6 +29,12 @@ in
           && all (f: (f.palette_source or "") == "custom") fav))
     (ok "R2 every favorite names a registered palette"
       (all (f: hm.programs.noctalia.customPalettes ? ${f.custom_palette or ""}) (s.wallpaper.favorite or [])))
+    (ok "R3 each video has a favorite on its plugin thumbnail path"
+      (let fav = s.wallpaper.favorite or [];
+           thumbPath = file: "/home/deadmade/.cache/noctalia/mpvpaper/"
+             + replaceStrings ["/" "." "-"] ["_" "_" "_"] "/home/deadmade/.config/wallpapers/video/${file}" + ".jpg";
+       in all (v: any (f: f.path == thumbPath v.file && f.custom_palette == v.palette) fav)
+            [{file = "anime-girl-near-car.mp4"; palette = "RiceCarAtDusk";} {file = "kaneki-abyss.mp4"; palette = "RiceKanekiAbyss";}]))
   ]
 EOF
 )

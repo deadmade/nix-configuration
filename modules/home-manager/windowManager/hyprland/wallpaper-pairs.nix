@@ -57,5 +57,14 @@
     }
   ];
 
-  videos = [];
+  videos = [
+    {
+      file = "anime-girl-near-car.mp4";
+      palette = "RiceCarAtDusk";
+    }
+    {
+      file = "kaneki-abyss.mp4";
+      palette = "RiceKanekiAbyss";
+    }
+  ];
 }

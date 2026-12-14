@@ -616,7 +616,13 @@ in {
             palette_source = "custom";
             custom_palette = img.palette;
           })
-          pairs.images;
+          pairs.images
+          ++ map (v: {
+            path = "${config.xdg.cacheHome}/noctalia/mpvpaper/${mangleCacheName "/home/${vars.username}/.config/wallpapers/video/${v.file}"}.jpg";
+            palette_source = "custom";
+            custom_palette = v.palette;
+          })
+          pairs.videos;
       };
     };
   };
