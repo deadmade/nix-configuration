@@ -54,7 +54,6 @@ Do not add restating comments. Durable why goes in `docs/decisions.md`. Keep she
 - nix-mineral → `#nix-mineral`
 - home-manager / `useGlobalPkgs` / stylix home-manager integration → `#home-manager`
 - deadConvertible hardening / nix-mineral on the laptop → `#deadconvertible-hardening`
-- `pkgs/claude-science` → `#claude-science` (do not patchelf)
 - helium → `#helium`
 - jj / jujutsu / `jj push` → `#jujutsu`
 - nixcord / discord phoenix / sunbird plugins → `#nixcord`

@@ -34,14 +34,6 @@
     packages.helium = pkgs.callPackage ../../pkgs/helium {};
     packages.lumo = pkgs.callPackage ../../pkgs/lumo {};
 
-    packages.claude-science =
-      (import inputs.nixpkgs {
-        inherit system;
-        config.allowUnfree = true;
-      })
-      .callPackage
-      ../../pkgs/claude-science {};
-
     devShells.default = pkgs.mkShell {
       shellHook =
         pre-commit-check.shellHook

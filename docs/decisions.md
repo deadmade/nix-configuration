@@ -171,18 +171,6 @@ Nix: only root is a trusted user; the binary caches are system settings read fro
 
 Deferred to a USB run: USBGuard rules from an inventory taken on the laptop, `kernel-modules.load = false`, and keeping or re-enabling Thunderbolt (nix-mineral warns suspend may draw abnormal power without its modules). Not done yet, now that Secure Boot is in (`#disk-encryption-and-secure-boot`): kernel lockdown and signed modules (no-ops without a lockdown kernel) and nix-mineral's systemd-boot editor lock. `algif-related = false` keeps `af_alg` and `algif_*` loadable: `enroll-tpm` runs `systemd-cryptenroll` in the booted system, and cryptsetup writes LUKS keyslots through `algif_skcipher` (inferred from cryptsetup's kernel crypto backend, not run).
 
-## Claude-science
-
-File: `pkgs/claude-science/default.nix`
-
-**Do not patchelf or strip.** The binary is a Bun single-file executable: JS/assets sit after the ELF at absolute offsets in a trailer. Rewriting the ELF silently degrades to bare Bun (`--version` prints Bun's version). `dontPatchELF` / `dontStrip` plus a byte-identity check.
-
-Interpreter stays `/lib64/ld-linux-x86-64.so.2`. The wrapper is bubblewrap overlaying a patched nix-ld, a bash/coreutils shim at `/bin`, and a real CA bundle. Use `--dev-bind /dev /dev` (GPU). Unset `NIX_LD` / `NIX_LD_LIBRARY_PATH` inside the sandbox — NixOS exports a `/run/...` loader that does not exist in the inner bwrap, and leaked `NIX_LD` panics nix-ld.
-
-`src` points at the mutable `latest/` URL. A hash mismatch is the release signal, not corruption. Prefetch, update `hash`, run `--version` into `version`.
-
-`packages.claude-science` in `per-system.nix` uses a locally-configured nixpkgs with `allowUnfree` — the shared perSystem `pkgs` does not.
-
 ## Helium
 
 Files: `pkgs/helium/default.nix`, `pkgs/helium/{update,check}.sh`, `flake/modules/per-system.nix`
