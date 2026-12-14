@@ -90,6 +90,15 @@ fixtures=(
   "toml++ shape"
   '[lockscreen]\nenabled = false\n\n[theme]\nsource = "custom"\n\n    [theme.templates]\n    builtin_ids = [ "a" ]\n\n        [theme.templates.user.starship]\n        input_path = "/x"\n\n[wallpaper.last]\npath = "/x.jpg"'
   '[lockscreen]\nenabled = false\n\n[wallpaper.last]\npath = "/x.jpg"\n'
+  "favorites stars"
+  '[lockscreen]\nenabled = false\n\n[wallpaper.last]\npath = "/x.jpg"\n\n[[wallpaper.favorite]]\npath = "/a.jpg"\n\n[[wallpaper.favorite]]\npath = "/b.jpg"\npalette_source = "custom"\ncustom_palette = "X"\n'
+  '[lockscreen]\nenabled = false\n\n[wallpaper.last]\npath = "/x.jpg"\n\n'
+  "favorites unstarred all"
+  '[wallpaper]\nfavorite = []\n\n    [wallpaper.last]\n    path = "/x.jpg"\n'
+  '[wallpaper]\n\n    [wallpaper.last]\n    path = "/x.jpg"\n'
+  "favorites and theme"
+  '[theme]\nsource = "custom"\n\n[wallpaper.monitors.DP-3]\npath = "/m.jpg"\n\n[[wallpaper.favorite]]\npath = "/a.jpg"\n'
+  '[wallpaper.monitors.DP-3]\npath = "/m.jpg"\n\n'
   "no theme"
   '[lockscreen]\nenabled = false'
   '[lockscreen]\nenabled = false'

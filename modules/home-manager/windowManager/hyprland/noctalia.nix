@@ -642,8 +642,8 @@ in {
 
   home.activation.noctaliaThemeOverride = lib.hm.dag.entryBetween ["reloadSystemd"] ["writeBoundary"] ''
     state="''${NOCTALIA_STATE_HOME:-''${XDG_STATE_HOME:-$HOME/.local/state}}/noctalia/settings.toml"
-    if [ -f "$state" ] && ${pkgs.gnugrep}/bin/grep -Eq '^[[:space:]]*\[\[?theme[].]' "$state"; then
-      run ${lib.getExe pkgs.gawk} -i inplace '/^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*\[\[?theme([.][^]]*)?\]\]?[[:space:]]*$/) } !skip' "$state" \
+    if [ -f "$state" ] && ${pkgs.gnugrep}/bin/grep -Eq '^[[:space:]]*(\[\[?theme[].]|\[\[wallpaper\.favorite\]\]|favorite[[:space:]]*=)' "$state"; then
+      run ${lib.getExe pkgs.gawk} -i inplace '/^[[:space:]]*\[/ { skip = ($0 ~ /^[[:space:]]*(\[\[?theme([.][^]]*)?\]\]?|\[\[wallpaper[.]favorite\]\])[[:space:]]*$/); wallpaper = ($0 ~ /^[[:space:]]*\[wallpaper\][[:space:]]*$/) } !skip && !(wallpaper && /^[[:space:]]*favorite[[:space:]]*=/)' "$state" \
         || warnEcho "noctaliaThemeOverride: could not rewrite $state"
     fi
   '';
