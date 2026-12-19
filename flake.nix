@@ -47,6 +47,7 @@
       type = "github";
       owner = "nixos";
       repo = "nixos-hardware";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     firefox-addons = {
@@ -58,13 +59,15 @@
       type = "github";
       owner = "nix-community";
       repo = "stylix";
-      ref = "master";
+      ref = "release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     neovim-config = {
       type = "github";
       owner = "deadmade";
       repo = "neovim-configuration";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     git-hooks = {
@@ -99,9 +102,13 @@
       type = "github";
       owner = "deadmade";
       repo = "chiplang-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    gitluxe.url = "git+ssh://git@github.com/deadmade/gitluxe";
+    gitluxe = {
+      url = "git+ssh://git@github.com/deadmade/gitluxe";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nix-private = {
       url = "git+ssh://git@github.com/deadmade/nix-private";
@@ -120,6 +127,7 @@
 
     nix-jetbrains-plugins = {
       url = "github:nix-community/nix-jetbrains-plugins";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     disko = {

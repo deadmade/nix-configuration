@@ -72,7 +72,7 @@ out+="$result R5 R7 R10 palettes readable, ANSI hues kept, family base set"$'\n'
 
 prompt=FAIL
 t=modules/home-manager/terminal/starship/noctalia-palette.tmpl
-grep -Eq '^peach +=.*colors\.primary\.' $t && grep -Eq '^mauve +=.*colors\.primary\.' $t && grep -Eq '^green +=.*terminal_normal_green' $t && grep -Eq '^blue +=.*colors\.secondary\.' $t && grep -Eq '^teal +=.*colors\.tertiary\.' $t && prompt=PASS
+grep -Eq '^peach +=.*colors\.primary\.' $t && grep -Eq '^mauve +=.*colors\.tertiary\.' $t && grep -Eq '^green +=.*terminal_normal_green' $t && grep -Eq '^blue +=.*colors\.secondary\.' $t && grep -Eq '^teal +=.*colors\.tertiary\.' $t && prompt=PASS
 out+="$prompt R6 prompt segments use the accent roles"$'\n'
 
 arrow=FAIL

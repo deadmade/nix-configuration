@@ -4,9 +4,9 @@
   "dark": {
     "primary": "#de8e75",
     "on_primary": "#0a141e",
-    "secondary": "#efb59c",
+    "secondary": "#6fa6c9",
     "on_secondary": "#0a141e",
-    "tertiary": "#c98f86",
+    "tertiary": "#8ed6b4",
     "on_tertiary": "#0a141e",
     "error": "#f2607e",
     "on_error": "#0a141e",

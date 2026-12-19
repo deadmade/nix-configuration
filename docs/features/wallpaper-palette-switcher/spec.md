@@ -2,7 +2,7 @@
 
 ## Summary
 
-Eleven wallpapers from the awesome-rices picks and the repo's own two videos, each with its own hand-made one-accent palette. Picking one of them in Noctalia's wallpaper panel, or one of the two videos in the mpvpaper panel, recolours the bar, the shell, the themed apps and Hyprland's borders to match; every other wallpaper keeps today's Catppuccin Mocha.
+Eleven wallpapers from the awesome-rices picks and the repo's own two videos, each with its own hand-made palette. Picking one of them in Noctalia's wallpaper panel, or one of the two videos in the mpvpaper panel, recolours the bar, the shell, the themed apps and Hyprland's borders to match; every other wallpaper keeps today's Catppuccin Mocha.
 
 ## Problem
 
@@ -10,7 +10,7 @@ The desktop has one fixed palette, Catppuccin Mocha, whatever wallpaper is showi
 
 ## Goals
 
-- G1 Each of the eleven paired wallpapers shows with a palette made for it: near-black surfaces tinted like its shadows and one accent taken from its highlight.
+- G1 Each of the eleven paired wallpapers shows with a palette made for it: near-black surfaces tinted like its shadows, one main accent taken from its highlight and two supporting colours from elsewhere in the picture (one accent only until 2026-12-19).
 - G2 Changing the look is one pick in a panel the desktop already has; no rebuild, no extra tool.
 - G3 Everything is declared in this repo and survives a rebuild; nothing is set by clicking in a settings window.
 - G4 No third-party artwork is committed to this public repo.
