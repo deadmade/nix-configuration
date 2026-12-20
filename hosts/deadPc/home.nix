@@ -1,9 +1,22 @@
 {
   outputs,
+  osConfig,
   pkgs,
   lib,
   ...
-}: {
+}: let
+  openrgb-palette = pkgs.writeShellApplication {
+    name = "openrgb-palette";
+    runtimeInputs = [osConfig.services.hardware.openrgb.package pkgs.coreutils];
+    text = ''
+      until [[ "$(openrgb --nodetect -l)" == *Kraken* ]]; do sleep 1; done
+      openrgb --nodetect \
+        -d Suprim -m direct -c "$1,$2,$3" \
+        -d MS-7C35 -m static -c "$1" \
+        -d Kraken -m direct -c "$1,$1,$1,$2,$2,$3,$3,$3,$1"
+    '';
+  };
+in {
   imports = [
     outputs.homeManagerModules.windowManager.hyprland
     outputs.homeManagerModules.desktop.gtk
@@ -31,7 +44,10 @@
 
   wayland.windowManager.hyprland = {
     settings = {
-      autostart._var = ["${lib.getExe pkgs.element-desktop} --hidden"];
+      autostart._var = [
+        "${lib.getExe pkgs.element-desktop} --hidden"
+        "${lib.getExe pkgs.unstable.proton-vpn} --start-minimized"
+      ];
 
       monitor = [
         {
@@ -61,6 +77,13 @@
         }
       ];
     };
+  };
+
+  programs.noctalia.settings.theme.templates.user.openrgb = {
+    input_path = "/dev/null";
+    post_hook = let
+      hex = color: "{{ colors.${color}.default.hex_stripped }}";
+    in "${pkgs.systemd}/bin/systemctl --user stop openrgb-palette.service 2>/dev/null; ${pkgs.systemd}/bin/systemd-run --user --collect --unit=openrgb-palette --property=RuntimeMaxSec=60 ${lib.getExe openrgb-palette} ${hex "primary"} ${hex "secondary"} ${hex "tertiary"}";
   };
 
   home.shellAliases = {

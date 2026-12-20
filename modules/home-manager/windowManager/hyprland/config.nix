@@ -23,7 +23,7 @@
         general = {
           layout = "dwindle";
           gaps_in = 4;
-          gaps_out = 8;
+          gaps_out = 0;
           border_size = 1;
 
           gaps_workspaces = 24;
@@ -439,6 +439,21 @@
         if c and c.surface then
           hl.config({ misc = { background_color = c.surface } })
         end
+
+        if hl.plugin.hyprexpo and c and c.primary and c.secondary and c.surface then
+          hl.config({
+            plugin = {
+              hyprexpo = {
+                bg_col = c.surface,
+                border_color_current = c.primary,
+                border_color_focus = c.secondary,
+                border_color_hover = c.secondary,
+                label_color_current = c.primary,
+                label_color_focus = c.secondary,
+              },
+            },
+          })
+        end
       end
 
       _G.noctalia_apply()
@@ -549,6 +564,47 @@
         local key = i % 10
         hl.bind(mainMod .. " + " .. key,         hs.dsp.focus({ workspace = i }), { description = "Workspace " .. i })
         hl.bind(mainMod .. " + SHIFT + " .. key, hs.dsp.window.move({ workspace = i, follow = true }), { description = "Move window to workspace " .. i })
+      end
+      if hl.plugin.hyprexpo then
+        hl.config({
+          plugin = {
+            hyprexpo = {
+              columns = 5,
+              rows = 2,
+              gaps_in = 12,
+              gaps_out = 24,
+              tile_rounding = 12,
+              number_key_mode = "passthrough",
+              cancel_key = "none",
+              label_text_mode = "index",
+            },
+          },
+        })
+        hl.on("keybinds.submap", function(name)
+          hl.config({ decoration = { fullscreen_opacity = name == "hyprexpo" and 0.999 or 1 } })
+        end)
+        local function toggleOverview()
+          local ranges = {}
+          for _, m in ipairs(hl.get_monitors()) do
+            table.insert(ranges, m.name .. " first " .. hs.MonitorRange:new(m).min)
+          end
+          hl.config({ plugin = { hyprexpo = { workspace_method = table.concat(ranges, ", ") } } })
+          hl.plugin.hyprexpo.expo("toggle")
+        end
+        hl.bind(mainMod .. " + G", toggleOverview, { description = "Workspace overview" })
+        hl.define_submap("hyprexpo", function()
+          hl.bind(mainMod .. " + G", toggleOverview, { description = "Close overview" })
+          for dir, keys in pairs({ left = { "left", "h" }, right = { "right", "l" }, up = { "up", "k" }, down = { "down", "j" } }) do
+            for _, key in ipairs(keys) do
+              hl.bind(key, function() hl.plugin.hyprexpo.kb_focus(dir) end, { repeating = true, description = "Overview " .. dir })
+            end
+          end
+          for i = 1, 10 do
+            hl.bind(tostring(i % 10), function() hl.plugin.hyprexpo.kb_selecti(i) end, { description = "Open workspace " .. i })
+          end
+          hl.bind("return", function() hl.plugin.hyprexpo.kb_confirm() end, { description = "Open selected workspace" })
+          hl.bind("escape", function() hl.plugin.hyprexpo.expo("cancel") end, { description = "Close overview" })
+        end)
       end
 
       -- 12. Move window

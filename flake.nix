@@ -98,6 +98,11 @@
       flake = false;
     };
 
+    hyprexpo = {
+      url = "github:sandwichfarm/hyprexpo";
+      flake = false;
+    };
+
     chiplang-nix = {
       type = "github";
       owner = "deadmade";

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the built deadPc hyprland.lua in a separate headless Hyprland and checks
-# resize mode and the reload behaviour of the browser and Element autostart.
+# resize mode, the workspace overview and the reload behaviour of the browser and Element autostart.
 # Usage: check.sh [flake-dir]   (default: the current directory)
 set -euo pipefail
 
@@ -44,6 +44,10 @@ sed -i "s|^local browser = .*|local browser = \"echo launch >> $work/browser.log
 touch "$work/browser.log"
 sed -n '/^local autostart = {$/,/^}$/p' "$cfg" | grep -q 'element-desktop --hidden"' || {
   echo "abort: element-desktop --hidden not in the autostart list" >&2
+  exit 2
+}
+sed -n '/^local autostart = {$/,/^}$/p' "$cfg" | grep -q 'protonvpn-app --start-minimized"' || {
+  echo "abort: protonvpn-app --start-minimized not in the autostart list" >&2
   exit 2
 }
 sed -i "/^local autostart = {\$/,/^}\$/c\\local autostart = { \"echo launch >> $work/element.log\" }" "$cfg"
@@ -118,6 +122,37 @@ check "resize mode survives one resize key" resize "$(submap)"
 "$wtype" -s 100 -k Escape
 sleep 0.3
 check "Escape leaves resize mode" default "$(submap)"
+
+focused_ws() { hctl monitors -j | "$jq" -r '.[] | select(.focused).activeWorkspace.id'; }
+overview_key() { "$wtype" -M logo -s 100 g -s 100 -m logo && sleep 1; }
+check "hyprexpo is loaded" 1 "$(hctl plugin list | grep -c '^Plugin hyprexpo ')"
+hctl eval 'hl.dispatch(hl.dsp.focus({ monitor = "HEADLESS-1" }))' >/dev/null
+overview_key
+check "SUPER+G opens the overview" hyprexpo "$(submap)"
+"$wtype" -s 100 3 -s 100
+check "3 in the overview opens the second monitor's third workspace" 13 "$(focused_ws)"
+"$wtype" -M logo -s 100 5 -s 100 -m logo
+check "SUPER+5 works while the overview is still closing" 15 "$(focused_ws)"
+# The plugin ignores a toggle until its close animation has settled (about 1 s).
+sleep 2.5
+overview_key
+"$wtype" -s 100 -k Left -s 100 -k Return -s 100
+sleep 2.5
+check "Left and Return open the previous workspace" 14 "$(focused_ws)"
+overview_key
+"$wtype" -s 100 -k Escape -s 100
+check "Escape closes the overview" default "$(submap)"
+sleep 2.5
+overview_key
+overview_key
+check "SUPER+G closes the overview" default "$(submap)"
+check "closing without a pick keeps the workspace" 14 "$(focused_ws)"
+fs_opacity() { hctl getoption decoration:fullscreen_opacity -j | "$jq" -r '.float < 1'; }
+sleep 2.5
+overview_key
+check "fullscreen windows are not opaque while the overview is open" true "$(fs_opacity)"
+"$wtype" -s 100 -k Escape -s 100
+check "fullscreen windows are opaque again afterwards" false "$(fs_opacity)"
 
 for _ in $(seq 60); do
   (($(launches) > 0)) && break

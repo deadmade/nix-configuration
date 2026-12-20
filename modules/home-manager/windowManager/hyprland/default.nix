@@ -33,6 +33,7 @@ with lib; {
 
   wayland.windowManager.hyprland = {
     package = pkgs.unstable.hyprland;
+    plugins = [(pkgs.unstable.callPackage "${inputs.hyprexpo}/default.nix" {})];
     enable = true;
     configType = "lua";
     xwayland.enable = true;
