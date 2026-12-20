@@ -828,11 +828,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797779625,
-        "narHash": "sha256-RCVp8lYXH8Qy35gcJmRxLUrPaJ1ChxVvbzTAskju+VE=",
+        "lastModified": 1797780450,
+        "narHash": "sha256-qzmSazfVmNmKziVIcM/0Um82yMq2vaPwl6HYvsRSsrw=",
         "ref": "refs/heads/main",
-        "rev": "bb7b7d5b563cb67476b215a86b9184b2fd9e2e25",
-        "revCount": 35,
+        "rev": "f419073e73081a0ed0f239e15750edc0173298c8",
+        "revCount": 36,
         "type": "git",
         "url": "ssh://git@github.com/deadmade/nix-private"
       },

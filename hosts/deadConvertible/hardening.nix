@@ -76,8 +76,6 @@ in {
     allowedUDPPorts = lib.mkForce [];
   };
 
-  services.tailscale.extraSetFlags = ["--shields-up"];
-
   services.resolved = {
     enable = true;
     settings.Resolve = {

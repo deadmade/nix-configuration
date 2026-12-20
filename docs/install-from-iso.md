@@ -99,6 +99,10 @@ mkdir -p -m 700 ~/.ssh && sudo mount --mkdir -o ro LABEL=STICK-SECRETS /mnt/stic
 
 The key file is root-owned, and there is no pipe, so a failed read leaves no empty key.
 
+### sops key for Tailscale
+
+A new install has no `/var/lib/sops-nix/key.txt`, so it does not join the tailnet until its age key is placed there (nix-private README, "Keys") and `nos` ran.
+
 ### Screen black
 
 - The passphrase prompt comes before `nomodeset` matters, so if it is dark on either entry, type the passphrase blind.

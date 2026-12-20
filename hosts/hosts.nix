@@ -17,6 +17,7 @@
       "nixsecauditor"
       "disko"
       "lanzaboote"
+      "sops-nix"
     ];
     nixosModules = [
       ./deadConvertible/config.nix
@@ -42,6 +43,7 @@
       "llm-agents"
       "nixsecauditor"
       "nix-jetbrains-plugins"
+      "sops-nix"
     ];
     nixosModules = [
       ./deadPc/config.nix

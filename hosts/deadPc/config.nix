@@ -24,6 +24,7 @@
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.packages
     outputs.nixosModules.core.security
+    outputs.nixosModules.core.sops
     outputs.nixosModules.core.user
 
     outputs.nixosModules.desktop.ai
@@ -34,6 +35,7 @@
     outputs.nixosModules.desktop.platformio
     outputs.nixosModules.desktop.packages
     outputs.nixosModules.desktop.stylix
+    outputs.nixosModules.desktop.tailscale
     outputs.nixosModules.desktop.vpn
 
     outputs.nixosModules.virtualization.podman

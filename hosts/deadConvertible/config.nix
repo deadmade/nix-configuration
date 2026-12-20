@@ -26,6 +26,7 @@
     outputs.nixosModules.core.optimize
     outputs.nixosModules.core.packages
     outputs.nixosModules.core.security
+    outputs.nixosModules.core.sops
     outputs.nixosModules.core.user
 
     outputs.nixosModules.desktop.base
