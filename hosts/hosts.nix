@@ -79,6 +79,7 @@
     system = "x86_64-linux";
     inputs = [
       "llm-agents"
+      "sops-nix"
     ];
     nixosModules = [
       ./deadT3/config.nix

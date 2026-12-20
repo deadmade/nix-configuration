@@ -1,5 +1,6 @@
 {
   pkgs,
+  config,
   inputs,
   outputs,
   vars,
@@ -16,6 +17,7 @@ in {
     outputs.nixosModules.core.defaults
     outputs.nixosModules.core.localization
     outputs.nixosModules.core.optimize
+    outputs.nixosModules.core.sops
     outputs.nixosModules.desktop.ai
     outputs.nixosModules.virtualization.podman
   ];
@@ -53,6 +55,33 @@ in {
       PermitRootLogin = "prohibit-password";
       AllowUsers = ["root" "t3"];
     };
+  };
+
+  sops.defaultSopsFile = vars.sopsFiles.deadT3;
+  sops.secrets.tailscale-oauth-secret = {};
+
+  services.tailscale = {
+    enable = true;
+    authKeyFile = config.sops.secrets.tailscale-oauth-secret.path;
+    authKeyParameters = {
+      ephemeral = false;
+      preauthorized = true;
+    };
+    extraUpFlags = ["--advertise-tags=tag:t3"];
+  };
+
+  systemd.services.t3-tailscale-serve = {
+    description = "Publish the T3 Code server on the tailnet";
+    after = ["tailscaled-autoconnect.service"];
+    requires = ["tailscaled-autoconnect.service"];
+    wantedBy = ["multi-user.target"];
+    path = [config.services.tailscale.package];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "1min";
+    };
+    script = "tailscale serve --bg --https=443 http://127.0.0.1:3773";
   };
 
   users.mutableUsers = false;
