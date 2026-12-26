@@ -274,6 +274,13 @@ The wrapper also sets `WEB_MCP_CHROME` to nixpkgs' `chromium` (`--set-default`, 
 
 T3 Code runs that same wrapper: `claude-code` is removed from `t3code`'s `providerPackages`, so T3 Code finds `claude` on the login-shell PATH it captures (`/run/current-system/sw/bin/claude`). One `claude`, one version, node included, as long as no native install shadows it.
 
+Managed `SessionStart` and `CwdChanged` hooks append `direnv export bash` to `CLAUDE_ENV_FILE`, which Claude Code runs before every Bash command, so sessions (T3 Code included) get the project's dev shell without `nix develop`. T3 Code itself has no direnv support (0.1.17; upstream discussion pingdotgg/t3code#6715), so if it gains some, drop the hooks. Limits:
+
+- An `.envrc` that is not allowed is not loaded: the hook fails with direnv's `is blocked` error and the session continues without the dev shell. Each new worktree needs its own `direnv allow`, except this repo's T3 worktrees on deadPc and deadConvertible: `whitelist.prefix` in `modules/home-manager/coding/direnv.nix` trusts them. So a branch opened there runs its `.envrc` and flake shell hook unreviewed. Keep the prefix absolute with its trailing slash: direnv drops the slash from a `~` path and would then also trust `nix-configuration-<anything>`.
+- Only Bash commands get the environment, not `claude` itself, its hooks or its MCP servers.
+- A changed `.envrc` or flake is picked up at the next session or `cd`.
+- The start project's variables stay set after a `cd` to a directory without an `.envrc`.
+
 ## Session environment
 
 Files: `modules/nixos/desktop/base.nix`, `modules/nixos/virtualization/podman.nix`, `modules/home-manager/core/homeConfig.nix`

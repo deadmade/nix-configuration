@@ -17,6 +17,16 @@
     (agents.t3code.override {
       providerPackages = pkgs.lib.remove agents.claude-code agents.t3code.providerPackages;
     }).desktop;
+  loadDirenv = [
+    {
+      hooks = [
+        {
+          type = "command";
+          command = "direnv export bash >> \"$CLAUDE_ENV_FILE\"";
+        }
+      ];
+    }
+  ];
 in {
   environment.systemPackages = [claude-code-with-node t3code-desktop];
 
@@ -30,6 +40,10 @@ in {
         };
         autoUpdate = true;
       };
+    };
+    hooks = {
+      SessionStart = loadDirenv;
+      CwdChanged = loadDirenv;
     };
     enabledPlugins = {
       "dead-skills@dead-claude-skills" = true;
