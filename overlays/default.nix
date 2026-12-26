@@ -34,6 +34,11 @@
         "rider-2026.2.4"
         "rider-with-plugins-2026.2.4"
       ];
+      overlays = [
+        (_: prev: {
+          proton-vpn = prev.proton-vpn.overrideAttrs {dontCheckPythonMetadata = true;};
+        })
+      ];
     };
   };
 }

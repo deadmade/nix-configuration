@@ -9,7 +9,7 @@
 
   programs.solaar = {
     enable = true;
-    package = pkgs.unstable.solaar;
+    package = pkgs.solaar;
     userService.enable = true;
   };
 

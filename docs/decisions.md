@@ -98,6 +98,11 @@ The workspace overview (SUPER+G) is the sandwichfarm fork of hyprexpo; hyprwm de
 
 nm-applet is off (Noctalia's network widget). blueman and solaar stay — they provide pairing UIs Noctalia does not.
 
+Two workarounds for `nixpkgs-unstable` builds (2026-12-25):
+
+- solaar comes from stable `pkgs`: unstable's `hid-parser` needs `flit_core` < 4 and unstable ships 4.2.0 (NixOS/nixpkgs#607147, fix in #607160). Stable has the same solaar version.
+- `overlays/default.nix` sets `dontCheckPythonMetadata` on unstable's `proton-vpn`: the derivation is named `proton-vpn`, its Python metadata `proton_vpn_gtk_app`, and nixpkgs' name check fails on that. Stable is not an alternative while it is older than the installed version. Drop it once unstable's `proton-vpn` builds without it.
+
 ## Nix-mineral
 
 File: `modules/nixos/core/nix-mineral.nix`. Host: `deadPc`. deadConvertible imports nix-mineral separately with stricter settings; see `#deadconvertible-hardening`.

@@ -44,6 +44,7 @@
       "nixsecauditor"
       "nix-jetbrains-plugins"
       "sops-nix"
+      "nixarr"
     ];
     nixosModules = [
       ./deadPc/config.nix

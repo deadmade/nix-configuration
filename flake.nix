@@ -168,6 +168,13 @@
       url = "github:Mic92/sops-nix/d5abe5e53200ad48254e8e6bd95e6cef94e66577";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    nixarr = {
+      type = "github";
+      owner = "rasmus-kirk";
+      repo = "nixarr";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = inputs @ {flake-parts, ...}:
