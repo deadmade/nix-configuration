@@ -33,7 +33,7 @@
           disable_hyprland_logo = true;
           always_follow_on_dnd = true;
           animate_manual_resizes = false;
-          focus_on_activate = true;
+          focus_on_activate = false;
           middle_click_paste = false;
         };
 
