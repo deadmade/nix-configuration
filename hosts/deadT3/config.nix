@@ -155,9 +155,10 @@ in {
       rustup
       mold
       sccache
+      xvfb
     ]);
 
-  environment.variables = {
+  environment.sessionVariables = {
     RUSTC_WRAPPER = "sccache";
     CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS = "-C link-arg=-fuse-ld=mold";
   };
