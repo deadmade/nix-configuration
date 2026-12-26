@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   outputs,
   inputs,
@@ -54,7 +55,7 @@
 
   services.xserver.enable = true;
 
-  boot.kernelPackages = pkgs.linuxPackages_7_3;
+  boot.kernelPackages = pkgs.linuxPackages_7_4;
 
   services.displayManager.sddm.enable = false;
   services.desktopManager.plasma6.enable = false;
@@ -69,9 +70,7 @@
     inputs.chiplang-nix.packages.${pkgs.stdenv.hostPlatform.system}.dfn-mounter
     inputs.gitluxe.packages.${pkgs.stdenv.hostPlatform.system}.default
     pkgs.unstable.vlc
-    pkgs.unstable.telegram-desktop
-    pkgs.element-desktop
-    pkgs.unstable.ladybird
+    pkgs.unstable.element-desktop
     pkgs.lumo
   ];
 
@@ -97,6 +96,23 @@
     logitech.wireless = {
       enable = true;
     };
+  };
+
+  # Shields up would drop the phone's connections to T3 Code below.
+  services.tailscale.extraUpFlags = lib.mkForce ["--reset" "--advertise-tags=tag:pc"];
+
+  systemd.services.t3-tailscale-serve = {
+    description = "Publish the T3 Code desktop server on the tailnet";
+    after = ["tailscaled-autoconnect.service"];
+    requires = ["tailscaled-autoconnect.service"];
+    wantedBy = ["multi-user.target"];
+    path = [config.services.tailscale.package];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      TimeoutStartSec = "1min";
+    };
+    script = "tailscale serve --bg --https=443 http://127.0.0.1:3773";
   };
 
   system.stateVersion = "24.11";
