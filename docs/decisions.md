@@ -224,7 +224,7 @@ Plugins come from `nix-jetbrains-plugins`, indexed by the exact Rider version (`
 
 ## Nixcord
 
-Files: `modules/home-manager/desktop/nixcord.nix`, input `nixcord`
+Files: `modules/home-manager/desktop/nixcord.nix`, input `nixcord` (deadPc)
 
 The Electron Discord comes from nixcord (`discord.electron.enable`, no `clientMod`), not from `desktop/packages.nix`. nixcord's `nixpkgs.config.allowUnfreePackages` from its README is left out: the system sets `allowUnfree`, and Home Manager must not set `nixpkgs.*` (see Home Manager).
 
@@ -298,7 +298,7 @@ A changed session variable reaches a running session only after the next login: 
 
 ## Jujutsu
 
-File: `modules/home-manager/core/jujutsu.nix` (deadPc, deadConvertible)
+File: `modules/home-manager/core/jujutsu.nix` (deadPc)
 
 jj runs colocated with git (`jj git init` in an existing clone colocates by default in 0.47), so `.git` stays the source of truth and `rm -rf .jj` reverts to plain git. jj stages new files in git's index, so flake evaluation sees them without `git add`.
 

@@ -7,14 +7,12 @@
   imports = [
     outputs.homeManagerModules.windowManager.hyprland
     outputs.homeManagerModules.desktop.gtk
-    outputs.homeManagerModules.desktop.nixcord
     outputs.homeManagerModules.desktop.qt
 
     outputs.homeManagerModules.core.aliases
     outputs.homeManagerModules.core.btop
     outputs.homeManagerModules.core.git
     outputs.homeManagerModules.core.homeConfig
-    outputs.homeManagerModules.core.jujutsu
     outputs.homeManagerModules.core.stylix
 
     outputs.homeManagerModules.terminal.fastfetch

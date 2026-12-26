@@ -11,7 +11,6 @@
       "hyprexpo"
       "noctalia"
       "luciole"
-      "nixcord"
       "nix-mineral"
       "llm-agents"
       "nixsecauditor"
