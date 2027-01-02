@@ -241,6 +241,12 @@
       stage.labels {
         values = { service = "", level = "" }
       }
+      // The audit log names every file written to network storage, and every
+      // Grafana login can read Loki. `talosctl logs auditd` still shows it.
+      stage.match {
+        selector = "{service=\"auditd\"}"
+        action   = "drop"
+      }
       stage.label_drop {
         values = ["exporter"]
       }
